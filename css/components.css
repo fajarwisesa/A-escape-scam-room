@@ -665,6 +665,225 @@
   line-height: 1.45;
 }
 
+/* ── Email surface ────────────────────────── */
+.email-header,
+.email-sender-static {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.82);
+  margin-bottom: 10px;
+}
+
+.email-sender-avatar {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b35, #e85d04);
+}
+
+.email-header strong,
+.email-sender-static strong {
+  display: block;
+  color: var(--text-dark);
+}
+
+.email-header em,
+.email-sender-static em {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-dark-muted);
+  word-break: break-all;
+}
+
+.email-body-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.email-row {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.68);
+  box-shadow: var(--shadow-soft);
+  line-height: 1.5;
+  color: var(--text-dark);
+  font-size: var(--fs-small);
+}
+
+.email-row.email { font-weight: 600; }
+
+/* ── SMS surface ─────────────────────────── */
+.sms-avatar {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #34c759, #30a344);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+}
+
+.sms-sender-static {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.82);
+  margin-bottom: 4px;
+}
+
+.sms-bubble {
+  background: #e8f5e9 !important;
+  border: 1px solid rgba(52, 199, 89, 0.2);
+}
+
+/* ── Social Media surface ────────────────── */
+.sm-profile-head,
+.sm-profile-static {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.82);
+  margin-bottom: 10px;
+}
+
+.sm-avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888);
+  border: 2px solid rgba(255,255,255,0.6);
+}
+
+.sm-profile-head strong,
+.sm-profile-static strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-dark);
+}
+
+.sm-profile-head em,
+.sm-profile-static em {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-dark-muted);
+}
+
+.sm-joined {
+  display: block !important;
+  margin-top: 3px;
+  font-size: 11px !important;
+  color: var(--text-dark-muted) !important;
+}
+
+.sm-verified {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.sm-bubble {
+  background: rgba(201, 53, 132, 0.07) !important;
+  border: 1px solid rgba(201, 53, 132, 0.15) !important;
+}
+
+/* ── Device Monitor surface ──────────────── */
+.dm-header,
+.dm-header-static {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(16, 23, 47, 0.08);
+  border: 1px solid rgba(16, 23, 47, 0.1);
+  margin-bottom: 10px;
+}
+
+.dm-icon {
+  font-size: 22px;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.dm-header strong,
+.dm-header-static strong {
+  display: block;
+  color: var(--text-dark);
+}
+
+.dm-header em,
+.dm-header-static em {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-dark-muted);
+}
+
+.dm-log {
+  display: grid;
+  gap: 8px;
+}
+
+.dm-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: rgba(255,255,255,0.7);
+  box-shadow: var(--shadow-soft);
+  border-left: 3px solid var(--warning);
+  color: var(--text-dark);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+
+.dm-time {
+  color: var(--text-dark-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+
+.dm-content {
+  min-width: 0;
+}
+
+/* investigation-surface overrides for new types */
+.investigation-surface .email-header,
+.investigation-surface .email-sender-static,
+.investigation-surface .sms-sender-static,
+.investigation-surface .sm-profile-head,
+.investigation-surface .sm-profile-static,
+.investigation-surface .dm-header,
+.investigation-surface .dm-header-static {
+  margin-bottom: 12px;
+}
+
 .investigation-window {
   width: min(1120px, calc(100vw - 32px));
   max-height: calc(100svh - 150px);

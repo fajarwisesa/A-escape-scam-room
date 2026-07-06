@@ -141,8 +141,14 @@ const CaseEngine = (() => {
   }
 
   function renderSurfaceHTML(c, includeHotspots) {
-    if (c.surface.type === 'browser') return renderBrowserHTML(c, includeHotspots);
-    return renderChatHTML(c, includeHotspots);
+    switch (c.surface.type) {
+      case 'browser':       return renderBrowserHTML(c, includeHotspots);
+      case 'email':         return renderEmailHTML(c, includeHotspots);
+      case 'sms':           return renderSmsHTML(c, includeHotspots);
+      case 'social_media':  return renderSocialMediaHTML(c, includeHotspots);
+      case 'device_monitor':return renderDeviceMonitorHTML(c, includeHotspots);
+      default:              return renderChatHTML(c, includeHotspots);
+    }
   }
 
   function hotspotButton(hs, text) {
@@ -178,6 +184,69 @@ const CaseEngine = (() => {
     }).join('');
     return `<div class="browser-bar"><span class="broken-lock">!</span><div class="browser-address">${address}</div></div><div class="fake-reward-page">${rows}</div>`;
   }
+
+  function renderEmailHTML(c, includeHotspots) {
+    const profileHs = c.surface.profile.inspectHotspots?.[0];
+    const senderInner = `<span class="email-sender-avatar"></span><span><strong>${escapeHTML(c.surface.profile.name)}</strong><em>${escapeHTML(c.surface.profile.username)}</em></span>`;
+    const sender = includeHotspots
+      ? hotspotButton(profileHs, senderInner)
+      : `<div class="email-sender-static">${senderInner}</div>`;
+    const rows = c.surface.messages.map(m => {
+      const hs = m.inspectHotspots?.[0];
+      const text = escapeHTML(tx(m.text));
+      const inner = includeHotspots ? hotspotButton(hs, text) : text;
+      return `<div class="email-row ${escapeHTML(m.from)}">${inner}</div>`;
+    }).join('');
+    return `<div class="email-header">${sender}</div><div class="email-body-rows">${rows}</div>`;
+  }
+
+  function renderSmsHTML(c, includeHotspots) {
+    const profileHs = c.surface.profile.inspectHotspots?.[0];
+    const senderInner = `<span class="sms-avatar">SMS</span><span><strong>${escapeHTML(c.surface.profile.name)}</strong><em>${escapeHTML(c.surface.profile.username)}</em></span>`;
+    const sender = includeHotspots
+      ? hotspotButton(profileHs, senderInner)
+      : `<div class="sms-sender-static">${senderInner}</div>`;
+    const messages = c.surface.messages.map(m => {
+      const hs = m.inspectHotspots?.[0];
+      let content = escapeHTML(tx(m.text));
+      const inner = includeHotspots ? hotspotButton(hs, content) : content;
+      return `<div class="phone-message in"><div class="phone-bubble sms-bubble">${inner}<small>${escapeHTML(m.time)}</small></div></div>`;
+    }).join('');
+    return `<div class="phone-chat-head">${sender}</div><div class="phone-chat-list">${messages}</div>`;
+  }
+
+  function renderSocialMediaHTML(c, includeHotspots) {
+    const profileHs = c.surface.profile.inspectHotspots?.[0];
+    const verifiedBadge = c.surface.profile.verified ? '<span class="sm-verified">✓</span>' : '';
+    const profileInner = `<span class="sm-avatar"></span><span><strong>${escapeHTML(c.surface.profile.name)}${verifiedBadge}</strong><em>${escapeHTML(c.surface.profile.username)}</em><small class="sm-joined">${escapeHTML(tx(c.surface.profile.joined))}</small></span>`;
+    const profileEl = includeHotspots
+      ? hotspotButton(profileHs, profileInner)
+      : `<div class="sm-profile-static">${profileInner}</div>`;
+    const messages = c.surface.messages.map(m => {
+      const hs = m.inspectHotspots?.[0];
+      const cls = m.from === 'you' ? 'out' : 'in';
+      const content = escapeHTML(tx(m.text));
+      const inner = includeHotspots ? hotspotButton(hs, content) : content;
+      return `<div class="phone-message ${cls}"><div class="phone-bubble sm-bubble">${inner}<small>${escapeHTML(m.time)}</small></div></div>`;
+    }).join('');
+    return `<div class="sm-profile-head">${profileEl}</div><div class="phone-chat-list">${messages}</div>`;
+  }
+
+  function renderDeviceMonitorHTML(c, includeHotspots) {
+    const profileHs = c.surface.profile.inspectHotspots?.[0];
+    const headerInner = `<span class="dm-icon">📱</span><span><strong>${escapeHTML(c.surface.profile.name)}</strong><em>${escapeHTML(c.surface.profile.username)}</em></span>`;
+    const header = includeHotspots
+      ? hotspotButton(profileHs, headerInner)
+      : `<div class="dm-header-static">${headerInner}</div>`;
+    const rows = c.surface.messages.map(m => {
+      const hs = m.inspectHotspots?.[0];
+      const content = escapeHTML(tx(m.text));
+      const inner = includeHotspots ? hotspotButton(hs, content) : content;
+      return `<div class="dm-row"><span class="dm-time">${escapeHTML(m.time)}</span><div class="dm-content">${inner}</div></div>`;
+    }).join('');
+    return `<div class="dm-header">${header}</div><div class="dm-log">${rows}</div>`;
+  }
+
 
   function startInvestigation() {
     state.phase = 'investigate';
