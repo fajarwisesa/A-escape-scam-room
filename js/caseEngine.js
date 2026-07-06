@@ -152,9 +152,12 @@ const CaseEngine = (() => {
 
   function renderChatHTML(c, includeHotspots) {
     const profileHs = c.surface.profile.inspectHotspots?.[0];
+    const avatarStyle = c.surface.profile.avatarImage
+      ? ` style="background-image:url('${escapeAttr(c.surface.profile.avatarImage)}');background-size:cover;background-position:center;"`
+      : '';
     const profile = includeHotspots
-      ? hotspotButton(profileHs, `<span class="phone-avatar"></span><span><strong>${escapeHTML(c.surface.profile.name)}</strong><em>${escapeHTML(c.surface.profile.username)}</em></span>`)
-      : `<div class="chat-profile-static"><span class="phone-avatar"></span><span><strong>${escapeHTML(c.surface.profile.name)}</strong><em>${escapeHTML(c.surface.profile.username)}</em></span></div>`;
+      ? hotspotButton(profileHs, `<span class="phone-avatar"${avatarStyle}></span><span><strong>${escapeHTML(c.surface.profile.name)}</strong><em>${escapeHTML(c.surface.profile.username)}</em></span>`)
+      : `<div class="chat-profile-static"><span class="phone-avatar"${avatarStyle}></span><span><strong>${escapeHTML(c.surface.profile.name)}</strong><em>${escapeHTML(c.surface.profile.username)}</em></span></div>`;
     const messages = c.surface.messages.map(m => {
       const cls = m.from === 'you' ? 'out' : (m.from === 'sms' || m.from === 'system' ? 'system' : 'in');
       const hs = m.inspectHotspots?.[0];

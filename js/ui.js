@@ -82,6 +82,9 @@
       otp_scam: { threat: { id: 'OTP / Account Takeover', en: 'OTP / Account Takeover' }, danger: { level: 'critical', label: { id: 'Bahaya: Kritis', en: 'Danger: Critical' } } },
       fake_apk_invite: { threat: { id: 'Malware / APK Scam', en: 'Malware / APK Scam' }, danger: { level: 'high', label: { id: 'Bahaya: Tinggi', en: 'Danger: High' } } },
       free_diamond_phishing: { threat: { id: 'Phishing / Domain Palsu', en: 'Phishing / Fake Domain' }, danger: { level: 'high', label: { id: 'Bahaya: Tinggi', en: 'Danger: High' } } },
+      free_sprei_data_scam: { threat: { id: 'Data Harvesting / Identity Scam', en: 'Data Harvesting / Identity Scam' }, danger: { level: 'critical', label: { id: 'Bahaya: Kritis', en: 'Danger: Critical' } } },
+      paid_overseas_job_scam: { threat: { id: 'Employment Scam / Identity Theft', en: 'Employment Scam / Identity Theft' }, danger: { level: 'critical', label: { id: 'Bahaya: Kritis', en: 'Danger: Critical' } } },
+      pvz_mod_extra_file: { threat: { id: 'Malware Loader / Trojan File', en: 'Malware Loader / Trojan File' }, danger: { level: 'high', label: { id: 'Bahaya: Tinggi', en: 'Danger: High' } } },
     };
 
     function renderRankProgress() {
