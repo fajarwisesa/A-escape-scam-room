@@ -193,8 +193,11 @@ const CaseEngine = (() => {
     $('investigation-title').textContent = tx(labels.investigate);
     $('investigation-hint').textContent = tx(labels.inspectHint);
     $('evidence-title').textContent = tx(labels.evidence);
-    $('suspicion-label').textContent = `${tx(labels.suspicion)} ${Math.round(state.suspicion * 100)}%`;
-    $('suspicion-fill').style.width = `${Math.round(state.suspicion * 100)}%`;
+    const suspicionPct = `${Math.round(state.suspicion * 100)}%`;
+    $('suspicion-label').textContent = `${tx(labels.suspicion)} ${suspicionPct}`;
+    $('suspicion-fill').style.width = suspicionPct;
+    $('suspicion-label-mobile').textContent = `${tx(labels.suspicion)} ${suspicionPct}`;
+    $('suspicion-fill-mobile').style.width = suspicionPct;
     $('investigation-surface').className = 'investigation-surface ' + c.surface.type;
     $('investigation-surface').innerHTML = renderSurfaceHTML(c, true);
     renderEvidence();
