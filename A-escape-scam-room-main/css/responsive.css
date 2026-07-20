@@ -1,0 +1,872 @@
+/* =============================================================
+   Responsive
+   ============================================================= */
+
+@media (max-height: 820px) and (min-width: 900px) {
+  .mac-screen {
+    padding-top: 42px;
+    padding-bottom: 96px;
+  }
+
+  .home-content {
+    padding: 14px 28px 16px;
+  }
+
+  .window-titlebar {
+    height: 36px;
+  }
+
+  .home-header {
+    margin-bottom: 10px;
+  }
+
+  .menu-title {
+    font-size: clamp(1.8rem, 3.2vw, 2.45rem);
+  }
+
+  .menu-tagline {
+    margin-top: 4px;
+  }
+
+  .stat-chip {
+    min-height: 56px;
+    padding: 10px 12px;
+  }
+
+  .stat-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .menu-rank-progress {
+    margin-top: 10px;
+    padding: 10px 14px;
+  }
+
+  .rank-prog-track {
+    margin-top: 8px;
+  }
+
+  .start-mission-btn {
+    min-height: 66px;
+    margin: 10px auto;
+  }
+
+  .home-actions {
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .menu-action-btn {
+    min-height: 42px;
+    padding-block: 7px;
+  }
+
+  .menu-action-btn:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .content-window,
+  .ending-content {
+    max-height: calc(100svh - 142px);
+  }
+
+  .desktop-clock {
+    top: 46%;
+  }
+
+  .mac-dock {
+    bottom: 8px;
+    padding: 9px 16px 13px;
+  }
+
+  .dock-icon {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+@media (max-height: 760px) {
+  .mac-screen {
+    padding-top: 30px;
+    padding-bottom: 84px;
+  }
+
+  .boot-card {
+    padding: clamp(28px, 4.4vw, 44px);
+  }
+
+  .boot-logo {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 14px;
+  }
+
+  .boot-card h1 {
+    font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+    line-height: 1;
+  }
+
+  .hero-subtitle {
+    margin-top: 8px;
+  }
+
+  .hero-tagline {
+    margin-top: 16px;
+  }
+
+  .hero-desc {
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  .boot-progress {
+    margin: 18px auto;
+  }
+
+  .boot-footer {
+    margin-top: 14px;
+  }
+}
+
+@media (max-height: 560px) {
+  .mac-screen {
+    padding-top: 22px;
+    padding-bottom: 70px;
+  }
+
+  .boot-card {
+    padding: clamp(20px, 3.6vw, 32px);
+  }
+
+  .boot-logo {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 10px;
+  }
+
+  .boot-card h1 {
+    font-size: clamp(1.9rem, 4.2vw, 2.6rem);
+  }
+
+  .hero-tagline {
+    margin-top: 12px;
+  }
+
+  .hero-desc {
+    display: none;
+  }
+
+  .boot-progress {
+    margin: 14px auto;
+  }
+
+  .boot-footer {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .mac-menu-items {
+    gap: 14px;
+  }
+
+  .menu-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .case-grid,
+  .achieve-grid,
+  .about-grid,
+  .ending-achieve-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .desktop-area {
+    grid-template-columns: repeat(3, 92px);
+  }
+}
+
+@media (max-height: 940px) and (min-width: 900px) {
+  .mac-screen {
+    padding-bottom: 166px;
+  }
+
+  .desktop-screen {
+    padding-bottom: 122px;
+  }
+
+  .mac-dock {
+    bottom: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    min-width: 0;
+  }
+
+  .mac-wallpaper::before {
+    height: 44%;
+  }
+
+  .mac-menu-bar {
+    height: 42px;
+    padding: 0 16px;
+    justify-content: center;
+    border-radius: 0 0 24px 24px;
+  }
+
+  .mac-menu-left strong {
+    font-size: 13px;
+  }
+
+  .apple-mark,
+  .mac-menu-items,
+  .status-icon,
+  .battery-pill,
+  .mac-status-cluster > span:not(#mac-menubar-time) {
+    display: none;
+  }
+
+  .mac-status-cluster {
+    margin-left: auto;
+    gap: 8px;
+  }
+
+  #mac-menubar-time {
+    font-size: 13px;
+  }
+
+  #case-badge {
+    display: none !important;
+  }
+
+  .mac-screen {
+    position: fixed;
+    padding: 60px 14px 104px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .mac-screen::before {
+    content: "";
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 116px;
+    height: 28px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.32);
+    z-index: 95;
+    pointer-events: none;
+  }
+
+  .mac-window,
+  .boot-card,
+  .content-window,
+  .narrow-window {
+    width: 100%;
+    max-height: none;
+    border-radius: 28px;
+  }
+
+  .window-titlebar,
+  .app-titlebar {
+    height: 42px;
+    grid-template-columns: 70px 1fr 70px;
+    padding: 0 14px;
+  }
+
+  .home-header {
+    display: grid;
+    gap: 14px;
+  }
+
+  .home-content,
+  .case-select-content,
+  .achieve-content,
+  .settings-content,
+  .about-content {
+    padding: 18px;
+  }
+
+  .menu-stats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stat-chip {
+    min-height: 70px;
+  }
+
+  .rank-prog-head {
+    flex-wrap: wrap;
+  }
+
+  .rank-prog-head em {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .start-mission-btn {
+    grid-template-columns: 44px 1fr 22px;
+    min-height: 84px;
+    margin: 18px auto 14px;
+    padding: 14px;
+    border-radius: 24px;
+  }
+
+  .start-copy .menu-btn-label {
+    font-size: 1.35rem;
+  }
+
+  .menu-action-btn {
+    min-height: 54px;
+  }
+
+  .home-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-action-btn:last-child {
+    grid-column: auto;
+  }
+
+  .case-card {
+    grid-template-columns: 48px 1fr;
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .case-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+  }
+
+  .case-card-badge {
+    position: static;
+    justify-self: start;
+    grid-column: 2;
+    margin-top: 8px;
+  }
+
+  .settings-group {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+  }
+
+  .lang-options,
+  .settings-actions,
+  .edu-actions,
+  .case-closed-actions,
+  .confirm-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .setting-toggle,
+  .btn-danger,
+  .back-btn,
+  .edu-btn,
+  .btn-next,
+  .btn-retry-safe,
+  .btn-continue {
+    width: 100%;
+  }
+
+  .desktop-screen {
+    padding: 62px 18px 104px;
+  }
+
+  .desktop-area {
+    grid-template-columns: repeat(2, 82px);
+    gap: 16px 24px;
+  }
+
+  .desktop-clock {
+    top: 45%;
+  }
+
+  .desktop-clock .time {
+    font-size: clamp(4.2rem, 21vw, 6rem);
+  }
+
+  .desktop-clock .date {
+    font-size: 1rem;
+  }
+
+  .icon-img {
+    width: 58px;
+    height: 58px;
+  }
+
+  .mac-dock {
+    width: calc(100vw - 28px);
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 10px 14px;
+    border-radius: 24px;
+  }
+
+  .dock-icon {
+    width: clamp(44px, 12vw, 54px);
+    height: clamp(44px, 12vw, 54px);
+    border-radius: 14px;
+  }
+
+  .dock-icon:hover,
+  .dock-icon:focus-visible {
+    transform: translateY(-6px) scale(1.06);
+  }
+
+  .dock-svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  #notification {
+    right: 14px;
+    bottom: 104px;
+    width: calc(100vw - 28px);
+    border-radius: 22px;
+  }
+
+  #app-layer,
+  #phone-layer,
+  #investigation-layer,
+  #decision-layer,
+  #safe-consequence,
+  #lesson-screen,
+  #reward-screen,
+  #teacher-report-screen,
+  #vn-overlay,
+  #choice-overlay,
+  #glitch-layer,
+  #hacked-details,
+  #nearmiss-overlay,
+  #edu-screen,
+  #case-closed,
+  #confirm-modal {
+    padding: 58px 14px 104px;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .app-window,
+  .phone-shell,
+  .investigation-window,
+  .decision-card,
+  .safe-card,
+  .lesson-card,
+  .reward-card,
+  .teacher-report-card,
+  .vn-dialog,
+  .choice-container,
+  .hacked-details-card,
+  .nearmiss-card,
+  .edu-card,
+  .case-closed-content,
+  .confirm-card,
+  .ending-content {
+    width: 100%;
+    max-height: none;
+    border-radius: 24px;
+  }
+
+  .phone-shell {
+    max-height: none;
+  }
+
+  .phone-surface-body {
+    min-height: 360px;
+  }
+
+  .investigation-window {
+    width: calc(100vw - 24px);
+    max-height: calc(100svh - 88px);
+  }
+
+  .investigation-mobile-progress {
+    display: block;
+    padding: 10px 12px 0;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: linear-gradient(180deg, rgba(246,248,255,0.98), rgba(246,248,255,0.92));
+  }
+
+  .mobile-progress-meter {
+    padding: 10px 12px;
+    border-radius: 16px;
+  }
+
+  .investigation-body {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px;
+    align-content: start;
+  }
+
+  .investigation-surface {
+    min-height: 320px;
+  }
+
+  .evidence-panel {
+    min-height: 320px;
+    padding: 12px;
+    border-radius: 18px;
+    justify-content: flex-start;
+  }
+
+  .inspect-feedback {
+    min-height: 36px;
+  }
+
+
+  .evidence-panel .suspicion-meter {
+    display: none;
+  }
+
+  .suspicion-meter {
+    position: relative;
+    top: auto;
+    z-index: auto;
+    padding: 10px 12px;
+  }
+
+  .inspect-feedback {
+    margin: 0;
+  }
+
+  #to-decision-btn {
+    position: static;
+    margin-top: 6px;
+  }
+
+  .decision-head,
+  .teacher-report-head,
+  .teacher-summary {
+    display: grid;
+  }
+
+  .decision-timer-box {
+    width: 100%;
+  }
+
+  .reward-grid,
+  .teacher-row {
+    grid-template-columns: 1fr;
+  }
+
+  .wa-chat,
+  .ig-chat {
+    min-height: 360px;
+  }
+
+  .choice-btn {
+    grid-template-columns: 38px 1fr;
+  }
+
+  .choice-risk-badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 420px) {
+  .mac-menu-left {
+    gap: 8px;
+  }
+
+  .mac-menu-left strong {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .home-content,
+  .case-select-content,
+  .achieve-content,
+  .settings-content,
+  .about-content,
+  .edu-card,
+  .choice-container,
+  .case-closed-content,
+  .hacked-details-card,
+  .nearmiss-card,
+  .confirm-card {
+    padding: 16px;
+  }
+
+  .stat-chip {
+    gap: 10px;
+  }
+
+  .stat-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+
+/* =============================================================
+   SYSTEM HACKED sequence — responsive
+   ============================================================= */
+@media (max-width: 900px) {
+  #glitch-layer { align-items: flex-start; }
+  .hacked-alert-stack {
+    top: 52px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+  .lockdown-sheet { margin-top: 230px; }
+}
+
+@media (max-width: 600px) {
+  .lockdown-sheet {
+    width: 100%;
+    max-height: none;
+    margin-top: 210px;
+  }
+  .lockdown-body { max-height: none; padding: 20px; }
+  .lockdown-actions { flex-direction: column-reverse; }
+  .lockdown-btn { width: 100%; }
+  .hacked-alert-body span { white-space: normal; }
+}
+
+/* ============================================================
+   Universal window fit + internal scroll (prevents cut-off)
+   Appended last so it overrides earlier rules.
+   ============================================================ */
+.mac-window {
+  max-height: calc(100svh - 168px);
+  display: flex;
+  flex-direction: column;
+}
+
+.mac-window > .window-titlebar {
+  flex: 0 0 auto;
+}
+
+.home-content,
+.case-select-content,
+.achieve-content,
+.settings-content,
+.about-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Slim, tidy scrollbars inside windows */
+.home-content,
+.case-select-content,
+.achieve-content,
+.settings-content,
+.about-content,
+.edu-card,
+.case-closed-content,
+.ending-content {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(76, 63, 245, 0.35) transparent;
+}
+
+.home-content::-webkit-scrollbar,
+.case-select-content::-webkit-scrollbar,
+.achieve-content::-webkit-scrollbar,
+.settings-content::-webkit-scrollbar,
+.about-content::-webkit-scrollbar,
+.edu-card::-webkit-scrollbar,
+.case-closed-content::-webkit-scrollbar,
+.ending-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.home-content::-webkit-scrollbar-thumb,
+.case-select-content::-webkit-scrollbar-thumb,
+.achieve-content::-webkit-scrollbar-thumb,
+.settings-content::-webkit-scrollbar-thumb,
+.about-content::-webkit-scrollbar-thumb,
+.edu-card::-webkit-scrollbar-thumb,
+.case-closed-content::-webkit-scrollbar-thumb,
+.ending-content::-webkit-scrollbar-thumb {
+  background: rgba(76, 63, 245, 0.32);
+  border-radius: 999px;
+}
+
+/* Short-height screens: reclaim vertical space so more fits */
+@media (max-height: 720px) {
+  .mac-screen {
+    padding-top: 44px;
+    padding-bottom: 96px;
+  }
+  .mac-window {
+    max-height: calc(100svh - 132px);
+  }
+}
+
+@media (max-height: 560px) {
+  .mac-screen {
+    padding-top: 40px;
+    padding-bottom: 78px;
+  }
+  .mac-window {
+    max-height: calc(100svh - 112px);
+  }
+}
+
+/* ============================================================
+   Logo mark: remove the colored background box (transparent)
+   ============================================================ */
+.boot-logo {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.boot-logo-img {
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================================================
+   "Kembali ke Menu" button: centered and given clear spacing
+   ============================================================ */
+.case-select-content > .back-btn,
+.achieve-content > .back-btn,
+.about-content > .back-btn {
+  display: block;
+  min-width: 220px;
+  margin: 26px auto 6px;
+}
+
+/* ============================================================
+   Functional dock icons (Opsi A - game navigation)
+   ============================================================ */
+.dock-icon.nav-home,
+.dock-icon.nav-cases,
+.dock-icon.nav-play,
+.dock-icon.nav-trophy,
+.dock-icon.nav-gear,
+.dock-icon.nav-info {
+  background: transparent;
+  color: inherit;
+}
+
+/* Render the game navigation dock icons as clean outlines (match mockup) */
+.mac-dock .dock-svg svg path,
+.mac-dock .dock-svg svg rect,
+.mac-dock .dock-svg svg circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Play/"Mulai Misi" triangle stays solid */
+.mac-dock .dock-icon.nav-play .dock-svg svg path {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ============================================================
+   Typography — Space Grotesk (judul) applied to headings/titles.
+   Body & UI text use Inter via --font-system; terminal uses Space Mono.
+   ============================================================ */
+h1, h2, h3, h4, h5, h6,
+.menu-title,
+.window-title,
+.boot-card h1,
+.hacked-banner h1,
+.ending-content h1 {
+  font-family: var(--font-display);
+}
+
+/* ============================================================
+   Filled icon tiles → centered outline glyphs (relevant icons)
+   Covers homepage menu buttons, desktop icons, case cards,
+   and achievement badges. Matches the dock icon style.
+   ============================================================ */
+.action-icon,
+.icon-img { display: grid; place-items: center; overflow: visible; }
+
+.action-icon svg { width: 21px; height: 21px; }
+.icon-img svg { width: 60%; height: 60%; }
+.icon-img .desktop-app-icon {
+  width: 72px;
+  height: 72px;
+  max-width: none;
+}
+
+.case-card-icon::before,
+.achieve-icon::before { content: none; }
+.case-card-icon svg { width: 32px; height: 32px; }
+.achieve-icon svg { width: 28px; height: 28px; }
+
+.action-icon svg *,
+.icon-img svg *,
+.case-card-icon svg *,
+.achieve-icon svg * {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Clean up the browser tile so a white globe reads clearly */
+.browser-icon { background: linear-gradient(135deg, #4fc3ff, #1f7cff); }
+
+/* Light-colored tiles need dark glyphs for contrast */
+.gear-mini svg *,
+.settings-icon svg *,
+.trash-icon svg *,
+.notes-icon svg * { stroke: #59616f; }
+
+/* === Ending screen fix: re-enable scroll so action buttons are reachable === */
+.ending-content {
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(100svh - 150px);
+}
+/* Trophy hero glyph */
+.trophy {
+  display: grid;
+  place-items: center;
+}
+.trophy svg {
+  width: 40px;
+  height: 40px;
+}
+/* Ending achievement badges with icons */
+.ending-achieve-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+}
+.end-badge-ic {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--gradient-primary, linear-gradient(135deg, #6c63ff, #4c3ff5));
+  color: #fff;
+}
+.ending-achieve-item.locked .end-badge-ic {
+  background: rgba(120, 120, 140, 0.25);
+  color: #6b7280;
+}
+.end-badge-ic svg {
+  width: 17px;
+  height: 17px;
+}
