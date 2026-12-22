@@ -23,9 +23,9 @@ export const otp: CaseDef = {
   id: 'otp', saldo: 1250000, chapter: 1, size: 'dalam', truth: 'penipuan', title: t('Panggilan OTP', 'The OTP Call'), start: 'rani',
   people: {
     rani: { name: t('Rani', 'Rani'), handle: '', saved: true },
-    bank: { name: t('Bank Arunika 24 Jam', 'Bank Arunika 24h'), handle: '', saved: true },
-    sms: { name: t('BANK ARUNIKA (SMS)', 'BANK ARUNIKA (SMS)'), handle: 'BANK ARUNIKA', saved: true },
-    cs: { name: t('CS Bank Arunika', 'Bank Arunika Support'), handle: '+62 812-555-04', saved: false },
+    bank: { name: t('Bank Arunika 24 Jam', 'Bank Arunika 24h'), handle: '', saved: true, logo: 'arunika' },
+    sms: { name: t('BANK ARUNIKA (SMS)', 'BANK ARUNIKA (SMS)'), handle: 'BANK ARUNIKA', saved: true, logo: 'arunika' },
+    cs: { name: t('CS Bank Arunika', 'Bank Arunika Support'), handle: '+62 812-555-04', saved: false, logo: 'arunika' },
   },
   notes: {
     mintakode: { proves: true, text: t('Dia minta kode yang ada di SMS', 'They asked for the code in the SMS') },
@@ -49,7 +49,6 @@ export const otp: CaseDef = {
       m('cs', 'Akun dibuat 2 hari lalu. Tidak ada di kontakmu.', 'Account created 2 days ago. Not in your contacts.')] },
     { id: 'sms', where: 'pesan', target: 'sms', check: 'sendiri', from: [...PRE, ...POST], notes: ['smslarang'], shows: [] },
     { id: 'app', where: 'app', target: 'bank', check: 'resmi', from: PRE, notes: ['pending'], shows: [
-      m('bank', 'Saldo Rp1.250.000', 'Balance Rp1,250,000'),
       m('bank', 'Belanja online Rp450.000. Menunggu kode OTP dari kamu. Abaikan kalau bukan kamu.', 'Online purchase Rp450,000. Waiting for your OTP. Ignore this if it was not you.')] },
     { id: 'telbank', where: 'kontak', target: 'bank', check: 'resmi', from: PRE, notes: ['bank'], shows: [
       m('bank', 'Bank Arunika, dengan Sari. Ada yang bisa dibantu?', 'Bank Arunika, this is Sari. How can I help?'),
@@ -60,8 +59,8 @@ export const otp: CaseDef = {
     { id: 'telrani2', where: 'kontak', target: 'rani', check: 'sendiri', from: POST, notes: [], shows: [
       m('rani', 'HAH. telp bank skrg dirr!!', 'WHAT. call the bank right now!!')] },
     { id: 'app2', where: 'app', target: 'bank', check: 'resmi', from: POST, notes: ['keluar'], shows: [
-      m('bank', 'Saldo Rp800.000', 'Balance Rp800,000'),
-      m('bank', 'Belanja online Rp450.000, berhasil. Belanja online Rp750.000, menunggu kode OTP dari kamu.', 'Online purchase Rp450,000, successful. Online purchase Rp750,000, waiting for your OTP.')] },
+      m('bank', 'Belanja online Rp750.000. Menunggu kode OTP dari kamu. Abaikan kalau bukan kamu.', 'Online purchase Rp750,000. Waiting for your OTP. Ignore this if it was not you.'),
+      m('bank', 'Belanja online Rp450.000. Berhasil.', 'Online purchase Rp450,000. Successful.')] },
   ],
   nodes: {
     rani: { channel: 'chat', say: [

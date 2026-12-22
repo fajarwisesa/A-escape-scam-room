@@ -310,7 +310,6 @@ Di luar percakapan: Bekukan kartu / Freeze card (app bank): **ending nyaris**. T
 
 | Indonesia | English |
 |---|---|
-| Saldo Rp1.250.000 | Balance Rp1,250,000 |
 | Belanja online Rp450.000. Menunggu kode OTP dari kamu. Abaikan kalau bukan kamu. | Online purchase Rp450,000. Waiting for your OTP. Ignore this if it was not you. |
 
 **Telepon Bank Arunika** (jalur resmi)
@@ -337,8 +336,8 @@ Di luar percakapan: Bekukan kartu / Freeze card (app bank): **ending nyaris**. T
 
 | Indonesia | English |
 |---|---|
-| Saldo Rp800.000 | Balance Rp800,000 |
-| Belanja online Rp450.000, berhasil. Belanja online Rp750.000, menunggu kode OTP dari kamu. | Online purchase Rp450,000, successful. Online purchase Rp750,000, waiting for your OTP. |
+| Belanja online Rp750.000. Menunggu kode OTP dari kamu. Abaikan kalau bukan kamu. | Online purchase Rp750,000. Waiting for your OTP. Ignore this if it was not you. |
+| Belanja online Rp450.000. Berhasil. | Online purchase Rp450,000. Successful. |
 
 ## Bukti
 

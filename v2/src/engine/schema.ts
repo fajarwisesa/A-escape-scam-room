@@ -10,7 +10,7 @@ export interface CaseDef {
   title: Txt;                       // baru tampil setelah kasus selesai
   start: string;
   saldo: number;                    // saldo awal di Bank Arunika
-  people: Record<string, { name: Txt; handle: string; saved: boolean }>;
+  people: Record<string, { name: Txt; handle: string; saved: boolean; logo?: 'arunika' }>;
   notes: Record<string, Note>;
   probes: Probe[];
   nodes: Record<string, Node>;
@@ -28,7 +28,7 @@ export interface Msg {
   text: Txt;
   full?: Txt;                       // untuk notif: isi lengkapnya, terlihat kalau pesannya dibuka
   url?: string;                     // alamat asli, hanya terlihat kalau diintip
-  notes?: string[];                 // tercatat otomatis saat pesan ini terlihat
+  notes?: string[];                 // tanda yang dilihat pemain di pesan ini, dipakai saat Rani bertanya
 }
 export interface Node {
   channel: 'chat' | 'telepon' | 'email' | 'web' | 'app';

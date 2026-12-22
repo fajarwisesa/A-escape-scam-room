@@ -17,6 +17,7 @@ export interface Entry {
   full?: Txt;
   url?: string;
   node: string;
+  turn: number;
 }
 export interface Slip { at: number; node: string; said?: Txt; why: Txt }
 export interface GameState {
@@ -47,7 +48,7 @@ export function talkingTo(c: CaseDef, node: string): string {
 
 function say(s: GameState, channel: Node['channel'], msgs: Msg[]): GameState {
   const log = msgs.map((m): Entry => ({
-    who: m.from, thread: m.from, channel, kind: m.kind ?? 'teks', text: m.text, node: s.node,
+    who: m.from, thread: m.from, channel, kind: m.kind ?? 'teks', text: m.text, node: s.node, turn: s.turn,
     ...(m.full ? { full: m.full } : {}), ...(m.url ? { url: m.url } : {}),
   }));
   return { ...s, log: [...s.log, ...log], notes: add(s.notes, msgs.flatMap(m => m.notes ?? [])) };
@@ -97,7 +98,7 @@ export function step(c: CaseDef, s: GameState, a: Action): GameState | null {
     case 'choose': {
       const x = node.choices.find(y => y.id === a.id);
       if (!x || !allowed(s, x)) return null;
-      const said: Entry[] = x.at ? [] : [{ who: 'aku', thread: talkingTo(c, s.node), channel: node.channel, kind: 'teks', text: x.text, node: s.node }];
+      const said: Entry[] = x.at ? [] : [{ who: 'aku', thread: talkingTo(c, s.node), channel: node.channel, kind: 'teks', text: x.text, node: s.node, turn: next.turn }];
       return follow(c, {
         ...next,
         log: [...s.log, ...said],

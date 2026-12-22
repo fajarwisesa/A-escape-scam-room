@@ -1,0 +1,154 @@
+import type { Txt } from './engine/schema.ts';
+import type { Lang } from './store/save.ts';
+
+const t = (id: string, en: string): Txt => ({ id, en });
+
+export const rupiah = (n: number, lang: Lang): string => 'Rp' + n.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US');
+
+/** Jam di HP Dira. Bertambah semenit tiap kali pemain melakukan sesuatu. */
+export function clock(turn: number, lang: Lang): string {
+  const m = 19 * 60 + 42 + turn;
+  return [Math.floor(m / 60) % 24, m % 60].map(n => String(n).padStart(2, '0')).join(lang === 'id' ? '.' : ':');
+}
+
+export const fill = (text: string, values: Record<string, string | number>): string =>
+  text.replace(/\{(\w+)\}/g, (all, k: string) => String(values[k] ?? all));
+
+export const ui = {
+  // Beranda
+  headline: t('Satu HP. Banyak pesan. Tidak semuanya jujur.', 'One phone. A lot of messages. Not all of them honest.'),
+  intro: t('Kamu memegang HP Dira malam ini. Balas pesannya, cek yang mencurigakan, dan jaga uangnya.', 'You have Dira’s phone tonight. Reply to the messages, check anything odd, and keep the money safe.'),
+  start: t('Mulai', 'Start'),
+  resume: t('Lanjutkan', 'Continue'),
+  again: t('Main lagi', 'Play again'),
+  more: t('Pesan berikutnya masih disiapkan.', 'The next message is still being written.'),
+  home: t('Beranda', 'Home'),
+  report: t('Rapor', 'Progress'),
+  team: t('Tim', 'Team'),
+  about: t('Tentang', 'About'),
+  settings: t('Setelan', 'Settings'),
+  exit: t('Keluar', 'Leave'),
+  noSave: t('Browser ini menolak menyimpan data. Kamu tetap bisa main, tapi progress hilang saat tab ditutup.', 'This browser refuses to save data. You can still play, but progress is lost when you close the tab.'),
+  // HP
+  phone: t('HP Dira', 'Dira’s phone'),
+  messages: t('Pesan', 'Messages'),
+  contacts: t('Kontak', 'Contacts'),
+  bank: t('Arunika', 'Arunika'),
+  notes: t('Catatan', 'Notes'),
+  back: t('Kembali', 'Back'),
+  profile: t('Profil', 'Profile'),
+  typing: t('mengetik…', 'typing…'),
+  you: t('Kamu', 'You'),
+  replies: t('Pilih balasan', 'Choose a reply'),
+  chatWith: t('Percakapan dengan {who}', 'Conversation with {who}'),
+  waiting: t('{who} menunggu balasanmu', '{who} is waiting for your reply'),
+  open: t('Buka', 'Open'),
+  dismiss: t('Tutup notifikasi', 'Dismiss notification'),
+  unread: t('belum dibaca', 'unread'),
+  strangers: t('Nomor ini tidak ada di kontakmu.', 'This number is not in your contacts.'),
+  inContacts: t('Ada di kontakmu.', 'In your contacts.'),
+  smsOnly: t('Pesan otomatis. Tidak bisa dibalas.', 'Automated message. You cannot reply.'),
+  callLine: t('Panggilan telepon', 'Phone call'),
+  block: t('Blokir dan laporkan', 'Block and report'),
+  blockShort: t('Blokir', 'Block'),
+  blockAsk: t('Blokir {who}? Percakapannya berhenti di sini.', 'Block {who}? The conversation ends here.'),
+  hangup: t('Tutup dan blokir', 'Hang up and block'),
+  hangupAsk: t('Tutup telepon dan blokir {who}?', 'Hang up and block {who}?'),
+  yesBlock: t('Ya, blokir', 'Yes, block'),
+  cancel: t('Batal', 'Cancel'),
+  // Telepon
+  incoming: t('Panggilan masuk', 'Incoming call'),
+  onCall: t('Sedang menelepon', 'On a call'),
+  onHold: t('{who} menunggu di telepon', '{who} is waiting on the line'),
+  answer: t('Angkat', 'Answer'),
+  backToCall: t('Kembali ke telepon', 'Back to the call'),
+  timeLeft: t('"Waktunya tinggal {s}, ya."', '"You have {s} left."'),
+  timeStart: t('{who} memberi waktu {n} detik.', '{who} gives you {n} seconds.'),
+  timeSoon: t('Tinggal {n} detik.', '{n} seconds left.'),
+  // App bank
+  balance: t('Saldo', 'Balance'),
+  activity: t('Aktivitas kartu', 'Card activity'),
+  noActivity: t('Belum ada yang baru.', 'Nothing new.'),
+  freeze: t('Bekukan kartu', 'Freeze card'),
+  freezeAsk: t('Bekukan kartu? Semua belanja dengan kartu ini akan ditolak.', 'Freeze your card? Every purchase with it will be declined.'),
+  freezeYes: t('Ya, bekukan', 'Yes, freeze it'),
+  freezeNo: t('Tidak ada transaksi mencurigakan, jadi kartumu tetap aktif.', 'There is nothing suspicious, so your card stays active.'),
+  // Kontak
+  call: t('Telepon', 'Call'),
+  calling: t('Tersambung', 'Connected'),
+  endCall: t('Tutup telepon', 'Hang up'),
+  // Catatan
+  notesEmpty: t('Yang kamu temukan saat mengecek sendiri akan tercatat di sini.', 'What you find by checking for yourself is written down here.'),
+  noted: t('Dicatat: {note}', 'Noted: {note}'),
+  // Rani
+  pick2: t('Pilih 2 alasan yang paling meyakinkan', 'Pick the 2 most convincing reasons'),
+  picked: t('{n} dari 2 dipilih', '{n} of 2 picked'),
+  send: t('Kirim', 'Send'),
+  seeReport: t('Lihat rapor', 'See your report'),
+  rani2: t('iya itu mah ketauan banget. aku simpen ya buat ngingetin mamaku', 'yeah that gives it away. saving this to warn my mom'),
+  rani1: t('yang satu iya. satunya lagi, bank beneran juga bisa gitu ga sih?', 'one of those yes. the other, couldnt a real bank do that too?'),
+  rani0: t('hmm bank beneran juga bisa gitu deh kayaknya', 'hmm pretty sure a real bank could do that too'),
+  // Rapor kasus
+  scoreOf: t('dari 100', 'out of 100'),
+  best: t('Nilai terbaikmu {n}', 'Your best score is {n}'),
+  capped: t('Nilai ulangan maksimal 80.', 'Replays score 80 at most.'),
+  rowResult: t('Hasil', 'Outcome'),
+  rowCheck: t('Cara mengecek', 'How you checked'),
+  rowReasons: t('Alasan ke Rani', 'Reasons for Rani'),
+  strongOf: t('{n} dari 2 kuat', '{n} of 2 strong'),
+  slipped: t('Di sini kamu terpancing', 'This is where they got you'),
+  retryHere: t('Ulang dari sini', 'Replay from here'),
+  notProof: t('Belum membuktikan apa-apa', 'Not proof of anything'),
+  missed: t('Yang terlewat', 'What you missed'),
+  lesson: t('Yang bisa kamu bawa', 'What to take with you'),
+  // Rapor umum
+  average: t('Rata-rata {n}', 'Average {n}'),
+  nextRank: t('Berikutnya {rank}: tuntaskan {what}, rata-rata minimal {n}.', 'Next is {rank}: finish {what} with an average of at least {n}.'),
+  chapter: t('Bab {n}', 'Chapter {n}'),
+  everything: t('semua pesan', 'every message'),
+  lost: t('Uang yang sempat hilang', 'Money lost along the way'),
+  cases: t('Kasus', 'Cases'),
+  noCases: t('Belum ada kasus yang selesai.', 'No finished cases yet.'),
+  moreLeft: t('{n} pesan lain masih disiapkan.', '{n} more messages are being written.'),
+  habits: t('Kebiasaan', 'Habits'),
+  // Setelan
+  language: t('Bahasa', 'Language'),
+  sound: t('Suara', 'Sound'),
+  music: t('Musik di menu', 'Menu music'),
+  speed: t('Kecepatan chat', 'Chat speed'),
+  slow: t('Santai', 'Relaxed'),
+  normal: t('Normal', 'Normal'),
+  fast: t('Cepat', 'Fast'),
+  contrast: t('Kontras tinggi', 'High contrast'),
+  motion: t('Kurangi gerak', 'Reduce motion'),
+  countdown: t('Hitungan mundur', 'Countdown'),
+  double: t('2x lebih lama', 'Twice as long'),
+  off: t('Mati', 'Off'),
+  erase: t('Hapus progress', 'Erase progress'),
+  eraseAsk: t('Nilai, rank, dan kasus yang sedang berjalan akan hilang. Setelan tetap. Ini tidak bisa dibatalkan.', 'Your scores, rank and the case in progress will be gone. Settings stay. This cannot be undone.'),
+  eraseYes: t('Ya, hapus', 'Yes, erase'),
+  erased: t('Progress sudah dihapus.', 'Progress erased.'),
+  done: t('Selesai', 'Done'),
+} satisfies Record<string, Txt>;
+
+export const RESULT = {
+  aman: t('Aman', 'Safe'),
+  nyaris: t('Nyaris', 'Close call'),
+  salahTuduh: t('Salah tuduh', 'Wrongly accused'),
+  rugi: t('Rugi', 'Lost money'),
+};
+export const CHECKED = [t('Tidak dicek', 'Not checked'), t('Cek sendiri', 'Your own look'), t('Lewat jalur resmi', 'Through an official channel')];
+export const PLACE = {
+  profil: t('ada di profil pengirim', 'on the sender’s profile'),
+  pesan: t('ada di isi SMS lengkapnya', 'in the full SMS'),
+  tautan: t('ada di alamat tautannya', 'in the link address'),
+  pengirim: t('ada di alamat pengirim', 'in the sender’s address'),
+  app: t('ada di app resminya', 'in the official app'),
+  kontak: t('bisa ditanyakan lewat telepon', 'one phone call away'),
+};
+export const HABITS = {
+  resmi: { name: t('Jalur Resmi', 'Official Channel'), how: t('Mengecek lewat jalur resmi di 5 kasus', 'Check through an official channel in 5 cases') },
+  tenang: { name: t('Tenang', 'Calm'), how: t('3 kali tidak menuruti desakan saat ada hitungan mundur', 'Resist the pressure of a countdown 3 times') },
+  adil: { name: t('Adil', 'Fair'), how: t('Semua pesan sah selesai tanpa salah tuduh', 'Finish every honest message without a wrong accusation') },
+  sadar: { name: t('Cepat Sadar', 'Quick Recovery'), how: t('Sempat terpancing, lalu berhenti sebelum semuanya hilang', 'Fall for it, then stop before everything is gone') },
+};
