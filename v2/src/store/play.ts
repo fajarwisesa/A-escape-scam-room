@@ -22,10 +22,10 @@ export function begin(save: Save, caseId: string, seed: number): Save {
   return { ...save, current: { caseId, seed, retry: Boolean(save.cases[caseId]), actions: [] } };
 }
 
-/** `turn` adalah giliran yang dilihat pemain saat mengeklik. Klik yang terlambat diabaikan. */
+/** `turn` adalah giliran yang dilihat pemain saat mengeklik. Klik yang terlambat diabaikan, kecuali yang terjadi sejak itu cuma pengecekan atau senggolan Rani, karena ceritanya belum bergerak. */
 export function act(save: Save, a: Action, turn: number): Save {
   const now = current(save);
-  if (!now || now.run.actions.length !== turn) return save;
+  if (!now || turn > now.run.actions.length || now.run.actions.slice(turn).some(x => x.t !== 'probe' && x.t !== 'nudge')) return save;
   const { run, def, state } = now, next = step(def, state, a);
   if (!next) return save;
   const out: Save = { ...save, current: { ...run, actions: [...run.actions, a] } };

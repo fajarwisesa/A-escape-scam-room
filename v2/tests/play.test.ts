@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { caseById } from '../src/cases/index.ts';
 import type { Action } from '../src/engine/engine.ts';
 import { act, begin, close, current, rewind } from '../src/store/play.ts';
 import { loadSave } from '../src/store/save.ts';
@@ -58,4 +59,25 @@ test('permainan tersimpan yang tidak cocok dengan naskah baru mulai dari awal', 
   expect(current(old)!.run.actions).toEqual([]);
   expect(act(old, { t: 'choose', id: 'jadi' }, 0).current!.actions).toEqual(pick('jadi'));
   expect(current({ ...a, current: { ...a.current!, caseId: 'tidakada' } })).toBeNull();
+});
+
+describe('klik yang bersamaan dengan hal yang terjadi sendiri', () => {
+  const at = (id: string) => begin(fresh(), id, 1);
+  test('mengecek tidak membuang klik pemain yang datang di saat yang sama', () => {
+    let s = act(at('verifikasi'), { t: 'probe', id: 'tautan' }, 0);
+    s = act(s, { t: 'choose', id: 'buka' }, 0); // layarnya belum sempat tahu bahwa pengecekan sudah tercatat
+    expect(s.current!.actions).toEqual([{ t: 'probe', id: 'tautan' }, { t: 'choose', id: 'buka' }]);
+  });
+  test('senggolan Rani juga tidak membuang balasan pemain', () => {
+    const c = caseById('otp')!, id = c.nodes[c.start].choices[0].id;
+    const s = act(at('otp'), { t: 'choose', id }, 0), node = current(s)!.state.node;
+    expect(c.nodes[node].nudge).toBeDefined();
+    const reply = c.nodes[node].choices.find(x => !x.at && !x.needs)!.id;
+    expect(act(act(s, { t: 'nudge' }, 1), { t: 'choose', id: reply }, 1).current!.actions).toHaveLength(3);
+  });
+  test('klik kedua di tombol yang sama tetap diabaikan', () => {
+    const s = act(at('verifikasi'), { t: 'choose', id: 'beneran' }, 0);
+    expect(act(s, { t: 'choose', id: 'tahan' }, 0)).toBe(s);
+    expect(act(at('verifikasi'), { t: 'choose', id: 'beneran' }, 3).current!.actions).toEqual([]);
+  });
 });
