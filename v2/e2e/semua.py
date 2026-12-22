@@ -1,0 +1,18 @@
+"""Semua tes browser sekaligus, tujuh proses berdampingan: python e2e/semua.py. Server dan build disiapkan dulu, lihat README."""
+import concurrent.futures as cf, os, subprocess, sys, time
+
+here = os.path.dirname(os.path.abspath(__file__))
+flows = ['waktu', 'axe', 'axe_baru', 'urutan', 'halaman', 'lanjut tanpa_simpan', 'keyboard keyboard_baru', 'dorongan setelan ulang', 'waktu_chat ganda jaringan', 'huruf_besar rapor_dimuat_ulang mulai_ganda']
+jobs = [f'layout.py {i} 4' for i in range(4)] + [f'cover.py {c} {l} {i} 2' for c in ('otp', 'resi') for l in ('id', 'en') for i in (0, 1)] + [f'cover.py {c} {l}' for c in ('diamond', 'satpam') for l in ('id', 'en')] + ['flows.py ' + f for f in flows]
+
+def run(job):
+    t = time.time(); r = subprocess.run([sys.executable, *job.split()], cwd=here, capture_output=True, text=True, encoding='utf-8', env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})
+    return job, r.returncode, (r.stdout + r.stderr[-600:]).strip(), time.time() - t
+
+t0, bad = time.time(), 0
+with cf.ThreadPoolExecutor(7) as pool:
+    for job, code, out, sec in pool.map(run, jobs):
+        bad += code != 0
+        print(f'[{sec:4.0f} dtk] {job}: ' + out.replace('\n', ' | '), flush=True)
+print(f'{"SEMUA LULUS" if not bad else f"{bad} BAGIAN GAGAL"}, {len(jobs)} bagian, {time.time() - t0:.0f} detik')
+sys.exit(bool(bad))

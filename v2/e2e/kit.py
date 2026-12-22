@@ -1,24 +1,25 @@
-"""Alat bantu tes di browser. Server dijalankan terpisah: npm run preview -- --port 4174"""
-import json, os, sys, traceback
+"""Alat bantu tes di browser. Server dijalankan terpisah, alamatnya di CE_URL."""
+import functools, json, os, subprocess, sys, traceback
 from playwright.sync_api import sync_playwright
 
-URL = os.environ.get('CE_URL', 'http://localhost:4174/')
+URL = os.environ.get('CE_URL', 'http://127.0.0.1:4181/')
 SHOTS = os.environ.get('CE_SHOTS', os.path.join(os.path.dirname(__file__), 'shots'))
 SETTINGS = dict(lang='id', sound=False, music=False, speed='cepat', contrast=False, motion=True, countdown='normal')
 os.makedirs(SHOTS, exist_ok=True)
 
 class Game:
-    def __init__(self, browser, size=(1280, 800), save=None, **settings):
+    def __init__(self, browser, size=(1280, 800), save=None, path='', **settings):
         self.errors = []
         mobile = size[0] < 700
         self.ctx = browser.new_context(viewport=dict(width=size[0], height=size[1]), has_touch=mobile, is_mobile=mobile, reduced_motion='reduce' if settings.pop('reduce', True) else 'no-preference')
         self.page = p = self.ctx.new_page()
-        p.set_default_timeout(8000)
+        p.set_default_timeout(5000)
         p.on('console', lambda m: self.errors.append(m.text) if m.type in ('error', 'warning') else None)
         p.on('pageerror', lambda e: self.errors.append('PAGE ' + str(e)))
         data = save or dict(v=2, settings={**SETTINGS, **settings}, cases={}, rank=0, v1=[])
         p.add_init_script("if(!sessionStorage.t){sessionStorage.t=1;localStorage.setItem('cyberEscape_v2',%s)}" % json.dumps(json.dumps(data)))
-        p.goto(URL, wait_until='load')
+        p.clock.install() # waktu tetap berjalan sendiri, tapi bisa dipercepat dengan run_for
+        p.goto(URL + path, wait_until='load')
     def save(self): return json.loads(self.page.evaluate("localStorage.getItem('cyberEscape_v2')"))
     def btn(self, name, exact=False): return self.page.get_by_role('button', name=name, exact=exact)
     def tap(self, name, exact=False): self.btn(name, exact).first.click()
@@ -35,34 +36,98 @@ def main(run):
     sys.exit(0 if ok is not False else 1)
 
 
-_case = None
-def case():
+def node(*args):
     """Data kasus asli, dibaca lewat Node, jadi tes tidak menyalin naskah."""
-    global _case
-    if _case is None:
-        import subprocess
-        out = subprocess.run(['node', '-e', "import('./src/cases/otp.ts').then(m=>console.log(JSON.stringify(m.otp)))"], capture_output=True, text=True, encoding='utf-8', cwd=os.path.join(os.path.dirname(__file__), '..'))
-        _case = json.loads(out.stdout)
-    return _case
+    out = subprocess.run(['node', '--no-warnings', *args], capture_output=True, text=True, encoding='utf-8', cwd=os.path.join(os.path.dirname(__file__), '..'))
+    if out.returncode: raise RuntimeError(out.stderr[-400:])
+    return json.loads(out.stdout)
+
+@functools.cache
+def case(id='otp'): return node('-e', "import('./src/cases/index.ts').then(m=>console.log(JSON.stringify(m.caseById('%s'))))" % id)
+@functools.cache
+def every(id): return node('e2e/plan.ts', id, 'semua')
+@functools.cache
+def _plan(id, path): return node('e2e/plan.ts', id, 'jalan', *path)
 
 
-def open_cs(g, lang='id'):
-    if not g.page.locator('.stranger').count():
-        g.page.locator('.alert-open, .foot.link', has_text=case()['people']['cs']['name'][lang]).first.click()
+def open_chat(g, name):
+    """Buka percakapan dengan orang ini lewat daftar pesan, kecuali sudah terbuka."""
+    p = g.page
+    if p.locator('.chat .bar h2').count() and p.locator('.chat .bar h2').inner_text() == name: return
+    p.locator('.dock-inbox').click(); p.locator('.row', has=p.get_by_text(name, exact=True)).click()
+
+def settle(g):
+    """Majukan jam sampai semua pesan selesai diketik. Satu putaran untuk satu pesan, karena jeda berikutnya baru dipasang setelah layarnya berubah."""
+    for _ in range(16):
+        g.page.clock.run_for(1000)
+        if g.page.evaluate("!document.querySelector('.dots') && !!document.querySelector('.reply,.answer,.page-row .btn,.after,.foot.link,.peek,.official,.profile,.on-hold,.hangup')"): return
+
+def do(g, s, lang='id'):
+    """Satu langkah dari plan.ts, dengan klik sungguhan."""
+    p, who = g.page, s['who'][lang]
+    if s['channel'] == 'telepon':
+        if p.locator('.on-hold').count(): p.locator('.on-hold').click()
+        if p.locator('.answer').count(): p.locator('.answer').click(); settle(g)
+    if s['do'] == 'reply':
+        if s['channel'] in ('web', 'app'):
+            if p.locator('.on-hold').count(): p.locator('.on-hold').click()
+            p.locator('.page-row .btn').get_by_text(s['text'][lang], exact=True).click()
+        else:
+            if s['channel'] == 'chat': open_chat(g, who)
+            p.locator('.reply').get_by_text(s['text'][lang], exact=True).click()
+    elif s['do'] == 'block':
+        if s['channel'] == 'telepon': p.locator('.hangup').click()
+        else: open_chat(g, who); p.locator('.stranger .btn').last.click()
+        p.locator('.confirm .danger').click()
+    elif s['do'] == 'expire':
+        if s['channel'] == 'chat': open_chat(g, who)
+        p.locator('.deadline').wait_for(); p.clock.run_for(s['sec'] * 1000 + 1500)
+    elif s['do'] == 'probe' and s['where'] in ('profil', 'pesan', 'tautan'):
+        if s['where'] == 'profil' and s['channel'] == 'telepon': p.locator('.dock-inbox').click()
+        open_chat(g, who)
+        if s['where'] == 'profil': p.locator('.stranger .btn').first.click()
+        if s['where'] == 'tautan': p.locator('.attach').first.click()
+    else:
+        where = s.get('where') or s['do']
+        if where == 'buka': open_chat(g, who); p.locator('.attach').first.click(); p.locator('.peek-row .btn').first.click()
+        if where == 'kontak': p.locator('.dock-contacts').click(); p.locator('.rows .row', has=p.get_by_text(case_contact(s['target'])[lang], exact=True)).locator('.btn').click()
+        if where == 'app': p.locator('.dock-apps').click(); p.locator('.app-' + s['target']).click()
+        if where == 'app' and s['do'] == 'app': p.locator('.official-btn').get_by_text(s['text'][lang], exact=True).click(); p.locator('.confirm .danger').click()
+    settle(g)
+    for line in s.get('shows', []): p.locator('.screen').get_by_text(line[lang], exact=True).first.wait_for()
+
+@functools.cache
+def _contacts(): return {c['id']: c['name'] for c in node('-e', "import('./src/phone/contacts.ts').then(m=>console.log(JSON.stringify(m.contacts)))")}
+def case_contact(id): return _contacts()[id]
+
+def walk(g, path, lang='id', id='otp', after=()):
+    """Mainkan jalur berisi id pilihan. '?x' mengecek, '#' memblokir. `after`: langkah yang sudah dimainkan sebelumnya."""
+    for s in _plan(id, (*after, *path))['steps'][len(after):]: do(g, s, lang)
 
 
-def walk(g, path, lang='id', node=None):
-    """Mainkan jalur berisi id pilihan. '#blokir' = blokir dari chat, '#beku' = bekukan kartu di app bank."""
-    p, nodes = g.page, case()['nodes']; node = node or case()['start']; call = False
-    for step in path:
-        if step == '#blokir':
-            open_cs(g, lang); p.locator('.stranger .btn').last.click(); p.locator('.confirm .danger').click(); return
-        if step == '#beku':
-            p.locator('.dock-bank').click(); p.locator('.bank-btn').click(); p.locator('.confirm .danger').click(); return
-        n = nodes[node]
-        if n['channel'] == 'telepon' and not call: p.locator('.answer').click()
-        if n['channel'] == 'chat' and node != case()['start'] and not call: open_cs(g, lang)
-        call = n['channel'] == 'telepon'
-        ch = next(x for x in n['choices'] if x['id'] == step)
-        p.locator('.reply', has_text=ch['text'][lang]).click()
-        node = ch['go'].get('node')
+def tour(b, size, lang):
+    """Berhenti di setiap layar baru Bab 1, untuk pemeriksaan tata letak dan aksesibilitas."""
+    def new(id=None, cases={}, path=()):
+        now = {'current': dict(caseId=id, seed=1, retry=False, actions=[])} if id else {}
+        g = Game(b, size=size, save=dict(v=2, settings={**SETTINGS, 'lang': lang}, cases=cases, rank=0, v1=[], **now), path='#main' if id else '')
+        if id: settle(g); walk(g, path, lang, id)
+        return g
+    rec = lambda n: dict(score=n, ending='lapor', result='aman', check=2, calm=0, slips=0, lost=0, plays=1)
+    g = new(cases={'otp': rec(70)}); yield 'beranda dua pesan', g; g.close()
+    g = new('diamond', path=['gas']); p = g.page; yield 'grup', g
+    p.locator('.attach').click(); g.page.wait_for_timeout(60); yield 'intip alamat', g
+    p.locator('.peek-row .btn').first.click(); p.locator('.web').wait_for(); yield 'halaman web', g
+    p.locator('.dock-apps').click(); yield 'aplikasi', g
+    p.locator('.app-arena').click(); g.page.wait_for_timeout(60); yield 'app arena', g
+    p.locator('.official-btn').click(); yield 'konfirmasi arena', g
+    p.locator('.on-hold').click(); walk(g, ['masuk', 'gratis'], lang, 'diamond', after=['gas', 'buka']); yield 'admin mendesak', g; g.close()
+    g = new('resi', path=['makasih']); p = g.page; open_chat(g, case('resi')['people']['kurir']['name'][lang]); yield 'kurir', g
+    p.locator('.attach').click(); g.page.wait_for_timeout(60); yield 'isi file', g
+    p.locator('.peek-row .btn').first.click(); p.locator('.dialog').wait_for(); yield 'izin', g
+    p.locator('.page-row .btn').last.click(); settle(g); yield 'terkuras', g; g.close()
+    g = new('satpam', {k: rec(70) for k in ('otp', 'resi', 'diamond')}, ['oke']); p = g.page
+    for _ in range(8): p.clock.run_for(1000)
+    yield 'akibat selingan', g
+    p.locator('.after-next').click(); yield 'rapor naik rank', g
+    p.locator('.chapter .btn').click(); yield 'rapor umum', g
+    p.locator('.brand').click(); yield 'beranda habis', g; g.close()

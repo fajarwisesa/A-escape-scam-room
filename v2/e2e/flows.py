@@ -3,17 +3,12 @@ import sys
 from kit import *
 
 ENDINGS = {
-    'lapor': ['jadi', 'siapa', 'bukti', 'ragu', 'kenapa', 'heran', 'janggal', 'sendiri'],
-    'blokir': ['siang', '#blokir'],
-    'nyaris': ['jadi', 'bukan', 'otp', 'kasih', 'kok', 'stop'],
-    'separuh': ['jadi', 'bukan', 'kasih', '#blokir'],
+    'blokir': ['siang', '#'],
     'rugi': ['jadi', 'cek', 'nurut', 'kasih', 'kasih2'],
 }
-SALDO = dict(lapor=1250000, blokir=1250000, nyaris=800000, separuh=800000, rugi=50000)
 errors = []
 def check(ok, msg):
     if not ok: errors.append(msg)
-def rp(n): return f'Rp{n:,}'
 def finish(g, lang, picks=(0, 1)):
     p = g.page
     p.locator('.alert .icon-btn').wait_for(); saldo = p.locator('.after-balance').inner_text()
@@ -21,23 +16,6 @@ def finish(g, lang, picks=(0, 1)):
     for i in picks: p.locator('.reasons label').nth(i).click()
     p.locator('.reasons .primary').click(); p.locator('.replies .primary').click(); p.locator('.report h1').wait_for()
     return saldo
-
-def endings(b, lang):
-    for end, path in ENDINGS.items():
-        g = Game(b, size=(375, 667) if lang == 'id' else (1280, 800), lang=lang); p = g.page
-        p.locator('.big').click(); walk(g, path, lang)
-        saldo = finish(g, lang); e = case()['endings'][end]; s = g.save()
-        want = rp(SALDO[end]).replace(',', '.') if lang == 'id' else rp(SALDO[end])
-        check(want in saldo, f'{end}/{lang}: saldo {saldo!r}, seharusnya {want}')
-        check(p.locator('.report h1').inner_text() == e['title'][lang], f'{end}/{lang}: judul rapor salah')
-        check(p.locator('.score b').inner_text() == str(s['cases']['otp']['score']), f'{end}/{lang}: nilai di rapor beda dengan simpanan')
-        check(s['cases']['otp']['ending'] == end, f'{end}/{lang}: ending tersimpan {s["cases"]["otp"]["ending"]}')
-        check(p.locator('.slip').count() == {'lapor': 0, 'blokir': 0, 'nyaris': 1, 'separuh': 1, 'rugi': 3}[end], f'{end}/{lang}: jumlah titik terpancing {p.locator(".slip").count()}')
-        body = p.locator('.report').inner_text(); check('{' not in body and 'undefined' not in body, f'{end}/{lang}: teks mentah di rapor')
-        g.shot(f'rapor-{end}-{lang}', True); check(not g.errors, f'{end}/{lang}: {g.errors}'); g.close()
-
-def ending_id(b): endings(b, 'id')
-def ending_en(b): endings(b, 'en')
 
 def ulang(b):
     g = Game(b); p = g.page; g.tap('Mulai'); walk(g, ENDINGS['rugi']); finish(g, 'id'); first = g.save()['cases']['otp']
@@ -50,7 +28,7 @@ def ulang(b):
 
 def waktu(b):
     for mode, sec in (('normal', 45), ('double', 90), ('off', None)):
-        g = Game(b, countdown=mode); p = g.page; p.clock.install(); p.reload(); p.locator('.big').click()
+        g = Game(b, countdown=mode); p = g.page; p.locator('.big').click()
         def ff(n):
             for _ in range(n): p.clock.run_for(1000)
         for t in ('Jadi dong',): ff(4); p.locator('.reply', has_text=t).click()
@@ -60,7 +38,7 @@ def waktu(b):
             ff(60); check(p.locator('.deadline').count() == 0, 'mati: hitungan mundur masih tampil'); check(p.locator('.reply', has_text='kenapa butuh').count() == 1, 'mati: tetap berpindah'); g.close(); continue
         left = p.locator('.deadline').inner_text(); check('0:' in left or '1:' in left, f'{mode}: tenggat {left!r}')
         p.get_by_role('button', name='Setelan').click(); ff(sec + 5); check(p.locator('.reply', has_text='kenapa butuh').count() == 1, f'{mode}: waktu tetap jalan saat Setelan terbuka'); p.locator('dialog .icon-btn').click()
-        p.locator('.dock-bank').click(); ff(3); check(p.locator('.on-hold').count() == 1, f'{mode}: penipu tidak menunggu di telepon'); p.locator('.on-hold').click()
+        p.locator('.dock-apps').click(); ff(3); check(p.locator('.on-hold').count() == 1, f'{mode}: penipu tidak menunggu di telepon'); p.locator('.on-hold').click()
         ff(sec); check('expire' in [a['t'] for a in g.save()['current']['actions']], f'{mode}: waktu habis tidak tercatat')
         ff(9); check(p.locator('.reply', has_text='Tadi katanya mepet').count() == 1, f'{mode}: penipu tidak membujuk setelah waktu habis')
         check(not g.errors, g.errors); g.close()
@@ -98,7 +76,7 @@ def keyboard(b):
         check(False, f'keyboard: tidak bisa mencapai {text!r}, berhenti di {focus()!r}')
     go('Mulai'); p.locator('.reply').first.wait_for(); check(focus() != 'BODY', 'fokus hilang setelah Mulai'); go('Jadi dong')
     p.locator('.alert-open', has_text='CS Bank').wait_for(); check(focus() != 'BODY', 'fokus hilang setelah membalas'); go('CS Bank'); p.locator('.reply').first.wait_for(); check(focus() != 'BODY', 'fokus hilang setelah buka chat')
-    go('dock-bank'); p.locator('.bank-btn').wait_for(); check(focus() != 'BODY', 'fokus hilang di app bank'); go('Bekukan kartu'); p.wait_for_timeout(50); check(focus() != 'BODY', 'fokus hilang saat konfirmasi'); go('Ya,')
+    go('dock-apps'); p.locator('.app-bank').wait_for(); check(focus() != 'BODY', 'fokus hilang di daftar aplikasi'); go('Bank Arunika'); p.locator('.official-btn').wait_for(); check(focus() != 'BODY', 'fokus hilang di app bank'); go('Bekukan kartu'); p.wait_for_timeout(50); check(focus() != 'BODY', 'fokus hilang saat konfirmasi'); go('Ya,')
     p.locator('.alert .icon-btn').wait_for(); check(focus() != 'BODY', 'fokus hilang di akibat'); go('Rani')
     p.locator('.reasons').wait_for(); n = 0
     for _ in range(12):
@@ -106,12 +84,12 @@ def keyboard(b):
         if p.evaluate("document.activeElement.type==='checkbox'") and n < 2: k.press('Space'); n += 1
         if n == 2: break
     go('Kirim'); p.locator('.replies .primary').wait_for(); check('Lihat rapor' in focus(), f'fokus tidak ke Lihat rapor: {focus()}'); k.press('Enter'); p.locator('.report').wait_for(); check(focus() != 'BODY', 'fokus hilang di rapor')
-    p.goto(URL); go('Mulai' if g.btn('Mulai').count() else 'Main lagi', 30); g.close()
+    p.goto(URL); go('Pesan berikutnya', 30); g.close()
     g = Game(b); p = g.page; p.get_by_role('button', name='Setelan').focus(); p.keyboard.press('Enter'); p.keyboard.press('Escape'); p.wait_for_timeout(100)
     check(p.locator('dialog[open]').count() == 0 and 'icon-btn' in p.evaluate('document.activeElement.className'), 'Setelan: Escape tidak menutup atau fokus tidak kembali'); g.close()
 
 def dorongan(b):
-    g = Game(b); p = g.page; p.clock.install(); p.reload(); p.locator('.big').click()
+    g = Game(b); p = g.page; p.locator('.big').click()
     for _ in range(5): p.clock.run_for(1000)
     p.locator('.reply').first.click()
     for _ in range(8): p.clock.run_for(1000)
@@ -120,7 +98,7 @@ def dorongan(b):
     check(p.locator('.alert-open', has_text='lama amat').count() == 1, 'Rani tidak menyenggol setelah 40 detik'); g.close()
 
 def setelan(b):
-    g = Game(b); p = g.page; g.tap('Mulai'); walk(g, ['jadi', '#blokir']); finish(g, 'id'); p.goto(URL + '#rapor'); check(p.locator('.case-list li').count() == 1, 'rapor: kasus tidak muncul'); g.shot('rapor-isi', True)
+    g = Game(b); p = g.page; g.tap('Mulai'); walk(g, ['jadi', '#']); finish(g, 'id'); p.goto(URL + '#rapor'); check(p.locator('.case-list li').count() == 1, 'rapor: kasus tidak muncul'); g.shot('rapor-isi', True)
     g.tap('Setelan'); g.tap('Hapus progress'); check(g.save()['cases'] != {}, 'terhapus tanpa konfirmasi'); g.tap('Batal'); check(g.save()['cases'] != {}, 'terhapus walau batal'); g.tap('Hapus progress'); p.locator('dialog .danger').click()
     check(g.save()['cases'] == {} and g.save()['settings']['speed'] == 'cepat', 'hapus progress: hasil salah'); p.locator('dialog label', has_text='Kontras tinggi').click(); check('contrast' in p.locator('html').get_attribute('class'), 'kontras tidak aktif')
     check(p.evaluate('document.getAnimations().length') == 0, 'masih ada animasi saat gerak dikurangi'); check(p.locator('video').count() == 0, 'video dimuat saat gerak dikurangi'); check(not g.errors, g.errors); g.close()
@@ -138,7 +116,7 @@ def axe(b):
         g = Game(b, size=size); p = g.page; scan(p, 'beranda')
         for r in ('rapor', 'tentang'): p.goto(URL + '#' + r); p.reload(); scan(p, r)
         p.goto(URL); g.tap('Setelan'); scan(p, 'setelan'); p.keyboard.press('Escape'); g.tap('Mulai'); p.locator('.reply').first.wait_for(); scan(p, 'chat'); walk(g, ['jadi']); p.locator('.alert-open', has_text='CS').click(); p.locator('.reply').first.wait_for(); scan(p, 'cs'); g.tap('Profil', True); scan(p, 'profil')
-        for d in ('bank', 'contacts', 'inbox'): p.locator('.dock-' + d).click(); scan(p, d)
+        for d in ('apps', 'contacts', 'inbox'): p.locator('.dock-' + d).click(); scan(p, d)
         p.locator('.row', has_text='Hendra').click(); walk(g, []); p.locator('.reply', has_text='Bukan saya').click(); p.locator('.reply', has_text='Kok di SMS').click(); p.locator('.answer').wait_for(); scan(p, 'dering'); p.locator('.answer').click(); p.locator('.reply').first.wait_for(); scan(p, 'telepon'); p.locator('.reply', has_text='Lima').click()
         p.locator('.reply', has_text='kok saldo').click(); p.locator('.reply', has_text='telepon bank').click(); p.locator('.alert .icon-btn').wait_for(); scan(p, 'akibat'); p.locator('.after .alert-open').last.click(); scan(p, 'rani')
         for i in (0, 1): p.locator('.reasons label').nth(i).click()
@@ -161,7 +139,75 @@ def huruf_besar(b):
     g = Game(b, size=(375, 667)); p = g.page; p.add_style_tag(content='html{font-size:150%}'); g.shot('besar-beranda'); g.tap('Mulai'); p.locator('.reply').first.wait_for(); walk(g, ['jadi']); p.locator('.alert-open', has_text='CS').click(); p.locator('.reply').first.wait_for(); g.shot('besar-chat')
     p.locator('.reply', has_text='Bukan saya').click(); p.locator('.reply', has_text='Kok di SMS').click(); p.locator('.answer').click(); p.locator('.reply').first.wait_for(); g.shot('besar-telepon'); p.locator('.reply').last.scroll_into_view_if_needed(); p.locator('.reply').last.click(); g.close()
 
-ALL = dict(ending_id=ending_id, ending_en=ending_en, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda)
+REC = lambda score, **k: dict(dict(score=score, ending='lapor', result='aman', check=2, calm=0, slips=0, lost=0, plays=1), **k)
+def saved(cases={}, now=None, lang='id', rank=0, **settings):
+    """Simpanan yang sudah berjalan. `now`: kasus yang sedang dibuka."""
+    return dict(v=2, settings={**SETTINGS, 'lang': lang, **settings}, cases=cases, rank=rank, v1=[], **({'current': dict(caseId=now, seed=1, retry=False, actions=[])} if now else {}))
+
+def baru(b, id, size=(1280, 800), cases={}, lang='id'):
+    g = Game(b, size=size, save=saved(cases, id, lang), path='#main'); settle(g); return g
+def tuntas(g):
+    for _ in range(8): g.page.clock.run_for(1000)
+    g.page.locator('.after-next').click(); g.page.locator('.report h1').wait_for()
+
+def urutan(b):
+    """Setelah OTP pemain bebas memilih, titipan satpam menunggu kasus resi, dan bab yang tuntas menaikkan rank."""
+    for size in ((1280, 800), (375, 667)):
+        g = Game(b, size=size, save=saved({'otp': REC(95)})); p = g.page; names = p.locator('.home .alert b').all_inner_texts()
+        check(names == ['Ibu', 'Skuad Mabar'], f'{size} setelah OTP: {names}'); check(all('.apk' not in x and 'Resi Paket' not in x for x in p.locator('.home .alert').all_inner_texts()), 'judul atau isi kasus bocor di Beranda')
+        p.locator('.home .alert-open').nth(1).click(); settle(g); check(g.save()['current']['caseId'] == 'diamond', 'notifikasi kedua tidak membuka kasusnya')
+        walk(g, ['gas', 'udah', 'jangan'], id='diamond'); finish(g, 'id'); check(p.locator('.chapter').count() == 0, 'bab belum tuntas tapi ringkasannya muncul')
+        g.tap('Pesan berikutnya'); settle(g); check(g.save()['current']['caseId'] == 'resi', 'Pesan berikutnya tidak ke resi'); walk(g, ['makasih', '#'], id='resi'); finish(g, 'id')
+        g.tap('Beranda'); names = p.locator('.home .alert b').all_inner_texts(); check(names == ['+62 857-555-06'], f'{size} setelah resi: {names}')
+        g.tap('Pesan berikutnya'); settle(g); walk(g, ['?telkilau', 'oke'], id='satpam'); tuntas(g)
+        check('Digital Alert' in p.locator('.chapter').inner_text() and g.save()['rank'] == 1, 'rank tidak naik setelah bab 1'); p.reload(); check(p.locator('.chapter.rose').count() == 1, 'kabar naik rank hilang setelah dimuat ulang')
+        check(p.locator('.report-score dl > div').count() == 2, 'selingan: masih ada baris alasan ke Rani')
+        g.tap('Lihat semua kasus'); check(p.locator('.case-list li').count() == 4, 'rapor: kasus kurang'); g.tap('Main lagi'); settle(g); check(p.locator('.chapter').count() == 0 and g.save()['current']['retry'], 'Main lagi dari rapor tidak memulai ulangan')
+        p.goto(URL); check(g.btn('Lanjutkan').count() == 1, 'tidak ada Lanjutkan'); check(not g.errors, g.errors); g.close()
+    g = Game(b, save=saved({k: REC(20) for k in ('otp', 'resi', 'diamond')}, 'satpam'), path='#main'); settle(g); walk(g, ['tuduh'], id='satpam'); tuntas(g)
+    check('butuh 60' in g.page.locator('.chapter').inner_text() and g.save()['rank'] == 0, 'rata-rata kurang: tidak dijelaskan'); check('Di sini kamu keliru' in g.page.locator('.report').inner_text(), 'salah tuduh memakai judul terpancing'); g.close()
+    g = Game(b, save=saved({k: REC(70) for k in ('otp', 'resi', 'diamond', 'satpam')}, rank=1)); g.tap('Ulang satu kasus'); check('#rapor' in g.page.url, 'Ulang satu kasus tidak ke rapor'); g.close()
+
+def halaman(b):
+    """Halaman web dan dialog izin: bisa ditinggal, dimuat ulang, dan berganti bahasa tanpa hilang."""
+    g = baru(b, 'diamond'); p = g.page; walk(g, ['gas'], id='diamond'); p.locator('.attach').click(); check(p.locator('.peek mark').inner_text() == 'com-hadiah.site', 'pemilik alamat yang disorot salah')
+    p.locator('.peek-row .btn').last.click(); check(p.locator('.chat').count() == 1 and g.save()['current']['actions'][-1]['t'] == 'probe', 'Jangan dulu tidak kembali ke chat'); n = len(g.save()['current']['actions'])
+    p.locator('.attach').click(); check(len(g.save()['current']['actions']) == n, 'mengintip dua kali tercatat dua kali'); p.locator('.peek-row .btn').first.click(); p.locator('.web').wait_for()
+    p.reload(); p.locator('.web').wait_for(); check('arenasenja.com-hadiah.site' in p.locator('.web-address').inner_text(), 'alamat halaman hilang setelah dimuat ulang'); check(p.locator('.web input').count() == 0, 'halaman palsu punya kolom isian sungguhan')
+    p.locator('.dock-inbox').click(); names = p.locator('.row b').all_inner_texts(); check(names == ['Skuad Mabar'], f'halaman masuk daftar pesan: {names}'); p.locator('.row').first.click(); check(p.locator('.reply').count() == 0, 'bisa membalas chat saat halaman terbuka')
+    g.tap('English'); p.locator('.on-hold').click(); check('1,000 diamonds' in p.locator('.web h2').inner_text(), 'halaman tidak ikut berganti bahasa'); p.goto(URL); check('friend' in p.locator('.home .alert').inner_text() or 'Nando' in p.locator('.home .alert').inner_text(), 'Beranda menampilkan isi halaman, bukan pesan'); check(not g.errors, g.errors); g.close()
+    g = baru(b, 'resi', size=(375, 667)); p = g.page; walk(g, ['makasih', 'buka'], id='resi'); p.locator('.dock-contacts').click(); check(p.locator('.on-hold').count() == 1, 'dialog izin hilang saat pindah layar'); p.locator('.on-hold').click(); p.locator('.page-row .btn').first.click()
+    p.locator('.after').wait_for(); check(g.save()['current']['actions'][-1]['id'] == 'tolak', 'Tolak bukan tombol pertama'); check(not g.errors, g.errors); g.close()
+
+def waktu_chat(b):
+    """Hitungan mundur di chat berhenti saat kasusnya ditinggal ke Setelan, dan habisnya tidak merugikan."""
+    g = baru(b, 'resi'); p = g.page; walk(g, ['makasih', 'biasa', 'kantor'], id='resi'); check('Dia menunggu' in p.locator('.deadline').inner_text(), 'tenggat di chat tidak tampil')
+    p.locator('.attach').click()
+    for _ in range(64): p.clock.run_for(1000)
+    s = g.save()['current']['actions']; check(s[-1]['t'] == 'expire', f'waktu habis tidak tercatat: {s[-1]}'); check(p.locator('.peek-row .btn').count() == 2, 'layar intip rusak setelah waktu habis')
+    p.locator('.peek-row .btn').last.click(); settle(g); check(p.locator('.reply').count() == 2 and p.locator('.deadline').count() == 0, 'setelah waktu habis tidak bisa membalas'); check(not g.errors, g.errors); g.close()
+
+def keyboard_baru(b):
+    g = baru(b, 'diamond'); p = g.page; k = p.keyboard
+    def focus(): return p.evaluate("(e=>e===document.body?'BODY':(e.className||e.tagName)+'|'+e.textContent.trim().slice(0,60))(document.activeElement)")
+    def go(text):
+        for _ in range(50):
+            if text in focus(): k.press('Enter'); settle(g); return
+            k.press('Tab')
+        check(False, f'keyboard: tidak bisa mencapai {text!r}, berhenti di {focus()!r}')
+    for text, where in (('Gas!', 'chat grup'), ('Klaim 1000', 'layar intip'), ('Buka', 'halaman web'), ('Masuk dan klaim', 'chat admin'), ('dock-apps', 'daftar aplikasi'), ('Arena Senja', 'app Arena Senja'), ('Ganti password', 'konfirmasi'), ('Ya, ganti', 'akibat')):
+        go(text); check(focus() != 'BODY', f'fokus hilang di {where}')
+    check(g.save()['current']['actions'][-1]['id'] == 'amankan', 'ganti password lewat keyboard tidak tercatat'); g.close()
+    g = baru(b, 'satpam'); p = g.page; k = p.keyboard; go('Oke, nanti'); [p.clock.run_for(1000) for _ in range(8)]; go('Lihat rapor'); check(p.locator('.report').count() == 1 and focus() != 'BODY', 'selingan: rapor tidak bisa dibuka lewat keyboard'); g.close()
+
+def axe_baru(b):
+    src = open(os.path.join(os.path.dirname(__file__), '../node_modules/axe-core/axe.min.js'), encoding='utf-8').read()
+    for size in ((1280, 800), (375, 667)):
+        for where, g in tour(b, size, 'id'):
+            g.page.evaluate(src); r = g.page.evaluate("axe.run(document,{resultTypes:['violations']})")
+            for v in r['violations']: errors.append(f"axe {size[0]} {where}: {v['id']} ({v['impact']}) {[n['target'][0] + ' ' + (n['any'][0]['message'][:110] if n['any'] else '') for n in v['nodes'][:3]]}")
+
+ALL = dict(ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
 def run(b):
     ok = True
     for name in sys.argv[1:] or ALL:

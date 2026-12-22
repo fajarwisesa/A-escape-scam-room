@@ -12,6 +12,9 @@ COVER = """() => { const bad=[]; for (const e of document.querySelectorAll('.pho
    if(!r.width) continue; let p=e.parentElement, clipped=y<0||y>innerHeight; while(p&&!clipped){const q=p.getBoundingClientRect(), o=getComputedStyle(p).overflowY; if(o!=='visible'&&(y<q.top||y>q.bottom)) clipped=true; p=p.parentElement;}
    if(clipped) continue; const hit=document.elementFromPoint(x,y); if(!hit||!(e.contains(hit)||hit.contains(e)&&hit.tagName!=='DIV')) bad.push(e.textContent.slice(0,30)+' tertutup '+(hit&&hit.className)); } return bad; }"""
 
+# Di halaman palsu, tombol menutup harus langsung terlihat, sama seperti tombol masuknya.
+CUT = """() => { const s=document.querySelector('.screen').getBoundingClientRect(); return [...document.querySelectorAll('.page-row .btn')].filter(e=>e.getBoundingClientRect().bottom>s.bottom+1).map(e=>e.textContent); }"""
+
 SIZES = [(320, 568), (375, 667), (412, 915), (768, 1024), (844, 390), (1024, 768), (1366, 768), (1920, 1080)]
 
 def run(b):
@@ -30,10 +33,15 @@ def run(b):
             p.locator('.reply').first.click(); p.locator('.alert-open').nth(1).wait_for(); look('notif')
             p.locator('.dock-inbox').click(); look('pesan'); p.locator('.row', has_text='Hendra').click(); p.locator('.reply').first.wait_for(); look('cs')
             p.locator('.stranger .btn').first.click(); look('profil')
-            for d in ('contacts', 'bank'): p.locator('.dock-' + d).click(); look(d)
+            for d in ('contacts', 'apps'): p.locator('.dock-' + d).click(); look(d)
+            p.locator('.app-bank').click(); look('app bank')
             p.locator('.dock-inbox').click(); p.locator('.row', has_text='SMS').click(); look('sms')
             if size[0] in (320, 844): g.shot(f'layout-{size[0]}-{lang}')
             problems.extend(f'{size} {lang} konsol: {e}' for e in g.errors); g.close()
+            for where, g in tour(b, size, lang):
+                p = g.page; look(where); problems.extend(f'{size} {lang} {where} konsol: {e}' for e in g.errors)
+                cut = p.evaluate(CUT) if size[1] >= 660 and p.locator('.page-row').count() else []
+                problems.extend(f'{size} {lang} {where}: {x} tidak langsung terlihat' for x in cut)
     print('\n'.join(problems) or f'ok: {len(part)} ukuran x 2 bahasa')
     return not problems
 main(run)

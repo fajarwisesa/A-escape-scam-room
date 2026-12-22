@@ -10,6 +10,7 @@
     "playtest": "npm run build && vite preview --port 4174 --strictPort --host",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:layar": "python e2e/semua.py",
     "naskah": "node --no-warnings scripts/naskah.ts"
   },
   "dependencies": {
