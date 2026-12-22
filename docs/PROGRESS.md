@@ -2,7 +2,7 @@
 
 Baca file ini dulu di awal tiap sesi.
 
-**Fase sekarang:** Fase 0 selesai, menunggu "lanjut" di GERBANG.
+**Fase sekarang:** Fase 1 selesai ditulis, menunggu persetujuan Fajar di GERBANG.
 **Diperbarui:** 22 Desember 2026
 
 ## Ruang kerja
@@ -15,6 +15,7 @@ Baca file ini dulu di awal tiap sesi.
 
 - [x] Baseline v1 dari live disimpan (`827b396`), hash cocok.
 - [x] Fase 0: `docs/AUDIT.md`.
+- [x] Fase 1: `docs/DECISIONS.md` ditulis. Isinya masih **usulan**, belum disetujui.
 
 ## Keputusan Fajar
 
@@ -28,7 +29,9 @@ Baca file ini dulu di awal tiap sesi.
 - Nama fiktif pengganti brand asli (usulan di AUDIT bagian 6). Diputuskan paling lambat Fase 3.
 - Yang belum dicek: AUDIT bagian 8.
 - Jangan deploy dari `main`: halaman Team di live akan hilang.
+- Asumsi di DECISIONS (pemain, tenggat, siapa yang merawat) belum dikonfirmasi.
+- Untuk preview di Fase 4: perlu tahu siapa pemilik project Vercel `edu-scam`.
 
 ## Langkah berikutnya
 
-Fase 1: tulis `docs/DECISIONS.md` (pertahankan / refactor / bangun ulang / buang, plus 2–3 opsi). Mulai dengan skill `brainstorming`.
+Kalau opsi disetujui: catat keputusannya di tabel di atas, lalu Fase 2, tulis `docs/GAME_DESIGN.md` (flow, wireframe teks, schema kasus, rumus skor, daftar yang tidak dibuat).
