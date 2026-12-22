@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Lembar playtest: Panggilan OTP</title>
+<style>
+@font-face { font-family: Inter; font-weight: 400; src: url(../../v2/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 600; src: url(../../v2/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); }
+@font-face { font-family: Grotesk; font-weight: 700; src: url(../../v2/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2); }
+@page { size: A4; margin: 13mm 15mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 9.6pt/1.42 Inter, sans-serif; color: #000; }
+section.page { height: 270mm; display: flex; flex-direction: column; }
+section.page + section.page { break-before: page; }
+h1 { font: 700 19pt/1.1 Grotesk, sans-serif; margin: 0 0 1mm; }
+h2 { font: 700 11.5pt/1.2 Grotesk, sans-serif; margin: 4.2mm 0 1.2mm; }
+p { margin: 0 0 1.4mm; }
+ul, ol { margin: 0; padding-left: 5mm; }
+li { margin-bottom: .9mm; }
+b { font-weight: 600; }
+.say { border-left: 1.2mm solid #000; padding: 1mm 0 1mm 4mm; font-size: 11pt; line-height: 1.45; margin: 1.5mm 0 2mm; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9mm; }
+.row { display: flex; flex-wrap: wrap; gap: 1mm 5.5mm; align-items: baseline; margin-bottom: 2.3mm; }
+.pick { display: grid; grid-template-columns: 46mm 1fr; margin-bottom: 2mm; }
+.pick > div { display: flex; flex-wrap: wrap; gap: 1.2mm 5.5mm; align-items: baseline; }
+.box { white-space: nowrap; }
+.box::before { content: ""; display: inline-block; width: 3.4mm; height: 3.4mm; border: .3mm solid #000; margin-right: 1.6mm; vertical-align: -.5mm; }
+.fill { display: inline-block; border-bottom: .25mm solid #000; min-width: 16mm; height: 4mm; }
+.grow { flex: 1; }
+.lines i { display: block; height: 7mm; border-bottom: .2mm solid #888; }
+.ask { margin-bottom: 2.4mm; }
+.ask p { margin: 0; }
+.hint { color: #444; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <h1>Panduan pengamat</h1>
+  <p>Playtest kasus "Panggilan OTP". Ajak 3 sampai 5 orang, satu per satu. Sediakan sekitar 10 menit per orang.</p>
+
+  <div class="two">
+    <div>
+      <h2>Siapa yang diajak</h2>
+      <ul>
+        <li>Belum pernah melihat game ini, termasuk versi lamanya. Anggota tim tidak dihitung.</li>
+        <li>Siswa SMA atau mahasiswa. Minimal satu orang yang jarang main game.</li>
+        <li>Kalau di bawah 18 tahun, minta izin orang tua atau gurunya dulu.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Siapkan</h2>
+      <ul>
+        <li>Cetak halaman 2, satu lembar per orang.</li>
+        <li>Di folder <b>v2</b> jalankan <b>npm run playtest</b>, lalu buka <b>localhost:4174</b>.</li>
+        <li>Kalau tampil bahasa Inggris, klik <b>Indonesia</b> di atas. Nyalakan suara.</li>
+        <li>Mainkan sendiri sekali supaya hafal layarnya, lalu hapus progress.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>1. Sebelum main, bacakan ini</h2>
+  <p class="say">"Coba mainkan ini kayak lagi pegang HP sendiri. Yang lagi dites gamenya, bukan kamu. Selama main aku nggak bisa jawab pertanyaan. Kalau mau berhenti, bilang aja kapan pun."</p>
+  <p>Jangan bilang ini soal penipuan, ada hitungan mundur, atau kamu ikut membuatnya. Orang jadi waspada sebelum mulai, atau jadi sungkan mengkritik.</p>
+
+  <h2>2. Selama main, diam dan catat</h2>
+  <ul>
+    <li>Nyalakan stopwatch saat ia menekan <b>Mulai</b>, matikan saat rapornya muncul.</li>
+    <li>Kalau ia bertanya, jawab "menurutmu gimana?", lalu tulis pertanyaannya.</li>
+    <li>Kalau ia macet lebih dari satu menit, bantu dengan satu kalimat. Tulis di mana macetnya.</li>
+  </ul>
+
+  <h2>3. Setelah rapor muncul, tetap diam 15 detik</h2>
+  <p>Catat apa yang ia lakukan tanpa disuruh. Setelah itu foto layar rapornya, tanpa wajah atau nama. Baru tutup layarnya dan ajukan pertanyaan di lembar, urut dari nomor 1.</p>
+
+  <h2>4. Hitung tanda di pertanyaan 3</h2>
+  <div class="two">
+    <div>
+      <p><b>Dihitung</b>, dengan kata apa pun asal maksudnya sama:</p>
+      <ul>
+        <li>minta kode dari SMS, padahal SMS-nya melarang</li>
+        <li>melarang buka app bank</li>
+        <li>menyuruh jangan cerita ke siapa-siapa</li>
+        <li>mendesak, atau waktunya ternyata bisa ditambah</li>
+        <li>marah waktu ditanya</li>
+        <li>pakai nomor HP biasa, atau akunnya baru dibuat</li>
+        <li>bank bilang tidak ada petugas bernama Hendra</li>
+        <li>di app bank, transaksinya masih menunggu kode</li>
+        <li>setelah kode diberikan, uangnya malah keluar</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>Tidak dihitung</b>, karena bank asli juga bisa begitu atau alasannya kosong:</p>
+      <ul>
+        <li>tahu nama lengkap Dira</li>
+        <li>SMS kodenya dari bank asli</li>
+        <li>pakai logo bank</li>
+        <li>punya ID pegawai, bahasanya resmi</li>
+        <li>"pokoknya aneh aja"</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>5. Ganti pemain</h2>
+  <p>Di laptop yang sama: klik ikon <b>Setelan</b> di kanan atas, <b>Hapus progress</b>, <b>Ya, hapus</b>, lalu tutup. Layar harus kembali ke tombol <b>Mulai</b>. Kalau tiap orang pakai HP sendiri, langkah ini tidak perlu.</p>
+</section>
+
+<section class="page">
+  <h1>Lembar pemain</h1>
+  <div class="row" style="margin-top:2mm">
+    <span>Pemain nomor <span class="fill"></span></span>
+    <span>Umur <span class="fill"></span></span>
+    <span class="box">laptop</span><span class="box">HP</span>
+    <span class="box">sering main game</span><span class="box">jarang</span>
+  </div>
+  <p class="hint">Jangan tulis nama. Tulis ucapan mereka persis, jangan dirapikan.</p>
+
+  <h2>Selama main</h2>
+  <div class="pick"><b>Menekan Mulai</b><div><span class="box">langsung</span><span class="box">sempat bingung atau bertanya</span></div></div>
+  <div class="pick"><b>Dibantu</b><div><span class="box">tidak</span><span class="box">ya, di bagian</span><span class="fill grow"></span></div></div>
+  <div class="pick"><b>Yang dibuka sendiri</b><div><span class="box">SMS bank</span><span class="box">profil Hendra</span><span class="box">app Arunika</span><span class="box">telepon bank di Kontak</span><span class="box">Catatan</span><span class="box">tidak ada</span></div></div>
+  <div class="pick"><b>Kode OTP</b><div><span class="box">tidak diberikan</span><span class="box">diberikan sekali</span><span class="box">dua kali</span></div></div>
+  <div class="pick"><b>Waktu Hendra menelepon</b><div><span class="box">dibalas</span><span class="box">waktunya habis</span><span class="box">ditutup atau diblokir</span><span class="box">tidak sampai ditelepon</span></div></div>
+  <div class="pick"><b>Lama main</b><div><span><span class="fill"></span> menit <span class="fill"></span> detik</span></div></div>
+  <div class="ask"><p><b>Di mana ia ragu, bingung, atau berkomentar?</b></p><div class="lines"><i></i><i></i><i></i></div></div>
+
+  <h2>15 detik setelah rapor muncul</h2>
+  <div class="row"><span class="box">membaca rapor</span><span class="box">Ulang dari sini</span><span class="box">Main lagi</span><span class="box">mencari pesan berikutnya</span><span class="box">berhenti</span></div>
+  <div class="row"><span>Nilai <span class="fill"></span></span><span class="grow" style="display:flex;gap:2mm">Judul rapor <span class="fill grow"></span></span></div>
+
+  <h2>Pertanyaan, dengan layar tertutup</h2>
+  <div class="ask"><p>1. "Tadi ceritanya tentang apa?"</p><div class="lines"><i></i></div></div>
+  <div class="ask"><p>2. "Bagian mana yang bikin kamu paling lama mikir?"</p><div class="lines"><i></i><i></i></div></div>
+  <div class="ask"><p>3. "Kalau temanmu dihubungi orang kayak gitu, apa yang bikin kamu curiga?" Lalu sekali saja: "Ada lagi?"</p><div class="lines"><i></i><i></i><i></i></div><div class="row" style="margin:1.5mm 0 0"><span>Tanda yang dihitung <span class="fill"></span></span></div></div>
+  <div class="ask"><p>4. "Waktu ditelepon tadi, rasanya gimana?" <span class="hint">Lewati kalau tidak sampai ditelepon.</span></p><div class="lines"><i></i></div></div>
+  <div class="ask"><p>5. "Kalau boleh ubah satu hal, apa?"</p><div class="lines"><i></i></div></div>
+  <div class="row" style="margin:1mm 0 1.5mm"><span>6. "Kalau pesan berikutnya sudah jadi, mau kukabari atau nggak usah?"</span><span class="box">mau</span><span class="box">nggak usah</span></div>
+  <div class="ask"><p>Besoknya, lewat chat: "Kemarin di game itu, apa yang bikin orangnya ketahuan?" <span class="hint">Opsional.</span></p><div class="lines"><i></i></div></div>
+</section>
+</body>
+</html>
