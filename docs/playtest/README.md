@@ -1,6 +1,6 @@
 # Fase 5: playtest Panggilan OTP
 
-**Status:** lembar siap, belum ada hasil. Tidak ada reaksi pemain di dokumen ini sampai Fajar mengirimnya.
+**Status:** ditunda. Fajar memilih lanjut ke Fase 6 dulu pada 22 Desember 2026. Lembarnya siap, hasilnya belum ada. Tidak ada reaksi pemain di dokumen ini sampai Fajar mengirimnya.
 
 - [lembar-playtest.pdf](lembar-playtest.pdf): halaman 1 panduan pengamat, halaman 2 lembar per pemain.
 - Kalau isinya diubah: edit `lembar.html`, lalu `python docs/playtest/cetak.py`.
@@ -24,7 +24,7 @@ Batasnya ditulis sebelum ada hasil, supaya kita tidak menyesuaikannya belakangan
 | Bisa menyebut 2 tanda dengan kata sendiri | pertanyaan 3 | paling banyak 1 orang menyebut kurang dari 2 | perbaiki rapor dan pertanyaan Rani |
 | Mau lanjut tanpa disuruh | 15 detik setelah rapor, pertanyaan 6 | minimal separuh main lagi atau mencari pesan berikutnya | cek akhir kasus dan rapornya |
 
-Target keempat belum bisa diuji penuh karena baru ada satu kasus. Jawaban "mau dikabari" hanya petunjuk kecil, sebab orang cenderung sopan. Uji lagi setelah batch pertama Fase 6.
+Target keempat belum bisa diuji penuh karena baru ada satu kasus. Jawaban "mau dikabari" hanya petunjuk kecil, sebab orang cenderung sopan. Sejak batch pertama Fase 6 sudah ada tiga pesan lagi setelah OTP, jadi target ini sekarang bisa diuji: lihat apakah pemain menekan "Pesan berikutnya" sendiri.
 
 Yang juga dilihat:
 

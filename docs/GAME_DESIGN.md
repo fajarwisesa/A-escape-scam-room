@@ -39,7 +39,7 @@ Bab tuntas --> ringkasan bab --> bab berikutnya --> kasus akhir --> rapor akhir
 
 - Klik Mulai langsung membuka kasus 1. Pemain lama melihat tombol Lanjutkan.
 - Bab berikutnya terbuka setelah semua pesan di bab itu selesai, apa pun hasilnya. Kalah tidak membuat pemain terkunci.
-- Di dalam satu bab, urutannya bebas.
+- Di dalam satu bab, urutannya bebas. Kecuali kasus 1, yang selalu pertama, dan pesan sah yang meniru sebuah kasus, yang baru muncul setelah kasus itu selesai.
 - Kalau tab tertutup di tengah kasus, pemain bisa melanjutkan dari titik terakhir.
 - Saldo dan akun kembali normal di tiap kasus. Total kerugian tetap dicatat di halaman Rapor.
 
@@ -52,7 +52,7 @@ Bab tuntas --> ringkasan bab --> bab berikutnya --> kasus akhir --> rapor akhir
 | **1. Pesan Masuk** | OTP Call | Dalam | SMS kodenya memang asli dari bank | Telepon bank dari app Kontak | Skrip |
 | | Package Receipt | Dalam | Dira memang sedang menunggu paket | Telepon Kurir Kilau | Data |
 | | Free Diamonds | Pendek | Teman grup bilang "gue udah dapet" | Buka app game | Rekening |
-| | *Selingan: titipan di satpam* | Sah | Mirip kasus resi tadi | Telepon Kurir Kilau | – |
+| | *Selingan: titipan di satpam* | Sah | Mirip kasus resi tadi | Telepon Kurir Kilau, pos satpam, atau Ibu | – |
 | **2. Akun Kamu** | Verification Email | Pendek | Datang tepat setelah kasus diamond | Buka app game | Situs |
 | | Login Alert | Pendek, **sah** | Terlihat sama palsunya dengan yang tadi | Buka app Dompet Rona | Data |
 | | E-Money Freeze | Dalam | Peringatan tadi asli, jadi ini juga? | Telepon Dompet Rona | Skrip |
@@ -101,6 +101,8 @@ Contoh di bawah memakai lebar HP. Di desktop, HP berada di tengah dan Catatan se
 |                                |   | Arunika  Rona  Arena Senja     |
 +--------------------------------+   +--------------------------------+
 ```
+
+**Yang jadi dibuat (Fase 6):** tombol bawah HP adalah Pesan, Kontak, Aplikasi, dan Catatan. Semua app resmi ada di dalam Aplikasi, supaya tombolnya tidak bertambah tiap bab. Kalau ada lebih dari satu pesan yang bisa dimainkan, semuanya tampil di layar terkunci dan pemain bebas memilih.
 
 Notifikasi hanya menampilkan pengirim dan potongan pesan. Judul kasus baru muncul di rapor supaya tidak membocorkan isinya.
 
@@ -226,7 +228,7 @@ Hapus progress meminta konfirmasi dan menyebutkan apa saja yang hilang. Ringkasa
 ### Tekanan waktu
 - Hanya muncul saat penipunya memang mendesak, biasanya sekali per kasus.
 - Waktu habis tidak pernah merugikan pemain. Penipunya yang berganti cara: makin galak, membujuk, atau diam.
-- Pilihan di Setelan: normal (45 detik), 2x lebih lama, atau mati. Hitungan berhenti kalau tab tidak dilihat.
+- Lamanya mengikuti ucapan penipunya: 45 detik di kasus OTP dan diamond, 60 detik di kasus resi. Pilihan di Setelan: normal, 2x lebih lama, atau mati. Hitungan berhenti kalau tab tidak dilihat.
 
 ### Pesan sah
 - Asal memblokir merugikan: akun Dompet Rona diambil orang, atau Ibu menunggu tanpa kabar.
@@ -291,7 +293,7 @@ Pemain yang kalah di putaran pertama tetap bisa mencapai rank tertinggi dengan m
 
 ## 7. Schema kasus
 
-Satu kasus sama dengan satu file data. Schema ini sudah dipakai untuk dua kasus mini dan naskah OTP Call lengkap.
+Satu kasus sama dengan satu file data. Schema ini dipakai semua kasus di `v2/src/cases/`. Yang berlaku adalah `v2/src/engine/schema.ts`, salinan di bawah diperbarui di Fase 6.
 
 ```ts
 export type Txt = { id: string; en: string };
@@ -303,10 +305,12 @@ export interface CaseDef {
   chapter: 1 | 2 | 3 | 4;           // 4 = kasus akhir
   size: 'dalam' | 'pendek' | 'selingan';
   truth: 'penipuan' | 'sah' | 'pemulihan' | 'campuran';
+  after?: string;                   // baru muncul setelah kasus ini selesai
+  real?: Txt;                       // pembanding di jawaban Rani, misalnya "bank beneran". Wajib kalau ada pertanyaan Rani
   title: Txt;                       // baru tampil setelah kasus selesai
   start: string;
   saldo: number;                    // saldo awal di Bank Arunika
-  people: Record<string, { name: Txt; handle: string; saved: boolean; logo?: 'arunika' }>;
+  people: Record<string, { name: Txt; handle: string; saved: boolean; logo?: Logo; group?: true }>;
   notes: Record<string, Note>;
   probes: Probe[];
   nodes: Record<string, Node>;
@@ -321,8 +325,10 @@ export interface Note {
 export interface Msg {
   kind?: 'teks' | 'notif' | 'judul' | 'kolom' | 'file' | 'tautan';
   from: string;
+  in?: string;                      // grup tempat pesan ini ditulis
   text: Txt;
-  full?: Txt;                       // untuk notif: isi lengkapnya, terlihat kalau pesannya dibuka
+  full?: Txt;                       // notif: isi lengkapnya. file: ukurannya. kolom: isian yang sudah terisi
+  link?: string;                    // id tautan atau file, supaya bisa diintip dan dibuka
   url?: string;                     // alamat asli, hanya terlihat kalau diintip
   notes?: string[];                 // tanda yang dilihat pemain di pesan ini, dipakai saat Rani bertanya
 }
@@ -338,7 +344,8 @@ export interface Choice {
   id: string;
   text: Txt;
   go: Go;
-  at?: string;                      // muncul di app resmi atau kontak, bukan di percakapan. Contoh: bekukan kartu
+  at?: string;                      // muncul di app resmi, kontak, atau layar intip, bukan di percakapan. Contoh: bekukan kartu
+  ask?: Txt;                        // pertanyaan konfirmasi untuk tombol di app resmi
   check?: 'sendiri' | 'resmi';      // pilihan ini sekaligus mengecek. Contoh: pinjam HP Rani, telepon bank
   notes?: string[];
   needs?: { note: string } | { trail: Trail };
@@ -370,6 +377,7 @@ export interface Ending {
 - teks EN atau ID kosong;
 - waktu habis berujung rugi;
 - pilihan terpanjang lebih dari 1,6 kali yang terpendek;
+- ada tautan atau file yang tidak bisa diintip;
 - ada titik dengan kurang dari 2 atau lebih dari 3 balasan;
 - nilai 100 tidak mungkin dicapai;
 - pemain bisa sampai ke Rani tanpa minimal 1 alasan kuat dan 2 pengecoh;

@@ -2,7 +2,7 @@
 
 Baca file ini dulu di awal tiap sesi.
 
-**Fase sekarang:** Fase 5, menunggu hasil playtest dari Fajar. Lembarnya siap di [docs/playtest](playtest/README.md). Preview baru ada di komputer Fajar, belum online.
+**Fase sekarang:** Fase 6, GERBANG batch 1. Bab 1 selesai dibuat (resi, diamond, titipan satpam) dan menunggu persetujuan Fajar. Belum online.
 **Diperbarui:** 22 Desember 2026
 
 ## Ruang kerja
@@ -19,7 +19,9 @@ Baca file ini dulu di awal tiap sesi.
 - [x] Fase 2: `docs/GAME_DESIGN.md`, disetujui.
 - [x] Fase 3: `docs/naskah/otp-call.md`, disetujui.
 - [x] Fase 4: engine baru dan OTP Call di `v2/`, disetujui. File v1 di folder utama tidak disentuh.
-- [ ] Fase 5: lembar playtest sudah jadi. Hasil dan revisi belum ada.
+- [ ] Fase 5: **ditunda, bukan lulus.** Lembar playtest sudah jadi, hasil dan revisi belum ada.
+- [ ] Fase 6 batch 1: `resi`, `diamond`, `satpam`. Naskahnya di [docs/naskah](naskah/), menunggu persetujuan.
+- [ ] Fase 6 batch 2 dan 3: Bab 2 dan Bab 3, lalu kasus akhir.
 
 ## Cara menjalankan v2
 
@@ -32,11 +34,14 @@ Dari folder `v2/`:
 | `npm run build` lalu `npm run preview` | versi jadi, untuk dites |
 | `npm run playtest` | membuat versi jadi dan membukanya di port 4174, juga untuk HP di Wi-Fi yang sama |
 | `npm test` | tes engine, skor, pemeriksa naskah, simpanan, dan data tim |
-| `python e2e/flows.py [skenario]` | tes di browser, butuh preview di port 4174 |
-| `python e2e/layout.py` | tes tata letak di 8 ukuran layar |
-| `npm run naskah` | membuat ulang `docs/naskah/otp-call.md` dari data kasus |
+| `python e2e/serve.py <folder build>` | menyajikan build di port 4181 untuk tes, terpisah dari playtest |
+| `npm run test:layar` | semua tes di browser: tiap tombol di naskah, alur, keyboard, axe, dan 8 ukuran layar. Sekitar 2 menit |
+| `python e2e/cover.py <kasus> <id\|en>` | satu kasus saja, menekan semua tombolnya |
+| `npm run naskah` | membuat ulang semua `docs/naskah/*.md` dari data kasus |
 
-Menambah kasus: buat satu file di `v2/src/cases/`, daftarkan di `index.ts`, lalu `npm test`. Pemeriksanya memainkan semua cabang.
+Menambah kasus: buat satu file di `v2/src/cases/`, daftarkan di `index.ts`, isi pengantarnya di `v2/scripts/cerita.ts`, lalu `npm test`. Pemeriksanya memainkan semua cabang.
+
+Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2/dist` yang sedang dipakai playtest tidak tertimpa.
 
 ## Keputusan Fajar
 
@@ -48,6 +53,7 @@ Menambah kasus: buat satu file di `v2/src/cases/`, daftarkan di `index.ts`, lalu
 | 22 Des 2026 | Desain di GAME_DESIGN |
 | 22 Des 2026 | Naskah OTP Call, termasuk menyebut Kontak OJK 157 |
 | 22 Des 2026 | Hasil Fase 4, termasuk perubahan Catatan dan satu balasan baru Rani |
+| 22 Des 2026 | Lanjut ke Fase 6 tanpa menunggu hasil playtest |
 
 ## Tertunda
 
@@ -62,10 +68,13 @@ Menambah kasus: buat satu file di `v2/src/cases/`, daftarkan di `index.ts`, lalu
 
 ## Langkah berikutnya
 
-Tunggu hasil playtest dari Fajar, jangan mengarang reaksi pemain. Setelah ada: isi bagian Hasil di `docs/playtest/README.md`, bandingkan dengan batas yang sudah ditulis di sana, revisi, lalu berhenti di GERBANG.
+1. Tunggu persetujuan batch 1. Kalau disetujui, ubah status naskahnya di `v2/scripts/cerita.ts`, lalu `npm run naskah`.
+2. Batch 2, Bab 2: Verification Email, Login Alert (sah), E-Money Freeze. Yang belum ada: layar Email dan app Dompet Rona.
+3. Batch 3 dan sisanya mengikuti GAME_DESIGN bagian 3.
+4. Hasil playtest: isi bagian Hasil di `docs/playtest/README.md` begitu dikirim. Jangan mengarang reaksi pemain.
 
-Untuk Fase 6:
+Catatan dari batch 1:
 
-- Ending tanpa pertanyaan Rani (kasus selingan) belum punya jalan ke rapor dan nilainya belum dicatat. Kerjakan bersama kasus selingan pertama. Yang perlu diubah: `After.tsx` dan `act` di `store/play.ts`.
-- Pesan naik rank dan ringkasan bab belum ada, karena satu kasus tidak bisa menaikkan rank.
-- Layar intip tautan, email, dan web belum dibuat, karena OTP Call tidak memakainya.
+- Lama main Bab 1 belum diukur dengan orang sungguhan.
+- Hitungan mundur 60 detik di kasus resi mengikuti ucapan penipunya ("1 mnt lg"). Pas atau tidaknya menunggu playtest.
+- Domain penipu `com-hadiah.site` tidak punya DNS saat dicek 22 Desember 2026. Itu belum membuktikan belum terdaftar. Cek lagi sebelum rilis.
