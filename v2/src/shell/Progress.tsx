@@ -12,7 +12,7 @@ export function Progress({ onPlay }: { onPlay: (id: string) => void }) {
   ];
   return (
     <main className="prose progress">
-      <h1>{RANKS[save.rank]}</h1>
+      <h1 tabIndex={-1}>{RANKS[save.rank]}</h1>
       {done.length > 0 && <p className="lead">{t(ui.average, { n: Math.round(average(save.cases, catalog)) })}</p>}
       {RANKS[next] && <p>{t(ui.nextRank, { rank: RANKS[next], what: next < 3 ? t(ui.chapter, { n: next }) : t(ui.everything), n: RANK_MIN[next] })}</p>}
 

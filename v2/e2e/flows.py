@@ -144,11 +144,24 @@ def axe(b):
         for i in (0, 1): p.locator('.reasons label').nth(i).click()
         p.locator('.reasons .primary').click(); p.locator('.replies .primary').click(); scan(p, 'rapor kasus'); g.close()
 
+def rapor_dimuat_ulang(b):
+    """Buka ulang halaman di rapor, main lagi sampai habis: jawaban Rani harus tetap sempat terbaca."""
+    g = Game(b); p = g.page; g.tap('Mulai'); walk(g, ENDINGS['blokir']); finish(g, 'id'); p.reload(); p.locator('.report h1').wait_for()
+    g.tap('Main lagi'); walk(g, ENDINGS['blokir']); p.locator('.after .alert-open').last.wait_for(); p.locator('.alert .icon-btn').wait_for(); p.locator('.after .alert-open').last.click()
+    for i in (0, 1): p.locator('.reasons label').nth(i).click()
+    p.locator('.reasons .primary').click(); p.wait_for_timeout(900); check(p.locator('.report').count() == 0 and g.btn('Lihat rapor').count() == 1, 'jawaban Rani terlewati: langsung ke rapor'); g.close()
+
+def mulai_ganda(b):
+    g = Game(b, reduce=False, motion=False); p = g.page; p.locator('.big').evaluate('e => { e.click(); e.click(); }'); p.locator('.reply').first.wait_for(timeout=15000); p.wait_for_timeout(300)
+    check(not g.errors, f'galat saat Mulai diklik ganda: {g.errors}')
+    with g.ctx.expect_page() as tab: p.locator('.links a').nth(1).click(modifiers=['Control'])
+    check('#tim' in tab.value.url and '#main' in p.url, 'Ctrl+klik tidak membuka tab baru'); g.close()
+
 def huruf_besar(b):
     g = Game(b, size=(375, 667)); p = g.page; p.add_style_tag(content='html{font-size:150%}'); g.shot('besar-beranda'); g.tap('Mulai'); p.locator('.reply').first.wait_for(); walk(g, ['jadi']); p.locator('.alert-open', has_text='CS').click(); p.locator('.reply').first.wait_for(); g.shot('besar-chat')
     p.locator('.reply', has_text='Bukan saya').click(); p.locator('.reply', has_text='Kok di SMS').click(); p.locator('.answer').click(); p.locator('.reply').first.wait_for(); g.shot('besar-telepon'); p.locator('.reply').last.scroll_into_view_if_needed(); p.locator('.reply').last.click(); g.close()
 
-ALL = dict(ending_id=ending_id, ending_en=ending_en, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar)
+ALL = dict(ending_id=ending_id, ending_en=ending_en, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda)
 def run(b):
     ok = True
     for name in sys.argv[1:] or ALL:

@@ -32,7 +32,7 @@ Bab tuntas --> ringkasan bab --> bab berikutnya --> kasus akhir --> rapor akhir
 **Di dalam kasus**, pemain bebas berpindah:
 
 1. **Membalas.** Pilih 1 dari 2 atau 3 balasan. Penipunya menjawab sesuai pilihan itu.
-2. **Menyelidiki.** Buka profil, intip alamat tautan, buka app resmi, atau telepon kontak. Temuannya masuk Catatan.
+2. **Menyelidiki.** Buka profil, intip alamat tautan, buka app resmi, atau telepon kontak. Temuannya masuk Catatan. Tanda yang hanya lewat di percakapan tidak ditulis di Catatan, karena itu membocorkan jawabannya. Tanda seperti itu baru muncul saat Rani bertanya.
 3. **Bertindak.** Menuruti, menolak, memblokir, atau mengamankan akun. Blokir selalu tersedia.
 
 **Aturan alur:**
@@ -79,7 +79,7 @@ Tiap jenis jejak muncul di minimal dua kasus, jadi terlewat satu tidak berarti h
 
 ## 4. Wireframe
 
-Contoh di bawah memakai lebar HP. Di desktop, HP berada di tengah dan Catatan selalu terbuka di kanannya. Di HP sungguhan, Catatan terbuka dari bawah.
+Contoh di bawah memakai lebar HP. Di desktop, HP berada di tengah dan Catatan selalu terbuka di kanannya. Di HP sungguhan, Catatan adalah tab keempat di baris bawah.
 
 ### Beranda dan layar HP
 

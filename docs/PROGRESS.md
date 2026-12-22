@@ -2,7 +2,7 @@
 
 Baca file ini dulu di awal tiap sesi.
 
-**Fase sekarang:** Fase 3 selesai ditulis, menunggu persetujuan Fajar di GERBANG.
+**Fase sekarang:** Fase 4 selesai dibangun dan dites, menunggu persetujuan Fajar di GERBANG. Preview baru ada di komputer Fajar, belum online.
 **Diperbarui:** 22 Desember 2026
 
 ## Ruang kerja
@@ -17,7 +17,24 @@ Baca file ini dulu di awal tiap sesi.
 - [x] Fase 0: `docs/AUDIT.md`.
 - [x] Fase 1: `docs/DECISIONS.md`, disetujui.
 - [x] Fase 2: `docs/GAME_DESIGN.md`, disetujui.
-- [x] Fase 3: `docs/naskah/otp-call.md` ditulis. Isinya masih **usulan**, belum disetujui.
+- [x] Fase 3: `docs/naskah/otp-call.md`, disetujui.
+- [x] Fase 4: engine baru dan OTP Call di `v2/`. File v1 di folder utama tidak disentuh.
+
+## Cara menjalankan v2
+
+Dari folder `v2/`:
+
+| Perintah | Gunanya |
+|---|---|
+| `npm install` | sekali saja di awal |
+| `npm run dev` | menjalankan game sambil mengedit |
+| `npm run build` lalu `npm run preview` | versi jadi, untuk dites |
+| `npm test` | tes engine, skor, pemeriksa naskah, simpanan, dan data tim |
+| `python e2e/flows.py [skenario]` | tes di browser, butuh preview di port 4174 |
+| `python e2e/layout.py` | tes tata letak di 8 ukuran layar |
+| `npm run naskah` | membuat ulang `docs/naskah/otp-call.md` dari data kasus |
+
+Menambah kasus: buat satu file di `v2/src/cases/`, daftarkan di `index.ts`, lalu `npm test`. Pemeriksanya memainkan semua cabang.
 
 ## Keputusan Fajar
 
@@ -27,6 +44,7 @@ Baca file ini dulu di awal tiap sesi.
 | 22 Des 2026 | Kerja di clone baru di luar OneDrive |
 | 22 Des 2026 | Opsi B: permainan baru, rumah lama, dengan semua perubahan di DECISIONS |
 | 22 Des 2026 | Desain di GAME_DESIGN |
+| 22 Des 2026 | Naskah OTP Call, termasuk menyebut Kontak OJK 157 |
 
 ## Tertunda
 
@@ -34,11 +52,16 @@ Baca file ini dulu di awal tiap sesi.
 - Yang belum dicek: AUDIT bagian 8.
 - Jangan deploy dari `main`: halaman Team di live akan hilang.
 - Asumsi di DECISIONS (pemain, tenggat, siapa yang merawat) belum dikonfirmasi.
-- Untuk preview di Fase 4: perlu tahu siapa pemilik project Vercel `edu-scam`.
+- Preview online: Vercel CLI di komputer ini perlu `vercel login` dari Fajar. Jangan pernah pakai `--prod`. Hati-hati, deploy pertama di project baru bisa langsung dianggap production.
+- Belum dites: HP sungguhan, Safari, Firefox, dan pembaca layar sungguhan. Semua tes browser memakai Chromium.
+- Belum diketahui sampai playtest: apakah 45 detik terasa pas, dan apakah satu kasus terlalu singkat (perkiraan 1 sampai 2 menit).
 
 ## Langkah berikutnya
 
-Kalau naskah disetujui: Fase 4, bangun engine dan OTP Call sampai kualitas final, lalu buat preview (bukan production). Mulai dari rencana kerja, lalu tes dulu sebelum kode.
+Kalau Fase 4 disetujui: Fase 5, buat lembar playtest untuk 3 sampai 5 orang dan tunggu hasil dari Fajar. Jangan mengarang reaksi pemain.
 
-- Naskah untuk game: `docs/naskah/otp-call.json`. `otp-call.md` dibuat dari data itu, jadi kalau ada revisi, ubah keduanya.
-- Pemeriksa kasus versi percobaan ada di scratchpad sesi, bukan di repo. Aturannya tertulis di GAME_DESIGN bagian 7.
+Untuk Fase 6:
+
+- Ending tanpa pertanyaan Rani (kasus selingan) belum punya jalan ke rapor dan nilainya belum dicatat. Kerjakan bersama kasus selingan pertama. Yang perlu diubah: `After.tsx` dan `act` di `store/play.ts`.
+- Pesan naik rank dan ringkasan bab belum ada, karena satu kasus tidak bisa menaikkan rank.
+- Layar intip tautan, email, dan web belum dibuat, karena OTP Call tidak memakainya.

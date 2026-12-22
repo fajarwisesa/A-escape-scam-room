@@ -1,7 +1,6 @@
 import { cases } from '../cases/index.ts';
-import { ui } from '../i18n.ts';
 import { Frame } from '../phone/parts.tsx';
-import { clock } from '../i18n.ts';
+import { clock, ui } from '../i18n.ts';
 import type { Current } from '../store/play.ts';
 import { useGame } from '../store/useGame.tsx';
 
@@ -15,7 +14,7 @@ export function Home({ now, onStart, onResume }: { now: Current | null; onStart:
   return (
     <main className="home">
       <div className="home-text">
-        <h1>{t(ui.headline).split(/(?<=\.)\s/).map(line => <span key={line}>{line} </span>)}</h1>
+        <h1 tabIndex={-1}>{t(ui.headline).split(/(?<=\.)\s/).map(line => <span key={line}>{line} </span>)}</h1>
         <p>{t(ui.intro)}</p>
         <button className="btn primary big" onClick={go}>{t(running ? ui.resume : next ? ui.start : ui.again)}</button>
         {!running && !next && <p className="muted">{t(ui.more)}</p>}

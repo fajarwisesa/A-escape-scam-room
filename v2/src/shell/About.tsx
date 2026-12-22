@@ -4,7 +4,7 @@ import { useGame } from '../store/useGame.tsx';
 const x = (id: string, en: string): Txt => ({ id, en });
 const text = {
   title: x('Belajar mengenali penipuan dari dalam HP seseorang', 'Learn to spot scams from inside someone’s phone'),
-  lead: x('Orang jarang tertipu karena tidak tahu apa itu penipuan. Mereka tertipu karena sedang panik, sungkan, atau buru-buru. Cyber Escape menaruh kamu di momen itu, lalu membiarkan kamu memutuskan.', 'People rarely get scammed because they do not know what a scam is. They get scammed because they are panicking, being polite, or in a hurry. Cyber Escape puts you in that moment and lets you decide.'),
+  lead: x('Penipu menunggu saat kamu panik, sungkan, atau buru-buru. Cyber Escape menaruh kamu di momen itu, lalu membiarkan kamu memutuskan.', 'Scammers wait until you are panicking, being polite, or in a hurry. Cyber Escape puts you in that moment and lets you decide.'),
   classTitle: x('Untuk guru', 'For teachers'),
   steps: [
     x('Minta siswa memainkan satu kasus sendiri-sendiri atau berpasangan. Tidak perlu dijelaskan dulu.', 'Have students play one case alone or in pairs. No introduction needed.'),
@@ -21,7 +21,7 @@ export function About() {
   const { t } = useGame();
   return (
     <main className="prose">
-      <h1>{t(text.title)}</h1>
+      <h1 tabIndex={-1}>{t(text.title)}</h1>
       <p className="lead">{t(text.lead)}</p>
       <h2>{t(text.classTitle)}</h2>
       <ol>{text.steps.map(s => <li key={s.id}>{t(s)}</li>)}</ol>
