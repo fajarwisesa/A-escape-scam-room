@@ -1,12 +1,15 @@
 import type { CaseDef } from '../engine/schema.ts';
 import type { CaseInfo, CaseRecord } from '../engine/score.ts';
+import { beku } from './beku.ts';
 import { diamond } from './diamond.ts';
+import { login } from './login.ts';
 import { otp } from './otp.ts';
 import { resi } from './resi.ts';
 import { satpam } from './satpam.ts';
+import { verifikasi } from './verifikasi.ts';
 
 /** Kasus yang sudah bisa dimainkan. Menambah kasus cukup menambah satu file data dan mendaftarkannya di sini. */
-export const cases: CaseDef[] = [otp, resi, diamond, satpam];
+export const cases: CaseDef[] = [otp, resi, diamond, satpam, verifikasi, login, beku];
 
 const info = (id: string, chapter: CaseInfo['chapter'], size: CaseInfo['size'], sah = false): CaseInfo => ({ id, chapter, size, sah });
 
@@ -18,7 +21,7 @@ export const catalog: CaseInfo[] = [
   info('telepon-ibu', 4, 'dalam'),
 ];
 
-/** Pesan yang bisa dibuka sekarang. Kasus pertama dimainkan sendiri dulu, lalu isi satu bab bebas urutannya. */
+/** Pesan yang bisa dibuka sekarang. Kasus pertama dimainkan sendiri dulu, lalu isi satu bab bebas urutannya, kecuali yang ceritanya menyambung (`after`). */
 export function available(done: Record<string, CaseRecord>): CaseDef[] {
   if (!done[cases[0].id]) return [cases[0]];
   const left = cases.filter(c => !done[c.id]), chapter = Math.min(...left.map(c => c.chapter));

@@ -107,7 +107,7 @@ describe('urutan pesan', () => {
     expect(ids('otp')).toEqual(['resi', 'diamond']);
     expect(ids('otp', 'diamond')).toEqual(['resi']);
     expect(ids('otp', 'resi')).toEqual(['diamond', 'satpam']);
-    expect(ids('otp', 'resi', 'diamond', 'satpam')).toEqual([]);
+    expect(ids('otp', 'resi', 'diamond', 'satpam')).toEqual(['verifikasi']);
   });
 });
 

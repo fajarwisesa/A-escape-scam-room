@@ -27,6 +27,19 @@ test('pemilik alamat adalah dua kata terakhir, bukan nama yang ditaruh di depan'
   expect(splitUrl('www.contoh.co.id/masuk')).toEqual(['www.', 'contoh.co.id', '/masuk']);
 });
 
+test('alamat resmi di app bisa dipakai membandingkan: yang asli cocok, yang palsu tidak', () => {
+  const official = new Set(apps.map(a => a.site)), owner = (url: string) => splitUrl(url.split('@').at(-1)!)[1];
+  expect([...official].map(owner)).toEqual([...official]);
+  for (const c of cases) for (const m of Object.values(c.nodes).flatMap(n => n.say)) if (m.url && m.kind !== 'file') {
+    expect(official.has(owner(m.url)), `${c.id}: ${m.url}`).toBe(c.truth === 'sah');
+    if (m.kind === 'email') expect(official.has(owner(c.people[m.from].handle)), `${c.id}: ${c.people[m.from].handle}`).toBe(c.truth === 'sah');
+  }
+});
+
+test('Rani cuma menyenggol di dua kasus pertama, sesuai desain', () => {
+  expect(cases.filter(c => Object.values(c.nodes).some(n => n.nudge)).map(c => c.id)).toEqual(['otp', 'resi']);
+});
+
 test('anggota grup diambil dari yang bicara di dalamnya', () => {
   expect(members(caseById('diamond')!, 'grup')).toEqual(['bimo', 'nando']);
 });
