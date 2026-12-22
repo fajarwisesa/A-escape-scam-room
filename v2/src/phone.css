@@ -128,6 +128,7 @@
 /* App resmi: tiap app punya warnanya sendiri, supaya terasa sebagai tempat yang berbeda */
 .official{--bg:#f4f6fa;--card:#fff;--text:#14233a;--soft:#4c5b73;--line:#dfe5ee;--edge:#8fa1ba;--act:#123a5a;--press:#e9eef6;--stop:#b3261e;--onstop:#fff;background:var(--bg);color:var(--text)}
 .official.senja{--bg:#1d1036;--card:#2b1a4d;--text:#fbf5ff;--soft:#cdbbe8;--line:#46306f;--edge:#8a6cc4;--act:#ffc2d8;--press:#3a2566;--stop:#ff9cc0;--onstop:#2a0a1c}
+.official.rona{--bg:#fff3ec;--card:#fff;--text:#3b1622;--soft:#7d4a57;--line:#f1d8cf;--edge:#b98391;--act:#8c213a;--press:#fbe6de;--stop:#8c213a}
 .official-head{display:flex;align-items:center;gap:11px;padding:8px 20px 8px 6px;background:var(--card);border-bottom:1px solid var(--line)}
 .official-head .logo{margin-left:-6px}
 .official-head .icon-btn{color:var(--soft)}
@@ -145,32 +146,49 @@
 @media (hover:hover){.official .btn:hover,.official .icon-btn:hover{background:var(--press);color:var(--act)}}
 .official .btn.danger{background:var(--stop);border-color:var(--stop);color:var(--onstop)}
 .official-btn{margin-top:22px;width:100%}
+.official-site{margin-top:18px;font-size:0.875rem;color:var(--soft)}
 .official .confirm{margin-top:22px}
+
+/* Email: kepalanya milik HP Dira, isinya memakai warna merek yang mengaku mengirim */
+.mail-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 20px}
+.mail h3{font-size:1.25rem;line-height:1.3;overflow-wrap:anywhere}
+.mail-from{display:flex;align-items:center;gap:11px;margin:14px 0}
+.mail-from p{flex:1;min-width:0}
+.mail-from b,.mail-from span{display:block}
+.mail-from b{font-weight:600}
+.mail-from span{font-size:0.8438rem;color:var(--muted)}
+.mail-paper{border-radius:6px;padding:18px 18px 20px;margin-bottom:16px;font-size:0.9375rem;line-height:1.5}
+.mail-paper p+p{margin-top:11px}
+.mail-paper .mail-open{display:block;width:100%;margin-top:18px;background:var(--act);border-color:var(--act);color:var(--bg)}
+.mail-scroll>.btn{width:100%}
+.row-text .icon{vertical-align:-3px;margin-right:5px}
 
 /* Layar intip: bagian alamat yang menentukan pemiliknya yang disorot */
 .peek-body{padding:30px 22px;display:grid;gap:18px;justify-items:start}
 .peek-body>.icon{color:var(--muted)}
 .peek-name{font-family:var(--display);font-weight:600;font-size:1.3125rem;line-height:1.35;overflow-wrap:anywhere}
-.peek-name mark{background:none;color:inherit;border-bottom:3px solid var(--warn);padding-bottom:2px}
+.peek-name mark{display:inline-block;background:none;color:inherit;border-bottom:3px solid var(--warn)} /* inline-block: pemilik alamat tidak terpotong ke dua baris */
 .peek ul{width:100%}
 .peek li{padding:12px 0;border-top:1px solid var(--border)}
-.peek-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.peek-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;position:sticky;bottom:0;padding:10px 0 14px;margin-bottom:-14px;background:var(--screen)}
 .peek-row .btn:only-child{grid-column:1/-1}
 
-/* Halaman web tiruan: warnanya sengaja sama dengan app Arena Senja yang asli */
-.web{background:#1d1036;color:#fbf5ff}
+/* Halaman web tiruan: warnanya sengaja sama dengan app aslinya */
+.web{--bg:#1d1036;--text:#fbf5ff;--soft:#dccff2;--card:#2b1a4d;--edge:#8a6cc4;--press:#3a2566;--main:#ff9cc0;--onmain:#2a0a1c;--mainpress:#ffb7d1;background:var(--bg);color:var(--text)}
+.web.rona{--bg:#fff3ec;--text:#3b1622;--soft:#7d4a57;--card:#fff;--edge:#b98391;--press:#fbe6de;--main:#8c213a;--onmain:#fff;--mainpress:#701a2e}
 .web-address{flex:none;background:#e8eaf0;color:#1b2030;padding:10px 18px;font-size:0.9375rem;overflow-wrap:anywhere}
 .page-body{padding:20px 20px 16px;display:grid;gap:9px;align-content:start}
 .page-body h2{font-size:1.625rem}
-.web .page-body p{color:#dccff2}
+.web .page-body p{color:var(--soft)}
 .web dl{display:grid;gap:9px}
-.web dt{font-size:0.875rem;color:#dccff2;margin-bottom:3px}
-.web dd{background:#2b1a4d;border:1px solid #8a6cc4;border-radius:10px;padding:8px 14px;min-height:42px}
+.web dt{font-size:0.875rem;color:var(--soft);margin-bottom:3px}
+.web dd{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:8px 14px;min-height:42px}
 .page-body .autofill{font-size:0.8438rem}
 .page-row{display:grid;gap:9px;margin-top:6px}
-.web .btn{background:#2b1a4d;border-color:#8a6cc4;color:#fbf5ff;min-height:46px}
-.web .page-masuk{background:#ff9cc0;border-color:#ff9cc0;color:#2a0a1c}
-@media (hover:hover){.web .btn:hover{background:#3a2566}.web .page-masuk:hover{background:#ffb7d1}}
+.web .btn{background:var(--card);border-color:var(--edge);color:var(--text);min-height:46px}
+.web :is(.page-masuk,.page-keluarkan){background:var(--main);border-color:var(--main);color:var(--onmain)}
+.web :focus-visible{outline-color:var(--text)}
+@media (hover:hover){.web .btn:hover{background:var(--press)}.web :is(.page-masuk,.page-keluarkan):hover{background:var(--mainpress)}}
 
 /* Dialog izin dari HP */
 .dialog{justify-content:center;padding:18px;background:#05070f}

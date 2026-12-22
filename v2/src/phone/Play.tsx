@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { play, ring } from '../audio.ts';
-import { actionsAt, isPage, pressureSeconds, probeAt, replies, shuffled, talkingTo } from '../engine/engine.ts';
-import type { Action } from '../engine/engine.ts';
+import { actionsAt, blocked, isPage, pressureSeconds, probeAt, replies, shuffled, talkingTo } from '../engine/engine.ts';
+import type { Action, Entry } from '../engine/engine.ts';
 import { Icon } from '../Icon.tsx';
 import { ui } from '../i18n.ts';
 import type { Current } from '../store/play.ts';
 import { useGame } from '../store/useGame.tsx';
 import { After } from './After.tsx';
-import { AppList, Contacts, Dial, Inbox, NoteList, OfficialApp, Profile } from './Apps.tsx';
+import { AppList, Contacts, Dial, Inbox, NoteList, OfficialApp, Profile, Sender } from './Apps.tsx';
 import { AskRani } from './AskRani.tsx';
 import { contacts } from './contacts.ts';
 import { useCountdown, useFocusOn, usePlayback } from './hooks.ts';
+import { Mail } from './Mail.tsx';
 import { Page, Peek } from './Page.tsx';
 import { Bar, Frame } from './parts.tsx';
 import type { Menu } from './parts.tsx';
@@ -21,6 +22,7 @@ type View =
   | { app: 'inbox' } | { app: 'chat'; id: string } | { app: 'profile'; id: string } | { app: 'call' } | { app: 'page' } | { app: 'peek'; id: string }
   | { app: 'contacts' } | { app: 'dial'; id: string } | { app: 'apps' } | { app: 'official'; id: string } | { app: 'notes' };
 
+const incoming = (e: Entry) => e.who !== 'aku' && (e.channel === 'chat' || e.channel === 'email');
 const minutes = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /** Satu permainan. Komponen ini dipasang ulang tiap kali kasus dimulai atau diulang. */
@@ -30,7 +32,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
   const stage = onCall ? 'call' : onPage ? 'page' : 'chat'; // telepon dan halaman mengambil alih layar
   const resumed = useRef(run.actions.length > 0).current;
 
-  const [view, setView] = useState<View>(stage === 'chat' ? { app: 'chat', id: talker } : { app: stage });
+  const [view, setView] = useState<View>(stage === 'chat' ? { app: 'chat', id: resumed ? talker : s.log[0].thread } : { app: stage }); // kasus baru dibuka dari pesan pertamanya, yang bisa berupa email
   const [answered, setAnswered] = useState(onCall);
   const [asking, setAsking] = useState(false);
   const ringing = onCall && !answered;
@@ -57,19 +59,20 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
     if (x) setRead(r => (r[x.id] === x.index ? r : { ...r, [x.id]: x.index }));
   }, [openChat, list]);
   const unread = (x: { id: string; index: number }) => x.id !== openChat && x.index > (read[x.id] ?? -1);
-  const alerts = list.filter(x => x.last.channel === 'chat' && x.last.who !== 'aku' && unread(x) && x.index > (hidden[x.id] ?? -1)).slice(0, 3).reverse();
+  const alerts = list.filter(x => incoming(x.last) && unread(x) && x.index > (hidden[x.id] ?? -1)).slice(0, 3).reverse();
   const hideAlerts = () => setHidden(h => ({ ...h, ...Object.fromEntries(list.map(x => [x.id, x.index])) }));
 
   const heard = useRef(shown);
   useEffect(() => {
     const e = s.log[shown - 1];
-    if (shown > heard.current && e && e.who !== 'aku' && e.channel === 'chat') play(e.thread === openChat ? 'pesan' : 'notif');
+    if (shown > heard.current && e && incoming(e)) play(e.thread === openChat ? 'pesan' : 'notif');
     heard.current = shown;
   }, [shown]);
 
   // Menyelidiki: membuka tempatnya sudah cukup, tidak ada tombol "periksa".
   const probe = (where: Parameters<typeof probeAt>[2], target?: string) => probeAt(def, s, where, target);
-  const here = view.app === 'chat' ? probe('pesan', view.id) : view.app === 'profile' ? probe('profil', view.id) ?? probe('profil')
+  const isMail = 'id' in view && s.log.some(e => e.thread === view.id && e.channel === 'email');
+  const here = view.app === 'chat' ? probe('pesan', view.id) : view.app === 'profile' ? (isMail ? probe('pengirim', view.id) : probe('profil', view.id) ?? probe('profil'))
     : view.app === 'official' ? probe('app', view.id) : view.app === 'dial' ? probe('kontak', view.id) : view.app === 'peek' ? probe('tautan', view.id) : undefined;
   const facts = view.app === 'profile' && def.people[view.id].saved ? undefined : here;
   const [noted, setNoted] = useState<string[]>([]);
@@ -94,8 +97,8 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
 
   const title = useFocusOn<HTMLHeadingElement>(`${viewKey}${answered}${s.end ?? ''}${asking}`);
   const pick = (id: string) => { hideAlerts(); setNoted([]); play('kirim'); go({ t: 'choose', id }); };
-  const block = node.block && !s.end ? () => go({ t: 'block' }) : undefined;
-  const mayBlock = block && !def.people[talker].saved ? block : undefined;
+  const target = node.block && !s.end ? blocked(def, s) : undefined; // siapa yang bisa diblokir, atau email siapa yang bisa dihapus
+  const blockOn = (id: string) => (id === target ? () => { go({ t: 'block' }); if (isMail) setView({ app: 'chat', id: talker }); } : undefined);
   const choices = !done || ringing ? [] : onPage ? replies(def, s) : shuffled(replies(def, s), run.seed, s.node); // tombol di halaman punya tempat tetap
   const notes = foundNotes(def, s).map(id => def.notes[id]);
   const mood = node.pressure && !ringing ? 'press' : 'calm';
@@ -116,7 +119,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
   const linked = view.app === 'peek' ? s.log.find(e => e.link === view.id)! : undefined;
   const chatLog = (id: string) => s.log.slice(0, shown).filter(e => e.thread === id);
   const dock: { view: View; label: string; icon: 'chat' | 'people' | 'apps' | 'note'; badge?: number }[] = [
-    { view: { app: 'inbox' }, label: t(ui.messages), icon: 'chat', badge: list.filter(x => x.last.channel === 'chat' && unread(x)).length },
+    { view: { app: 'inbox' }, label: t(ui.messages), icon: 'chat', badge: list.filter(x => incoming(x.last) && unread(x)).length },
     { view: { app: 'contacts' }, label: t(ui.contacts), icon: 'people' },
     { view: { app: 'apps' }, label: t(ui.apps), icon: 'apps' },
     { view: { app: 'notes' }, label: t(ui.notes), icon: 'note', badge: notes.length },
@@ -151,20 +154,25 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
         <div className="noted" role="status">{noted.map(id => <p key={id}>{t(ui.noted, { note: t(def.notes[id].text) })}</p>)}</div>
 
         {view.app === 'inbox' && <Inbox def={def} list={list} unread={unread} focus={title} onOpen={id => setView({ app: 'chat', id })} />}
-        {view.app === 'chat' && (
+        {view.app === 'chat' && isMail && (
+          <Mail def={def} id={view.id} entries={chatLog(view.id)} focus={title} onPeek={id => setView({ app: 'peek', id })} onBack={() => setView({ app: 'inbox' })} onSender={() => setView({ app: 'profile', id: view.id })} onDelete={blockOn(view.id)}
+            elsewhere={stage === 'chat' && done ? { who: t(def.people[talker].name), open: () => setView({ app: 'chat', id: talker }) } : undefined} />
+        )}
+        {view.app === 'chat' && !isMail && (
           <Chat key={view.id} def={def} id={view.id} entries={chatLog(view.id)} typist={typing?.thread === view.id && !onCall ? typing.who : null} choices={stage === 'chat' && view.id === talker ? choices : []} deadline={deadline}
-            focus={title} onPick={pick} onSkip={skip} onPeek={id => setView({ app: 'peek', id })} onBack={() => setView({ app: 'inbox' })} onProfile={() => setView({ app: 'profile', id: view.id })} onBlock={view.id === talker ? mayBlock : undefined}
+            focus={title} onPick={pick} onSkip={skip} onPeek={id => setView({ app: 'peek', id })} onBack={() => setView({ app: 'inbox' })} onProfile={() => setView({ app: 'profile', id: view.id })} onBlock={blockOn(view.id)}
             elsewhere={stage === 'chat' && done && view.id !== talker ? { who: t(def.people[talker].name), open: () => setView({ app: 'chat', id: talker }) } : undefined} />
         )}
-        {view.app === 'profile' && <Profile person={def.people[view.id]} facts={facts?.shows ?? []} focus={title} onBack={() => setView({ app: 'chat', id: view.id })} onBlock={view.id === talker ? mayBlock : undefined} />}
+        {view.app === 'profile' && isMail && <Sender person={def.people[view.id]} facts={here?.shows ?? []} focus={title} onBack={() => setView({ app: 'chat', id: view.id })} />}
+        {view.app === 'profile' && !isMail && <Profile person={def.people[view.id]} facts={facts?.shows ?? []} focus={title} onBack={() => setView({ app: 'chat', id: view.id })} onBlock={blockOn(view.id)} />}
         {view.app === 'call' && (
           <Call person={def.people[talker]} entries={chatLog(talker).filter(e => e.channel === 'telepon')} typing={typing?.thread === talker} choices={choices} answered={answered} deadline={deadline}
-            focus={title} onAnswer={() => setAnswered(true)} onPick={pick} onSkip={skip} onBlock={mayBlock} />
+            focus={title} onAnswer={() => setAnswered(true)} onPick={pick} onSkip={skip} onBlock={blockOn(talker)} />
         )}
         {view.app === 'contacts' && <Contacts focus={title} onCall={dial} />}
         {view.app === 'dial' && <Dial id={view.id} lines={here?.shows.map(m => m.text) ?? contacts.find(c => c.id === view.id)!.lines} focus={title} onEnd={() => setView({ app: 'contacts' })} />}
         {view.app === 'apps' && <AppList focus={title} onOpen={id => setView({ app: 'official', id })} />}
-        {view.app === 'official' && <OfficialApp key={view.id} id={view.id} saldo={s.saldo} rows={here?.shows ?? []} choice={actionsAt(def, s, `app:${view.id}`)[0]} focus={title} onAct={id => go({ t: 'choose', id })} onBack={() => setView({ app: 'apps' })} />}
+        {view.app === 'official' && <OfficialApp key={view.id} id={view.id} saldo={view.id === (def.purse ?? 'bank') ? s.saldo : undefined} rows={here?.shows ?? []} choice={actionsAt(def, s, `app:${view.id}`)[0]} focus={title} onAct={id => go({ t: 'choose', id })} onBack={() => setView({ app: 'apps' })} />}
         {linked && <Peek item={linked} facts={here?.shows ?? []} open={actionsAt(def, s, `buka:${linked.link}`)[0]} focus={title} onBack={() => setView({ app: 'chat', id: linked.thread })} onOpen={id => { setView({ app: 'chat', id: linked.thread }); pick(id); }} />}
         {view.app === 'page' && onPage && <Page def={def} node={node} choices={choices} focus={title} onPick={pick} />}
         {view.app === 'notes' && <div className="screen"><Bar title={t(ui.notes)} focus={title} /><NoteList notes={notes} /></div>}

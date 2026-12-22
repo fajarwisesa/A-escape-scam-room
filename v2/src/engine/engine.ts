@@ -11,12 +11,13 @@ export type Action =
 export interface Entry {
   who: string;                      // 'aku' atau id orang
   thread: string;                   // percakapan tempat pesan ini muncul
-  channel: Node['channel'];
+  channel: Node['channel'] | 'email';
   kind: NonNullable<Msg['kind']>;
   text: Txt;
   full?: Txt;
   url?: string;
   link?: string;
+  button?: Txt;
   node: string;
   turn: number;
 }
@@ -33,6 +34,7 @@ export interface GameState {
   log: Entry[];
   slips: Slip[];
   nudged: string[];
+  gone: string[];                   // email yang sudah dihapus
   end?: string;
   reasons?: string[];
 }
@@ -44,17 +46,25 @@ const deeper = (a: 0 | 1 | 2, b: 0 | 1 | 2) => (a > b ? a : b);
 
 const threadOf = (m: Msg): string => m.in ?? m.from;
 /** Halaman web dan dialog HP mengambil alih layar, dan isinya bukan percakapan. */
-export const isPage = (channel: Node['channel']): boolean => channel === 'web' || channel === 'app';
+export const isPage = (channel: Entry['channel']): boolean => channel === 'web' || channel === 'app';
 
-/** Percakapan yang sedang aktif di satu titik cerita: orang, grup, atau halaman. */
+/** Percakapan yang sedang aktif di satu titik cerita: orang, grup, atau halaman. Email dan SMS otomatis tidak bisa diajak bicara. */
 export function talkingTo(c: CaseDef, node: string): string {
-  return threadOf(c.nodes[node].say.filter(m => m.kind !== 'notif').at(-1)!);
+  return threadOf(c.nodes[node].say.filter(m => m.kind !== 'notif' && m.kind !== 'email').at(-1)!);
+}
+
+const lastMail = (s: GameState): string | undefined => s.log.filter(e => e.channel === 'email' && !s.gone.includes(e.thread)).at(-1)?.thread;
+
+/** Siapa yang diblokir atau dihapus oleh aksi `block`: orang asing yang sedang bicara, atau pengirim emailnya. */
+export function blocked(c: CaseDef, s: GameState): string | undefined {
+  const talker = talkingTo(c, s.node);
+  return c.people[talker].saved ? lastMail(s) : talker;
 }
 
 function say(s: GameState, channel: Node['channel'], msgs: Msg[]): GameState {
   const log = msgs.map((m): Entry => ({
-    who: m.from, thread: threadOf(m), channel, kind: m.kind ?? 'teks', text: m.text, node: s.node, turn: s.turn,
-    ...(m.full ? { full: m.full } : {}), ...(m.url ? { url: m.url } : {}), ...(m.link ? { link: m.link } : {}),
+    who: m.from, thread: threadOf(m), channel: m.kind === 'email' ? 'email' : channel, kind: m.kind ?? 'teks', text: m.text, node: s.node, turn: s.turn,
+    ...(m.full ? { full: m.full } : {}), ...(m.url ? { url: m.url } : {}), ...(m.link ? { link: m.link } : {}), ...(m.button ? { button: m.button } : {}),
   }));
   return { ...s, log: [...s.log, ...log], notes: add(s.notes, msgs.flatMap(m => m.notes ?? [])) };
 }
@@ -69,10 +79,10 @@ function follow(c: CaseDef, s: GameState, go: Go): GameState {
 }
 
 const allowed = (s: GameState, x: Choice): boolean =>
-  !x.needs || ('note' in x.needs && s.notes.includes(x.needs.note)); // jejak antar kasus dibuka di Fase 6
+  !x.needs || ('note' in x.needs && [x.needs.note].flat().some(n => s.notes.includes(n))); // jejak antar kasus dibuka di Fase 6
 
 export function start(c: CaseDef): GameState {
-  return enter(c, { node: c.start, turn: 0, saldo: c.saldo, notes: [], probes: [], path: [], check: 0, calm: 0, log: [], slips: [], nudged: [] }, c.start);
+  return enter(c, { node: c.start, turn: 0, saldo: c.saldo, notes: [], probes: [], path: [], check: 0, calm: 0, log: [], slips: [], nudged: [], gone: [] }, c.start);
 }
 
 /** Balasan yang bisa dikirim di percakapan sekarang. */
@@ -114,6 +124,7 @@ export function step(c: CaseDef, s: GameState, a: Action): GameState | null {
         notes: add(s.notes, x.notes),
         check: deeper(s.check, depth(x.check)),
         saldo: s.saldo + (x.fx?.saldo ?? 0),
+        gone: x.fx?.hapus ? add(s.gone, [lastMail(s)!]) : s.gone,
         slips: x.slip ? [...s.slips, { at: s.turn, node: s.node, said: x.text, ...(x.at || isPage(node.channel) ? { tap: true as const } : {}), why: x.slip }] : s.slips,
         calm: s.calm + (node.pressure && !x.slip ? 1 : 0),
       }, x.go);
@@ -124,9 +135,12 @@ export function step(c: CaseDef, s: GameState, a: Action): GameState | null {
       return { ...next, probes: [...s.probes, p.id], notes: add(s.notes, p.notes), check: deeper(s.check, depth(p.check)) };
     }
     case 'block': {
-      if (!node.block) return null;
+      const who = blocked(c, s);
+      if (!node.block || !who) return null;
       return follow(c, {
         ...next,
+        saldo: s.saldo + (node.block.fx?.saldo ?? 0),
+        gone: s.log.some(e => e.channel === 'email' && e.thread === who) ? add(s.gone, [who]) : s.gone,
         slips: node.block.slip ? [...s.slips, { at: s.turn, node: s.node, why: node.block.slip }] : s.slips,
         calm: s.calm + (node.pressure ? 1 : 0),
       }, node.block.go);

@@ -31,7 +31,7 @@ export function Page({ def, node, choices, onPick, focus }: Focus & { def: CaseD
   const { t } = useGame(), web = node.channel === 'web', head = node.say.find(m => m.kind === 'judul')!, logo = def.people[head.from].logo;
   const fields = node.say.filter(m => m.kind === 'kolom'), lines = node.say.filter(m => !m.kind);
   return (
-    <div className={`screen ${web ? 'web' : 'dialog'}`}>
+    <div className={`screen ${web ? `web ${logo}` : 'dialog'}`}>
       {web && <p className="web-address">{head.url}</p>}
       <div className="page-body">
         {logo && <Logo name={logo} size={44} />}

@@ -2,7 +2,7 @@ export type Txt = { id: string; en: string };
 export type Go = { node: string } | { end: string } | { when: string; then: Go; else: Go }; // when: catatan yang sudah dimiliki
 export type Trail = 'rekening' | 'skrip' | 'situs' | 'data';
 
-export type Logo = 'arunika' | 'kilau' | 'senja';
+export type Logo = 'arunika' | 'kilau' | 'senja' | 'rona';
 export interface Person { name: Txt; handle: string; saved: boolean; logo?: Logo; group?: true }
 
 export interface CaseDef {
@@ -10,11 +10,12 @@ export interface CaseDef {
   chapter: 1 | 2 | 3 | 4;           // 4 = kasus akhir
   size: 'dalam' | 'pendek' | 'selingan';
   truth: 'penipuan' | 'sah' | 'pemulihan' | 'campuran';
-  after?: string;                   // baru muncul setelah kasus ini selesai. Dipakai pesan sah yang meniru kasus sebelumnya
+  after?: string;                   // baru muncul setelah kasus ini selesai, karena ceritanya menyambung ke sana
   real?: Txt;                       // pembanding di jawaban Rani, misalnya "bank beneran"
   title: Txt;                       // baru tampil setelah kasus selesai
   start: string;
-  saldo: number;                    // saldo awal di Bank Arunika
+  saldo: number;                    // saldo awal di tempat uang yang dipertaruhkan
+  purse?: 'rona';                   // tempatnya. Kosong: Bank Arunika
   people: Record<string, Person>;
   notes: Record<string, Note>;
   probes: Probe[];
@@ -28,20 +29,21 @@ export interface Note {
   trail?: Trail;                    // jejak untuk kasus akhir
 }
 export interface Msg {
-  kind?: 'teks' | 'notif' | 'judul' | 'kolom' | 'file' | 'tautan';
+  kind?: 'teks' | 'notif' | 'judul' | 'kolom' | 'file' | 'tautan' | 'email';
   from: string;
   in?: string;                      // grup tempat pesan ini ditulis. Kosong: percakapan dengan pengirimnya
   text: Txt;
-  full?: Txt;                       // notif: isi lengkapnya. file: ukurannya. kolom: isian yang sudah terisi
+  full?: Txt;                       // notif dan email: isi lengkapnya. file: ukurannya. kolom: isian yang sudah terisi
+  button?: Txt;                     // email: tulisan di tombolnya. Alamatnya di `link` dan `url`
   link?: string;                    // id tautan atau file. Intipnya `probes` dengan where 'tautan', membukanya `choices` dengan at 'buka:<id>'
   url?: string;                     // alamat asli, hanya terlihat kalau diintip
   notes?: string[];                 // tanda yang dilihat pemain di pesan ini, dipakai saat Rani bertanya
 }
 export interface Node {
-  channel: 'chat' | 'telepon' | 'email' | 'web' | 'app';
+  channel: 'chat' | 'telepon' | 'web' | 'app';
   say: Msg[];
   choices: Choice[];
-  block?: { go: Go; slip?: Txt };   // blokir, tutup, atau hapus. Wajib, kecuali pengirimnya kontak tersimpan
+  block?: { go: Go; slip?: Txt; fx?: { saldo: number } }; // blokir, tutup, atau hapus emailnya. Wajib, kecuali pengirimnya kontak tersimpan
   pressure?: { sec: number; go: Go };
   nudge?: { afterSec: number; msg: Msg };
 }
@@ -53,8 +55,8 @@ export interface Choice {
   ask?: Txt;                        // pertanyaan konfirmasi untuk tombol di app resmi
   check?: 'sendiri' | 'resmi';      // pilihan ini sekaligus mengecek. Contoh: pinjam HP Rani, telepon bank
   notes?: string[];
-  needs?: { note: string } | { trail: Trail };
-  fx?: { saldo?: number; akun?: 'diambil' | 'aman' };
+  needs?: { note: string | string[] } | { trail: Trail }; // beberapa catatan: salah satu sudah cukup
+  fx?: { saldo?: number; hapus?: true }; // hapus: email yang sedang dibahas ikut terhapus
   slip?: Txt;                       // diisi kalau pilihan ini keliru. Teksnya masuk rapor
 }
 export interface Probe {

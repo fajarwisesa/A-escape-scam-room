@@ -60,6 +60,13 @@ export const ui = {
   hangupAsk: t('Tutup telepon dan blokir {who}?', 'Hang up and block {who}?'),
   yesBlock: t('Ya, blokir', 'Yes, block'),
   cancel: t('Batal', 'Cancel'),
+  // Email
+  mail: t('Email', 'Email'),
+  sender: t('Pengirim', 'Sender'),
+  toMe: t('Kepada: Dira', 'To: Dira'),
+  mailDelete: t('Hapus dan laporkan', 'Delete and report'),
+  mailDeleteAsk: t('Hapus email dari {who} dan laporkan sebagai penipuan?', 'Delete this email from {who} and report it as a scam?'),
+  yesDelete: t('Ya, hapus', 'Yes, delete'),
   // Tautan, file, dan halaman
   address: t('Alamat asli', 'Real address'),
   file: t('Isi file', 'About this file'),
@@ -82,6 +89,8 @@ export const ui = {
   timeSoon: t('Tinggal {n} detik.', '{n} seconds left.'),
   // App resmi
   balance: t('Saldo', 'Balance'),
+  officialSite: t('Alamat resmi kami: {site}', 'Our official address: {site}'),
+  balanceRona: t('Saldo Dompet Rona', 'Dompet Rona balance'),
   playerId: t('ID pemain', 'Player ID'),
   // Kontak
   call: t('Telepon', 'Call'),
@@ -150,7 +159,7 @@ export const RESULT = {
   aman: t('Aman', 'Safe'),
   nyaris: t('Nyaris', 'Close call'),
   salahTuduh: t('Salah tuduh', 'Wrongly accused'),
-  rugi: t('Rugi', 'Lost money'),
+  rugi: t('Rugi', 'Damage done'),
 };
 export const CHECKED = [t('Tidak dicek', 'Not checked'), t('Cek sendiri', 'Your own look'), t('Lewat jalur resmi', 'Through an official channel')];
 export const PLACE = {

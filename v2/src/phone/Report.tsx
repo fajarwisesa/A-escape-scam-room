@@ -39,7 +39,7 @@ export function Report({ now, onRetry, onPlay, onHome, onProgress }: { now: Curr
         <section className="lesson"><h2>{t(ui.lesson)}</h2><p>{t(end.lesson)}</p></section>
         {s.slips.length > 0 && (
           <section>
-            <h2>{t(end.result === 'salahTuduh' ? ui.accused : ui.slipped)}</h2>
+            <h2>{t(def.truth === 'sah' ? ui.accused : ui.slipped)}</h2>
             {s.slips.map(x => (
               <div className="slip" key={x.at}>
                 {x.said && (x.tap ? <p className="tapped">{t(ui.tapped, { what: t(x.said) })}</p> : <p className="bubble mine last">{t(x.said)}</p>)}

@@ -7,7 +7,7 @@ import { useGame } from '../store/useGame.tsx';
 import { apps } from './apps.ts';
 import { contacts } from './contacts.ts';
 import { Bar, Confirm } from './parts.tsx';
-import { preview } from './view.ts';
+import { preview, splitUrl } from './view.ts';
 import type { Thread } from './view.ts';
 
 const PLAYER = 'dira.k34';
@@ -25,7 +25,7 @@ export function Inbox({ def, list, unread, onOpen, focus }: Focus & { def: CaseD
             <li key={x.id}>
               <button className={`row ${fresh ? 'fresh' : ''}`} onClick={() => onOpen(x.id)}>
                 <Avatar name={name} logo={p.logo} size={44} />
-                <span className="row-text"><b>{name}</b><span>{x.last.who === 'aku' ? `${t(ui.you)}: ` : ''}{t(preview(def, x.last))}</span></span>
+                <span className="row-text"><b>{name}</b><span>{x.last.channel === 'email' && <><Icon name="mail" size={16} /><span className="sr">{t(ui.mail)}: </span></>}{x.last.who === 'aku' ? `${t(ui.you)}: ` : ''}{t(preview(def, x.last))}</span></span>
                 <span className="row-end"><time>{clock(x.last.turn, lang)}</time>{fresh && <i className="dot"><span className="sr">{t(ui.unread)}</span></i>}</span>
               </button>
             </li>
@@ -52,6 +52,23 @@ export function Profile({ person, facts, onBack, onBlock, focus }: Focus & { per
   );
 }
 
+/** Alamat lengkap pengirim email. Nama yang tampil di email bisa ditulis siapa saja, jadi yang disorot pemilik alamatnya. */
+export function Sender({ person, facts, onBack, focus }: Focus & { person: CaseDef['people'][string]; facts: Msg[]; onBack: () => void }) {
+  const { t } = useGame(), [user, host] = person.handle.split('@'), [sub, owner] = splitUrl(host);
+  return (
+    <div className="screen peek">
+      <Bar title={t(ui.sender)} onBack={onBack} focus={focus} />
+      <div className="peek-body">
+        <Avatar name={t(person.name)} logo={person.logo} size={64} />
+        <h3>{t(person.name)}</h3>
+        <p className="peek-name">{user}@<wbr />{sub}<mark>{owner}</mark></p>
+        <ul>{facts.map((f, i) => <li key={i}>{t(f.text)}</li>)}</ul>
+        <div className="peek-row"><button className="btn" onClick={onBack}>{t(ui.back)}</button></div>
+      </div>
+    </div>
+  );
+}
+
 export function AppList({ onOpen, focus }: Focus & { onOpen: (id: string) => void }) {
   const { t } = useGame();
   return (
@@ -71,8 +88,8 @@ export function AppList({ onOpen, focus }: Focus & { onOpen: (id: string) => voi
   );
 }
 
-/** Satu tampilan untuk semua app resmi. `choice` ada kalau tombolnya memang mengubah cerita sekarang. */
-export function OfficialApp({ id, saldo, rows, choice, onAct, onBack, focus }: Focus & { id: string; saldo: number; rows: Msg[]; choice?: Choice; onAct: (id: string) => void; onBack: () => void }) {
+/** Satu tampilan untuk semua app resmi. `choice` ada kalau tombolnya memang mengubah cerita sekarang, `saldo` kalau uang di kasus ini ada di app itu. */
+export function OfficialApp({ id, saldo, rows, choice, onAct, onBack, focus }: Focus & { id: string; saldo?: number; rows: Msg[]; choice?: Choice; onAct: (id: string) => void; onBack: () => void }) {
   const { t, lang } = useGame(), a = apps.find(x => x.id === id)!, [refused, setRefused] = useState(false);
   return (
     <div className={`screen official ${a.logo}`}>
@@ -81,12 +98,13 @@ export function OfficialApp({ id, saldo, rows, choice, onAct, onBack, focus }: F
         <Logo name={a.logo} size={34} /><h2 ref={focus} tabIndex={-1}>{a.name}</h2>
       </header>
       <div className="official-body">
-        <p className="official-label">{t(id === 'bank' ? ui.balance : ui.playerId)}</p>
-        <p className="official-main">{id === 'bank' ? rupiah(saldo, lang) : PLAYER}</p>
+        <p className="official-label">{t(a.idle ? ui.balance : ui.playerId)}</p>
+        <p className="official-main">{a.idle ? rupiah(saldo ?? a.idle, lang) : PLAYER}</p>
         <h3>{t(a.news)}</h3>
         {rows.length ? <ul className="official-rows">{rows.map((r, i) => <li key={i}>{t(r.text)}</li>)}</ul> : <p className="official-empty">{t(a.empty)}</p>}
         <div role="status">{refused && <p className="official-note">{t(a.no)}</p>}</div>
         {!refused && <Confirm className="btn official-btn" label={t(choice?.text ?? a.act)} ask={t(choice?.ask ?? a.ask)} yes={t(a.yes)} onYes={() => (choice ? onAct(choice.id) : setRefused(true))} />}
+        <p className="official-site">{t(ui.officialSite, { site: a.site })}</p>
       </div>
     </div>
   );

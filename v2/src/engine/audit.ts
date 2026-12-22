@@ -37,6 +37,15 @@ function checkData(c: CaseDef): string[] {
   for (const id of links) if (!c.probes.some(p => p.where === 'tautan' && p.target === id)) errors.push(`tautan ${id}: tidak ada intipnya`);
   for (const p of c.probes) if (p.where === 'tautan' && !links.has(p.target ?? '')) errors.push(`${p.id}: tautan ${p.target} tidak ada`);
 
+  // Tiap titik dikunjungi paling banyak sekali. Kalau tidak, orangnya mengulang kalimat yang sama persis.
+  const nodesOf = (g: Go): string[] => ('when' in g ? [...nodesOf(g.then), ...nodesOf(g.else)] : 'node' in g ? [g.node] : []);
+  const reach = (from: string, seen = new Set<string>()): Set<string> => {
+    const n = c.nodes[from];
+    for (const k of n ? [n.block, n.pressure, ...n.choices].flatMap(x => (x ? nodesOf(x.go) : [])) : []) if (!seen.has(k)) reach(k, seen.add(k));
+    return seen;
+  };
+  for (const k of Object.keys(c.nodes)) if (reach(k).has(k)) errors.push(`${k}: bisa terulang, jadi pesannya muncul dua kali`);
+
   checkText(c, c.id, errors);
   if (!c.nodes[c.start]) errors.push(`awal: tujuan tidak ada ${c.start}`);
 
@@ -45,6 +54,11 @@ function checkData(c: CaseDef): string[] {
       if (!c.people[m.from]) errors.push(`${k}: orang ${m.from} tidak ada`);
       if (m.in && !c.people[m.in]?.group) errors.push(`${k}: grup ${m.in} tidak ada`);
       note(k, m.notes);
+    }
+    if (n.say.every(m => m.kind === 'email' || m.kind === 'notif')) errors.push(`${k}: tidak ada yang diajak bicara`);
+    for (const m of n.say) if (m.kind === 'email') {
+      if (!m.full) errors.push(`${k}: isi email tidak ada`);
+      if (!c.probes.some(p => p.where === 'pengirim' && p.target === m.from)) errors.push(`email dari ${m.from}: alamat pengirimnya tidak bisa dicek`);
     }
     if (n.block) goal(k, n.block.go);
     else if (n.say.some(m => !c.people[m.from]?.saved)) errors.push(`${k}: orang asing tidak bisa diblokir`);
@@ -55,7 +69,7 @@ function checkData(c: CaseDef): string[] {
     for (const x of n.choices) {
       goal(k, x.go);
       note(k, x.notes);
-      if (x.needs && 'note' in x.needs) note(k, [x.needs.note]);
+      if (x.needs && 'note' in x.needs) note(k, [x.needs.note].flat());
     }
     const said = talk(n.choices);
     if (said.filter(x => !x.needs).length < 2 || said.length > 3) errors.push(`${k}: harus ada 2 atau 3 balasan`);
@@ -88,7 +102,7 @@ function checkData(c: CaseDef): string[] {
 
 export function audit(c: CaseDef): Report {
   const errors = new Set(checkData(c)), endings: Report['endings'] = {};
-  if ([...errors].some(e => /tidak ada|harus ada/.test(e))) return { errors: [...errors], states: 0, endings };
+  if ([...errors].some(e => /tidak ada|harus ada|tidak bisa dicek/.test(e))) return { errors: [...errors], states: 0, endings };
 
   const seen = new Set<string>(), nodes = new Set<string>(), queue: GameState[] = [start(c)];
   while (queue.length) {

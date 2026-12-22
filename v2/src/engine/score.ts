@@ -91,6 +91,6 @@ export function habits(records: Record<string, CaseRecord>, all: CaseInfo[] = []
     resmi: done.filter(r => r.check === 2).length,
     tenang: done.reduce((n, r) => n + r.calm, 0),
     adil: all.filter(c => c.sah && records[c.id] && records[c.id].result !== 'salahTuduh').length,
-    sadar: done.some(r => r.slips > 0 && r.result !== 'rugi'),
+    sadar: Object.entries(records).some(([id, r]) => r.slips > 0 && r.result !== 'rugi' && !all.some(c => c.id === id && c.sah)), // salah tuduh bukan terpancing
   };
 }

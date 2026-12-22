@@ -13,7 +13,7 @@ export interface Thread { id: string; last: Entry; index: number }
 
 export function threads(s: GameState, shown: number): Thread[] {
   const byId = new Map<string, Thread>();
-  s.log.slice(0, shown).forEach((last, index) => { if (!isPage(last.channel)) byId.set(last.thread, { id: last.thread, last, index }); });
+  s.log.slice(0, shown).forEach((last, index) => { if (!isPage(last.channel) && !s.gone.includes(last.thread)) byId.set(last.thread, { id: last.thread, last, index }); });
   return [...byId.values()].sort((a, b) => b.index - a.index);
 }
 
@@ -40,6 +40,6 @@ const PACE: Record<Settings['speed'], number> = { santai: 1.6, normal: 1, cepat:
 /** Jeda sebelum satu pesan tampil, seolah-olah sedang diketik. */
 export function waitBefore(e: Entry, speed: Settings['speed']): number {
   if (e.who === 'aku' || isPage(e.channel)) return 0;
-  const typing = e.kind === 'notif' ? 900 : Math.min(2400, Math.max(700, 350 + e.text.id.length * 20));
+  const typing = e.kind === 'notif' || e.kind === 'email' ? 900 : Math.min(2400, Math.max(700, 350 + e.text.id.length * 20));
   return Math.round(typing * PACE[speed]);
 }

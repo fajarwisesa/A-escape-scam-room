@@ -41,7 +41,7 @@ export function After({ now, onAsk, onReport, focus }: { now: Current; onAsk: ()
   return (
     <div className="screen after">
       <p className="after-clock" aria-hidden="true">{clock(s.turn, lang)}</p>
-      <h2 ref={focus} tabIndex={-1} className="after-balance"><span>{t(ui.balance)}</span>{rupiah(saldo, lang)}</h2>
+      <h2 ref={focus} tabIndex={-1} className="after-balance"><span>{t(def.purse ? ui.balanceRona : ui.balance)}</span>{rupiah(saldo, lang)}</h2>
       <div className="after-list" role="log" aria-live="polite">
         {head && n > 0 && <p className="after-time">{t(head.text)}</p>}
         {rows.map(({ m, i }) => <div className="alert still" key={i}><p><b>{t(def.people[m.in ?? m.from].name)}</b><span>{t(preview(def, asEntry(m)))}</span></p></div>)}

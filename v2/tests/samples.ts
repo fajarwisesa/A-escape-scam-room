@@ -27,7 +27,7 @@ export const scam: CaseDef = {
         { id: '3', at: 'app:bank', text: t('Bekukan kartu', 'Freeze card'), go: { end: 'nyaris' }, check: 'resmi' }] },
     c: { channel: 'chat', say: [{ from: 'kurir', text: t('mau diretur aja paketnya??', 'want it returned then??') }], block: { go: { end: 'aman' } },
       choices: [
-        { id: '1', text: t('Jangan kak, aku buka sekarang', 'No, opening it right now'), go: { node: 'b' }, slip: t('Takut paket diretur.', 'Fear of losing the parcel.') },
+        { id: '1', text: t('Jangan kak, aku buka sekarang', 'No, opening it right now'), go: { end: 'rugi' }, slip: t('Takut paket diretur.', 'Fear of losing the parcel.') },
         { id: '2', text: t('Aku cek ke kantor kurirnya dulu', 'I will check with the office'), go: { end: 'aman' } }] },
   },
   endings: {
