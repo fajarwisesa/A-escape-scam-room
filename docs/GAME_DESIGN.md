@@ -1,6 +1,6 @@
 # Desain game Cyber Escape v2
 
-Tanggal: 22 Desember 2026. Status: **usulan, menunggu persetujuan Fajar**. Dasarnya opsi B di [DECISIONS.md](DECISIONS.md).
+Tanggal: 22 Desember 2026. Status: **disetujui Fajar, 22 Desember 2026**. Dasarnya opsi B di [DECISIONS.md](DECISIONS.md).
 
 Semua teks chat di sini cuma contoh untuk menunjukkan bentuknya. Naskah OTP Call ditulis di Fase 3.
 
@@ -251,6 +251,11 @@ Tiap kasus bernilai 0–100.
 
 **Jalur resmi** artinya jalur yang tidak dikendalikan pengirimnya: app resmi, nomor di kontak, atau orangnya langsung.
 
+Dua pengecualian, ditambahkan saat menulis naskah OTP:
+
+- Kalau berakhir rugi, nilai cara cek maksimal 10, karena hasil ceknya tidak dipakai.
+- Ending aman yang menyisakan masalah bernilai lebih rendah. Contoh: memblokir penipu tanpa mengganti kartu yang bocor bernilai 40, bukan 50.
+
 Selingan tidak memakai pertanyaan Rani. Nilainya disetarakan ke 100, dan bobotnya seperlima kasus biasa.
 
 **Rank** memakai rata-rata nilai semua pesan yang sudah selesai, jadi ambangnya selalu ikut skor maksimum. Rank tidak pernah turun.
@@ -286,11 +291,11 @@ Pemain yang kalah di putaran pertama tetap bisa mencapai rank tertinggi dengan m
 
 ## 7. Schema kasus
 
-Satu kasus sama dengan satu file data. Schema ini sudah kucoba dengan dua kasus mini, satu penipuan dan satu pesan sah.
+Satu kasus sama dengan satu file data. Schema ini sudah dipakai untuk dua kasus mini dan naskah OTP Call lengkap.
 
 ```ts
 export type Txt = { id: string; en: string };
-export type Go = { node: string } | { end: string };
+export type Go = { node: string } | { end: string } | { when: string; then: Go; else: Go }; // when: catatan yang sudah dimiliki
 export type Trail = 'rekening' | 'skrip' | 'situs' | 'data';
 
 export interface CaseDef {
@@ -309,10 +314,11 @@ export interface CaseDef {
 export interface Note {
   text: Txt;
   proves: boolean;                  // true: alasan kuat. false: benar, tapi tidak membuktikan apa-apa
+  why?: Txt;                        // untuk pengecoh: kenapa ini bukan bukti. Tampil di rapor kalau dipilih
   trail?: Trail;                    // jejak untuk kasus akhir
 }
 export interface Msg {
-  kind?: 'teks' | 'judul' | 'kolom' | 'file' | 'tautan';
+  kind?: 'teks' | 'notif' | 'judul' | 'kolom' | 'file' | 'tautan';
   from: string;
   text: Txt;
   url?: string;                     // alamat asli, hanya terlihat kalau diintip
@@ -322,7 +328,7 @@ export interface Node {
   channel: 'chat' | 'telepon' | 'email' | 'web' | 'app';
   say: Msg[];
   choices: Choice[];
-  block: { go: Go; slip?: Txt };    // blokir, tutup, atau hapus. Selalu tersedia
+  block?: { go: Go; slip?: Txt };   // blokir, tutup, atau hapus. Wajib, kecuali pengirimnya kontak tersimpan
   pressure?: { sec: number; go: Go };
   nudge?: { afterSec: number; msg: Msg };
 }
@@ -330,7 +336,7 @@ export interface Choice {
   id: string;
   text: Txt;
   go: Go;
-  at?: string;                      // muncul di app resmi, bukan di percakapan. Contoh: bekukan kartu
+  at?: string;                      // muncul di app resmi atau kontak, bukan di percakapan. Contoh: bekukan kartu
   check?: 'sendiri' | 'resmi';      // pilihan ini sekaligus mengecek. Contoh: pinjam HP Rani, telepon bank
   notes?: string[];
   needs?: { note: string } | { trail: Trail };
@@ -339,18 +345,20 @@ export interface Choice {
 }
 export interface Probe {
   id: string;
-  where: 'profil' | 'tautan' | 'pengirim' | 'app' | 'kontak';
-  target?: string;                  // app atau kontak yang mana
-  shows: Txt;
+  where: 'profil' | 'pesan' | 'tautan' | 'pengirim' | 'app' | 'kontak';
+  target?: string;                  // app, kontak, atau pesan yang mana
+  shows: Msg[];
   notes: string[];
   check: 'sendiri' | 'resmi';       // resmi: lewat jalur yang tidak dikendalikan pengirimnya
   from?: string[];                  // kosong: tersedia sepanjang kasus
 }
 export interface Ending {
   result: 'aman' | 'nyaris' | 'salahTuduh' | 'rugi';
+  points?: number;                  // nilai hasil khusus, kalau masih ada yang belum beres
   title: Txt;
   after: Msg[];                     // akibatnya, sebagai pesan atau notifikasi
   lesson: Txt;                      // maksimal 3 kalimat
+  ask?: Txt;                        // pertanyaan Rani. Tidak ada di selingan
 }
 ```
 
@@ -365,7 +373,7 @@ export interface Ending {
 - pemain bisa sampai ke Rani tanpa minimal 1 alasan kuat dan 2 pengecoh;
 - pelajarannya lebih dari 3 kalimat.
 
-Aku sengaja merusak contoh kasus dengan 10 cara, dan semuanya tertangkap. Dua aturan ditambahkan di Fase 4: pilihan aman tidak boleh rata-rata lebih panjang dari pilihan yang keliru, dan urutan pilihan diacak tiap kali main.
+Aku sengaja merusak contoh kasus dengan 10 cara, dan semuanya tertangkap. Panjang rata-rata pilihan aman dan pilihan keliru juga tidak boleh beda lebih dari 15%. Pengacakan urutan pilihan dites di Fase 4.
 
 ## 8. Teknis
 
