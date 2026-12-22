@@ -60,7 +60,7 @@ def settle(g):
     """Majukan jam sampai semua pesan selesai diketik. Satu putaran untuk satu pesan, karena jeda berikutnya baru dipasang setelah layarnya berubah."""
     for _ in range(16):
         g.page.clock.run_for(1000)
-        if g.page.evaluate("!document.querySelector('.dots') && !!document.querySelector('.reply,.answer,.page-row .btn,.after,.foot.link,.peek,.official,.profile,.on-hold,.hangup')"): return
+        if g.page.evaluate("!document.querySelector('.dots') && !!document.querySelector('.reply,.answer,.page-row .btn,.after,.foot.link,.peek,.official,.profile,.mail,.on-hold,.hangup')"): return
 
 def do(g, s, lang='id'):
     """Satu langkah dari plan.ts, dengan klik sungguhan."""
@@ -73,23 +73,27 @@ def do(g, s, lang='id'):
             if p.locator('.on-hold').count(): p.locator('.on-hold').click()
             p.locator('.page-row .btn').get_by_text(s['text'][lang], exact=True).click()
         else:
-            if s['channel'] == 'chat': open_chat(g, who)
+            if s['channel'] == 'chat':
+                open_chat(g, who)
+                if not p.locator('.reply').count(): settle(g)
             p.locator('.reply').get_by_text(s['text'][lang], exact=True).click()
     elif s['do'] == 'block':
         if s['channel'] == 'telepon': p.locator('.hangup').click()
+        elif s['mail']: open_chat(g, who); p.locator('.mail-scroll>.btn').click()
         else: open_chat(g, who); p.locator('.stranger .btn').last.click()
         p.locator('.confirm .danger').click()
     elif s['do'] == 'expire':
         if s['channel'] == 'chat': open_chat(g, who)
         p.locator('.deadline').wait_for(); p.clock.run_for(s['sec'] * 1000 + 1500)
-    elif s['do'] == 'probe' and s['where'] in ('profil', 'pesan', 'tautan'):
+    elif s['do'] == 'probe' and s['where'] in ('profil', 'pesan', 'tautan', 'pengirim'):
         if s['where'] == 'profil' and s['channel'] == 'telepon': p.locator('.dock-inbox').click()
         open_chat(g, who)
         if s['where'] == 'profil': p.locator('.stranger .btn').first.click()
-        if s['where'] == 'tautan': p.locator('.attach').first.click()
+        if s['where'] == 'tautan': p.locator('.attach,.mail-open').first.click()
+        if s['where'] == 'pengirim': p.locator('.mail-from .btn').click()
     else:
         where = s.get('where') or s['do']
-        if where == 'buka': open_chat(g, who); p.locator('.attach').first.click(); p.locator('.peek-row .btn').first.click()
+        if where == 'buka': open_chat(g, who); p.locator('.attach,.mail-open').first.click(); p.locator('.peek-row .btn').first.click()
         if where == 'kontak': p.locator('.dock-contacts').click(); p.locator('.rows .row', has=p.get_by_text(case_contact(s['target'])[lang], exact=True)).locator('.btn').click()
         if where == 'app': p.locator('.dock-apps').click(); p.locator('.app-' + s['target']).click()
         if where == 'app' and s['do'] == 'app': p.locator('.official-btn').get_by_text(s['text'][lang], exact=True).click(); p.locator('.confirm .danger').click()
@@ -106,7 +110,7 @@ def walk(g, path, lang='id', id='otp', after=()):
 
 
 def tour(b, size, lang):
-    """Berhenti di setiap layar baru Bab 1, untuk pemeriksaan tata letak dan aksesibilitas."""
+    """Berhenti di setiap layar baru sejak Bab 1, untuk pemeriksaan tata letak dan aksesibilitas."""
     def new(id=None, cases={}, path=()):
         now = {'current': dict(caseId=id, seed=1, retry=False, actions=[])} if id else {}
         g = Game(b, size=size, save=dict(v=2, settings={**SETTINGS, 'lang': lang}, cases=cases, rank=0, v1=[], **now), path='#main' if id else '')
@@ -130,4 +134,19 @@ def tour(b, size, lang):
     yield 'akibat selingan', g
     p.locator('.after-next').click(); yield 'rapor naik rank', g
     p.locator('.chapter .btn').click(); yield 'rapor umum', g
-    p.locator('.brand').click(); yield 'beranda habis', g; g.close()
+    p.locator('.brand').click(); yield 'beranda bab 2', g; g.close()
+    g = new('verifikasi'); p = g.page; yield 'email palsu', g
+    p.locator('.mail-from .btn').click(); g.page.wait_for_timeout(60); yield 'alamat pengirim', g
+    p.locator('.peek-row .btn').click(); p.locator('.mail-open').click(); g.page.wait_for_timeout(60); yield 'intip tombol email', g
+    p.locator('.peek-row .btn').first.click(); p.locator('.web').wait_for(); yield 'halaman verifikasi', g; g.close()
+    g = new('login'); p = g.page; yield 'email asli', g
+    p.locator('.mail-scroll>.btn').click(); yield 'konfirmasi hapus email', g
+    p.locator('.dock-inbox').click(); yield 'daftar pesan dengan email', g
+    p.locator('.dock-apps').click(); p.locator('.app-rona').click(); g.page.wait_for_timeout(60); yield 'app rona', g
+    p.locator('.official-btn').click(); yield 'konfirmasi rona', g
+    walk(g, ['buka'], lang, 'login', after=['?app']); yield 'halaman rona', g; g.close()
+    g = new('beku', path=['beres', 'uang']); yield 'mita', g
+    walk(g, ['kirim'], lang, 'beku', after=['beres', 'uang']); yield 'uang dikirim', g
+    walk(g, ['bekukan'], lang, 'beku', after=['beres', 'uang', 'kirim'])
+    for _ in range(8): g.page.clock.run_for(1000)
+    yield 'akibat rona', g; g.close()

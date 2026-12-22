@@ -166,7 +166,12 @@ def urutan(b):
         p.goto(URL); check(g.btn('Lanjutkan').count() == 1, 'tidak ada Lanjutkan'); check(not g.errors, g.errors); g.close()
     g = Game(b, save=saved({k: REC(20) for k in ('otp', 'resi', 'diamond')}, 'satpam'), path='#main'); settle(g); walk(g, ['tuduh'], id='satpam'); tuntas(g)
     check('butuh 60' in g.page.locator('.chapter').inner_text() and g.save()['rank'] == 0, 'rata-rata kurang: tidak dijelaskan'); check('Di sini kamu keliru' in g.page.locator('.report').inner_text(), 'salah tuduh memakai judul terpancing'); g.close()
-    g = Game(b, save=saved({k: REC(70) for k in ('otp', 'resi', 'diamond', 'satpam')}, rank=1)); g.tap('Ulang satu kasus'); check('#rapor' in g.page.url, 'Ulang satu kasus tidak ke rapor'); g.close()
+    # Bab 2 muncul satu per satu, karena ceritanya menyambung.
+    done = ['otp', 'resi', 'diamond', 'satpam']
+    for id, name in (('verifikasi', 'Arena Senja'), ('login', 'Dompet Rona'), ('beku', 'Rani')):
+        g = Game(b, save=saved({k: REC(70) for k in done}, rank=1)); p = g.page; names = p.locator('.home .alert b').all_inner_texts(); check(names == [name], f'giliran {id}: {names}')
+        p.locator('.home .alert-open').click(); settle(g); check(g.save()['current']['caseId'] == id, f'notifikasi tidak membuka {id}'); check((p.locator('.mail').count() == 1) == (id != 'beku'), f'{id}: layar pertamanya salah'); g.close(); done.append(id)
+    g = Game(b, save=saved({k: REC(70) for k in done}, rank=1)); g.tap('Ulang satu kasus'); check('#rapor' in g.page.url, 'Ulang satu kasus tidak ke rapor'); g.close()
 
 def halaman(b):
     """Halaman web dan dialog izin: bisa ditinggal, dimuat ulang, dan berganti bahasa tanpa hilang."""
@@ -178,6 +183,22 @@ def halaman(b):
     g.tap('English'); p.locator('.on-hold').click(); check('1,000 diamonds' in p.locator('.web h2').inner_text(), 'halaman tidak ikut berganti bahasa'); p.goto(URL); check('friend' in p.locator('.home .alert').inner_text() or 'Nando' in p.locator('.home .alert').inner_text(), 'Beranda menampilkan isi halaman, bukan pesan'); check(not g.errors, g.errors); g.close()
     g = baru(b, 'resi', size=(375, 667)); p = g.page; walk(g, ['makasih', 'buka'], id='resi'); p.locator('.dock-contacts').click(); check(p.locator('.on-hold').count() == 1, 'dialog izin hilang saat pindah layar'); p.locator('.on-hold').click(); p.locator('.page-row .btn').first.click()
     p.locator('.after').wait_for(); check(g.save()['current']['actions'][-1]['id'] == 'tolak', 'Tolak bukan tombol pertama'); check(not g.errors, g.errors); g.close()
+
+def email(b):
+    """Email: terbuka duluan, pengirimnya bisa dilihat, dan yang dihapus benar-benar hilang."""
+    for size in ((1280, 800), (375, 667)):
+        g = baru(b, 'login', size=size); p = g.page; check(p.locator('.mail h3').inner_text() == 'HP lain baru saja masuk ke akunmu', 'kasusnya tidak dibuka dari emailnya')
+        for _ in range(6): p.clock.run_for(1000)
+        check('Bimo menunggu' in p.locator('.foot.link').inner_text(), 'dari email tidak ada jalan ke Bimo'); check(p.locator('.alerts .alert-open', has_text='Bimo').count() == 1, 'pesan Bimo tidak muncul sebagai notifikasi')
+        p.locator('.mail-from .btn').click(); check(p.locator('.peek mark').inner_text() == 'dompetrona.id', 'pemilik alamat pengirim yang disorot salah'); check(p.locator('.stranger').count() == 0, 'pengirim email dianggap nomor asing')
+        p.locator('.peek-row .btn').click(); p.locator('.mail-open').click(); p.locator('.peek-row .btn').last.click(); check(p.locator('.mail').count() == 1, 'Jangan dulu tidak kembali ke email')
+        p.reload(); settle(g); p.locator('.dock-inbox').click(); names = p.locator('.row b').all_inner_texts(); check(sorted(names) == ['Bimo', 'Dompet Rona'], f'daftar pesan: {names}')
+        p.locator('.row', has=p.get_by_text('Dompet Rona', exact=True)).click(); p.locator('.mail-scroll>.btn').click(); check('dilaporkan' not in p.locator('.confirm').inner_text() and 'laporkan sebagai penipuan' in p.locator('.confirm').inner_text(), 'konfirmasi hapus salah'); p.locator('.confirm .btn').last.click(); check(len([a for a in g.save()['current']['actions'] if a['t'] == 'block']) == 0, 'Batal tetap menghapus')
+        p.locator('.mail-scroll>.btn').click(); p.locator('.confirm .danger').click(); settle(g); check(p.locator('.chat .bar h2').inner_text() == 'Bimo', 'setelah dihapus tidak kembali ke Bimo'); p.locator('.dock-inbox').click(); names = p.locator('.row b').all_inner_texts(); check(sorted(names) == ['Bimo', 'DOMPET RONA (SMS)'], f'email yang dihapus masih ada: {names}')
+        p.locator('.dock-apps').click(); p.locator('.app-rona').click(); check('Rp370.000' in p.locator('.official-main').inner_text(), 'saldo di app Dompet Rona tidak berkurang'); p.locator('.official-head .icon-btn').click(); p.locator('.app-bank').click(); check('Rp1.250.000' in p.locator('.official-main').inner_text(), 'saldo Bank Arunika ikut berubah')
+        p.locator('.dock-apps').click(); p.locator('.app-rona').click(); p.locator('.official-btn').click(); p.locator('.confirm .danger').click(); p.locator('.after').wait_for(); check('Saldo Dompet Rona' in p.locator('.after-balance').inner_text(), 'saldo di layar akibat tidak menyebut Dompet Rona'); finish(g, 'id'); check('Di sini kamu keliru' in p.locator('.report').inner_text(), 'pesan sah memakai judul terpancing')
+        p.locator('.slip .btn').first.click(); settle(g); p.locator('.dock-inbox').click(); check(p.locator('.row', has=p.get_by_text('Dompet Rona', exact=True)).count() == 1, 'emailnya tidak kembali setelah diulang dari titik itu'); check(not g.errors, g.errors); g.close()
+    g = baru(b, 'verifikasi', lang='en'); p = g.page; check('Hello, Player.' in p.locator('.mail-paper').inner_text() and p.locator('.mail-open').inner_text() == 'Verify account', 'email tidak berbahasa Inggris'); check(p.evaluate("document.querySelectorAll('.mail a').length") == 0, 'email punya tautan sungguhan'); g.close()
 
 def waktu_chat(b):
     """Hitungan mundur di chat berhenti saat kasusnya ditinggal ke Setelan, dan habisnya tidak merugikan."""
@@ -198,6 +219,10 @@ def keyboard_baru(b):
     for text, where in (('Gas!', 'chat grup'), ('Klaim 1000', 'layar intip'), ('Buka', 'halaman web'), ('Masuk dan klaim', 'chat admin'), ('dock-apps', 'daftar aplikasi'), ('Arena Senja', 'app Arena Senja'), ('Ganti password', 'konfirmasi'), ('Ya, ganti', 'akibat')):
         go(text); check(focus() != 'BODY', f'fokus hilang di {where}')
     check(g.save()['current']['actions'][-1]['id'] == 'amankan', 'ganti password lewat keyboard tidak tercatat'); g.close()
+    g = baru(b, 'verifikasi'); p = g.page; k = p.keyboard; check(focus() != 'BODY', 'fokus hilang saat email terbuka')
+    for text, where in (('Pengirim', 'alamat pengirim'), ('Kembali', 'email'), ('mail-open', 'layar intip'), ('Buka', 'halaman web'), ('Tutup halaman', 'chat Bimo'), ('dock-inbox', 'daftar pesan'), ('Verifikasi akunmu', 'email lagi'), ('Hapus dan laporkan', 'konfirmasi'), ('Ya, hapus', 'akibat')):
+        go(text); check(focus() != 'BODY', f'fokus hilang di {where}')
+    check([a['t'] for a in g.save()['current']['actions']] == ['probe', 'probe', 'choose', 'choose', 'block'], f"email lewat keyboard: {g.save()['current']['actions']}"); g.close()
     g = baru(b, 'satpam'); p = g.page; k = p.keyboard; go('Oke, nanti'); [p.clock.run_for(1000) for _ in range(8)]; go('Lihat rapor'); check(p.locator('.report').count() == 1 and focus() != 'BODY', 'selingan: rapor tidak bisa dibuka lewat keyboard'); g.close()
 
 def axe_baru(b):
@@ -207,7 +232,7 @@ def axe_baru(b):
             g.page.evaluate(src); r = g.page.evaluate("axe.run(document,{resultTypes:['violations']})")
             for v in r['violations']: errors.append(f"axe {size[0]} {where}: {v['id']} ({v['impact']}) {[n['target'][0] + ' ' + (n['any'][0]['message'][:110] if n['any'] else '') for n in v['nodes'][:3]]}")
 
-ALL = dict(ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
+ALL = dict(email=email, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
 def run(b):
     ok = True
     for name in sys.argv[1:] or ALL:

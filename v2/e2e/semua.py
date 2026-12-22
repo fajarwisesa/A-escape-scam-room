@@ -2,8 +2,8 @@
 import concurrent.futures as cf, os, subprocess, sys, time
 
 here = os.path.dirname(os.path.abspath(__file__))
-flows = ['waktu', 'axe', 'axe_baru', 'urutan', 'halaman', 'lanjut tanpa_simpan', 'keyboard keyboard_baru', 'dorongan setelan ulang', 'waktu_chat ganda jaringan', 'huruf_besar rapor_dimuat_ulang mulai_ganda']
-jobs = [f'layout.py {i} 4' for i in range(4)] + [f'cover.py {c} {l} {i} 2' for c in ('otp', 'resi') for l in ('id', 'en') for i in (0, 1)] + [f'cover.py {c} {l}' for c in ('diamond', 'satpam') for l in ('id', 'en')] + ['flows.py ' + f for f in flows]
+flows = ['waktu', 'axe', 'axe_baru', 'urutan', 'halaman', 'lanjut tanpa_simpan', 'keyboard keyboard_baru', 'email', 'dorongan setelan ulang', 'waktu_chat ganda jaringan', 'huruf_besar rapor_dimuat_ulang mulai_ganda']
+jobs = [f'layout.py {i} 4' for i in range(4)] + [f'cover.py {c} {l} {i} 2' for c in ('otp', 'resi', 'beku') for l in ('id', 'en') for i in (0, 1)] + [f'cover.py {c} {l}' for c in ('diamond', 'satpam', 'verifikasi', 'login') for l in ('id', 'en')] + ['flows.py ' + f for f in flows]
 
 def run(job):
     t = time.time(); r = subprocess.run([sys.executable, *job.split()], cwd=here, capture_output=True, text=True, encoding='utf-8', env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})
