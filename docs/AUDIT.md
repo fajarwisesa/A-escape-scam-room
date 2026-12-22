@@ -30,7 +30,7 @@ Repo juga sudah pindah alamat ke `fajarwisesa/A-escape-scam-room`.
 - **Data kasus:** sudah terpisah dari tampilan dan dwibahasa. Bagian ini layak dipakai lagi. Belum mendukung percakapan bercabang.
 - **Bahasa:** 130 kunci EN dan 130 kunci ID, tidak ada yang bolong. Default-nya Inggris.
 - **Jaringan:** tidak ada pelacakan atau pengiriman data. Satu-satunya pihak luar adalah Google Fonts.
-- **Ukuran:** sekitar 5,6 MB terkirim saat dibuka. Penyebab utamanya video latar 6,4 MB yang ditanam di HTML. Kode tanpa musik hanya 127 KB.
+- **Ukuran:** sekitar 5,6 MB terkirim saat dibuka. Penyebab utamanya video latar 6,7 MB (sebelum kompresi) yang ditanam di HTML. Kode tanpa musik hanya 127 KB.
 
 ### Skor
 
@@ -50,7 +50,7 @@ Kunci `cyberEscape_v1` di `localStorage`, isinya `settings`, `achievements`, `ca
 | 2 | Jawaban benar mudah ditebak | **Terbukti, lebih parah** | Selalu nomor 2 di 10/10 kasus, tidak diacak. Terpanjang di 10/10 (EN) dan 7/10 (ID) |
 | 3 | Red flag tidak ada di accessibility tree | **Terbukti** | 5 hotspot di layar, 0 yang terbaca sebagai tombol. `renderSurface` 1207 |
 | 4 | "You hung up" di kasus chat | **Terbukti, EN saja** | Baris 284. Judulnya "OTP Call" padahal isinya chat WhatsApp |
-| 5 | Judul menabrak menu di ~1024px | **Terbukti** | Tumpang tindih 37 px (EN) dan 60 px (ID). Terjadi dari 821 sampai sekitar 1100 px. [Screenshot](audit/judul-menabrak-menu-1024.jpg) |
+| 5 | Judul menabrak menu di ~1024px | **Terbukti** | Tumpang tindih 37 px (EN) dan 60 px (ID). Terjadi dari 821 px sampai sekitar 1095 px (EN) atau 1140 px (ID). [Screenshot](audit/judul-menabrak-menu-1024.jpg) |
 | 6 | "all three cases" | **Terbukti, EN dan ID** | Baris 132, 193 |
 | 7 | Kurva kesulitan loncat | **Terbukti** | easy, medium ×4, hard, medium, easy, hard, hard. Labelnya juga tidak mengubah apa pun: timer 15 detik dan 4 red flag di semua kasus |
 | – | Ambang rank peninggalan 3 kasus | **Cocok dengan dugaan** | Rank tertinggi 280 dari maksimum 1.200. Dengan main sempurna tercapai di kasus ke-3 |
@@ -61,7 +61,7 @@ Kunci `cyberEscape_v1` di `localStorage`, isinya `settings`, `achievements`, `ca
 
 | ID | Temuan | Bukti |
 |---|---|---|
-| K1 | **Kasus tidak bisa dimulai lewat keyboard.** Kartu notifikasi hanya merespons klik, padahal itu satu-satunya pintu masuk. Menu navigasi dan sakelar Settings juga begitu | Tab hanya sampai ke Settings dan Start. Enter dan Space di kartu tidak berefek. 1151, 1460 |
+| K1 | **Kasus tidak bisa dimulai lewat keyboard.** Kartu notifikasi hanya merespons klik, padahal itu satu-satunya pintu masuk. Menu navigasi dan sakelar Settings juga begitu | Di halaman depan, Tab hanya sampai ke Settings dan Start. Kartu notifikasi tidak bisa menerima fokus. Space dan Enter di sakelar tidak berefek. 1151, 1460 |
 | K2 | **Game macet kalau penyimpanan browser diblokir atau penuh.** Pilihan terbaik macet di layar keputusan, pilihan fatal macet di pelajaran | `save()` 28 tanpa penanganan error |
 
 ### Tinggi
@@ -74,7 +74,7 @@ Kunci `cyberEscape_v1` di `localStorage`, isinya `settings`, `achievements`, `ca
 | T4 | **Kolom kata sandi palsu tidak merespons kalau yang diketuk kotaknya**, hanya kalau labelnya. Kena di kasus 3, 4, 6 | 0/4 lawan 1/4 bukti. Diuji di Chromium |
 | T5 | **Situs `http://` dan alamat email penipu tampil dengan gembok 🔒.** Mengajarkan hal yang keliru | 1226 |
 | T6 | **Semua 10 kasus adalah penipuan.** Pemain tidak pernah dilatih mengenali pesan yang sah | Data kasus |
-| T7 | **Reset menghapus semua progress tanpa konfirmasi**, termasuk sebagian besar pengaturan | `resetProgress` 1449 |
+| T7 | **Reset menghapus semua progress tanpa konfirmasi**, termasuk semua pengaturan kecuali bahasa | `resetProgress` 1449 |
 
 ### Sedang
 
@@ -103,7 +103,7 @@ Kunci `cyberEscape_v1` di `localStorage`, isinya `settings`, `achievements`, `ca
 ## 5. Kenapa rasanya seperti kuis
 
 - Semua pesan muncul sekaligus. Pemain tidak pernah membalas, dan penipu tidak pernah bereaksi.
-- Dari Start butuh 4 klik sampai pemain bisa mengetuk bukti pertama.
+- Butuh 4 klik, termasuk Start, sebelum pemain bisa mengetuk bukti pertama.
 - "0 / 4 red flags" memberi tahu bahwa ada 4 jebakan, jadi pemain berburu angka, bukan menilai.
 - Pilihan berbahaya memberi petunjuk sendiri lewat tanda kutip: “cancel”, “secure”.
 - Konsekuensi hanya teks. Tidak ada saldo atau akun yang terlihat berubah.
