@@ -1,6 +1,6 @@
 # Naskah: Diamond Gratis (Free Diamonds)
 
-Tanggal: 22 Desember 2026. Status: sudah dipakai di game, **menunggu persetujuan Fajar**. Bab 1, kasus pendek. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 22 Desember 2026. Status: **disetujui Fajar, 22 Desember 2026**, dan sudah dipakai di game. Bab 1, kasus pendek. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/diamond.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 

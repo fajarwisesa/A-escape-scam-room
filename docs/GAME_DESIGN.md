@@ -39,7 +39,7 @@ Bab tuntas --> ringkasan bab --> bab berikutnya --> kasus akhir --> rapor akhir
 
 - Klik Mulai langsung membuka kasus 1. Pemain lama melihat tombol Lanjutkan.
 - Bab berikutnya terbuka setelah semua pesan di bab itu selesai, apa pun hasilnya. Kalah tidak membuat pemain terkunci.
-- Di dalam satu bab, urutannya bebas. Kecuali kasus 1, yang selalu pertama, dan pesan sah yang meniru sebuah kasus, yang baru muncul setelah kasus itu selesai.
+- Di dalam satu bab, urutannya bebas. Kecuali kasus 1, yang selalu pertama, dan kasus yang ceritanya menyambung, yang baru muncul setelah kasus sebelumnya selesai. Di Bab 2 urutannya Verification Email, Login Alert, lalu E-Money Freeze.
 - Kalau tab tertutup di tengah kasus, pemain bisa melanjutkan dari titik terakhir.
 - Saldo dan akun kembali normal di tiap kasus. Total kerugian tetap dicatat di halaman Rapor.
 
@@ -55,7 +55,7 @@ Bab tuntas --> ringkasan bab --> bab berikutnya --> kasus akhir --> rapor akhir
 | | *Selingan: titipan di satpam* | Sah | Mirip kasus resi tadi | Telepon Kurir Kilau, pos satpam, atau Ibu | – |
 | **2. Akun Kamu** | Verification Email | Pendek | Datang tepat setelah kasus diamond | Buka app game | Situs |
 | | Login Alert | Pendek, **sah** | Terlihat sama palsunya dengan yang tadi | Buka app Dompet Rona | Data |
-| | E-Money Freeze | Dalam | Peringatan tadi asli, jadi ini juga? | Telepon Dompet Rona | Skrip |
+| | E-Money Freeze | Dalam | Peringatan tadi asli, jadi ini juga? | Telepon Dompet Rona | Skrip, rekening |
 | | Free Premium Game | Pendek | Versi berbayar Arena Senja, katanya gratis | Buka app game, lihat harga aslinya | Situs |
 | | *Selingan: tagihan patungan* | Sah | Orang minta uang lewat chat | Telepon Rani | – |
 | **3. Orang Baik** | Dream Job | Dalam | Mengaku dari Kurir Kilau, dan tugas pertama benar-benar dibayar | Telepon Kurir Kilau | Rekening |
@@ -74,6 +74,8 @@ Tiap jenis jejak muncul di minimal dua kasus, jadi terlewat satu tidak berarti h
 |---|---|
 | OTP Call | Formal, sopan, memakai "Bapak/Ibu", mulai galak saat ditolak |
 | Package Receipt | Singkat, banyak typo, memanggil "kak" |
+| Verification Email | Resmi dan tenang, malah memberi nasihat keamanan. Yang mendesak justru Bimo, teman yang panik |
+| E-Money Freeze | Lembut, menenangkan, memuji, membagi permintaannya jadi langkah kecil |
 | Dream Job | Ramah, sabar, banyak memuji |
 | AI Best Friend | Hangat, bertanya terus, tidak pernah memaksa |
 
@@ -305,11 +307,12 @@ export interface CaseDef {
   chapter: 1 | 2 | 3 | 4;           // 4 = kasus akhir
   size: 'dalam' | 'pendek' | 'selingan';
   truth: 'penipuan' | 'sah' | 'pemulihan' | 'campuran';
-  after?: string;                   // baru muncul setelah kasus ini selesai
+  after?: string;                   // baru muncul setelah kasus ini selesai, karena ceritanya menyambung ke sana
   real?: Txt;                       // pembanding di jawaban Rani, misalnya "bank beneran". Wajib kalau ada pertanyaan Rani
   title: Txt;                       // baru tampil setelah kasus selesai
   start: string;
-  saldo: number;                    // saldo awal di Bank Arunika
+  saldo: number;                    // saldo awal di tempat uang yang dipertaruhkan
+  purse?: 'rona';                   // tempatnya. Kosong: Bank Arunika
   people: Record<string, { name: Txt; handle: string; saved: boolean; logo?: Logo; group?: true }>;
   notes: Record<string, Note>;
   probes: Probe[];
@@ -323,20 +326,21 @@ export interface Note {
   trail?: Trail;                    // jejak untuk kasus akhir
 }
 export interface Msg {
-  kind?: 'teks' | 'notif' | 'judul' | 'kolom' | 'file' | 'tautan';
+  kind?: 'teks' | 'notif' | 'judul' | 'kolom' | 'file' | 'tautan' | 'email';
   from: string;
   in?: string;                      // grup tempat pesan ini ditulis
   text: Txt;
-  full?: Txt;                       // notif: isi lengkapnya. file: ukurannya. kolom: isian yang sudah terisi
+  full?: Txt;                       // notif dan email: isi lengkapnya. file: ukurannya. kolom: isian yang sudah terisi
+  button?: Txt;                     // email: tulisan di tombolnya. Alamatnya di `link` dan `url`
   link?: string;                    // id tautan atau file, supaya bisa diintip dan dibuka
   url?: string;                     // alamat asli, hanya terlihat kalau diintip
   notes?: string[];                 // tanda yang dilihat pemain di pesan ini, dipakai saat Rani bertanya
 }
 export interface Node {
-  channel: 'chat' | 'telepon' | 'email' | 'web' | 'app';
+  channel: 'chat' | 'telepon' | 'web' | 'app';
   say: Msg[];
   choices: Choice[];
-  block?: { go: Go; slip?: Txt };   // blokir, tutup, atau hapus. Wajib, kecuali pengirimnya kontak tersimpan
+  block?: { go: Go; slip?: Txt; fx?: { saldo: number } }; // blokir, tutup, atau hapus emailnya. Wajib, kecuali pengirimnya kontak tersimpan
   pressure?: { sec: number; go: Go };
   nudge?: { afterSec: number; msg: Msg };
 }
@@ -348,8 +352,8 @@ export interface Choice {
   ask?: Txt;                        // pertanyaan konfirmasi untuk tombol di app resmi
   check?: 'sendiri' | 'resmi';      // pilihan ini sekaligus mengecek. Contoh: pinjam HP Rani, telepon bank
   notes?: string[];
-  needs?: { note: string } | { trail: Trail };
-  fx?: { saldo?: number; akun?: 'diambil' | 'aman' };
+  needs?: { note: string | string[] } | { trail: Trail }; // beberapa catatan: salah satu sudah cukup
+  fx?: { saldo?: number; hapus?: true }; // hapus: email yang sedang dibahas ikut terhapus
   slip?: Txt;                       // diisi kalau pilihan ini keliru. Teksnya masuk rapor
 }
 export interface Probe {
@@ -377,7 +381,8 @@ export interface Ending {
 - teks EN atau ID kosong;
 - waktu habis berujung rugi;
 - pilihan terpanjang lebih dari 1,6 kali yang terpendek;
-- ada tautan atau file yang tidak bisa diintip;
+- ada tautan atau file yang tidak bisa diintip, atau email yang alamat pengirimnya tidak bisa dicek;
+- percakapan bisa kembali ke titik lama, karena orangnya akan mengulang kalimat yang sama;
 - ada titik dengan kurang dari 2 atau lebih dari 3 balasan;
 - nilai 100 tidak mungkin dicapai;
 - pemain bisa sampai ke Rani tanpa minimal 1 alasan kuat dan 2 pengecoh;
@@ -389,6 +394,7 @@ Aku sengaja merusak contoh kasus dengan 10 cara, dan semuanya tertangkap. Panjan
 
 - **Engine** berupa fungsi murni: keadaan sekarang ditambah aksi pemain menghasilkan keadaan baru. Yang disimpan hanya daftar aksi, sehingga melanjutkan kasus dan "Ulang dari sini" memakai cara yang sama. Kalau naskahnya berubah dan daftar itu tidak cocok lagi, kasusnya mulai dari awal.
 - **App resmi** adalah satu komponen dengan tiga isi: Bank Arunika, Dompet Rona, dan Arena Senja. Kontak yang tidak terkait kasus tetap menjawab wajar, jadi daftar kontak tidak membocorkan jawaban. Tombol "Bekukan kartu" juga selalu ada, dan menolak dengan wajar kalau tidak ada masalah.
+- **Email** masuk ke daftar Pesan dengan ikon amplop, bukan app terpisah, supaya semua pesan ada di satu tempat. Email tidak bisa dibalas. Yang bisa dilakukan: melihat alamat pengirim, melihat alamat tombolnya, membukanya, atau menghapusnya. Email asli dan palsu memakai tampilan yang sama.
 - **Penyimpanan** memakai kunci baru `cyberEscape_v2`. Kalau penyimpanan browser diblokir, game tetap jalan tanpa menyimpan.
 - **Progress v1** hanya dibaca: setelan dibawa, dan bab terbuka kalau semua kasus sebelumnya pernah tuntas. Data lama tidak dihapus.
 - **Tidak ada input teks bebas.** Kolom password dan kode terisi otomatis dengan data Dira, jadi pemain tidak bisa mengetik data asli.

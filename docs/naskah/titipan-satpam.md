@@ -1,6 +1,6 @@
 # Naskah: Titipan di Satpam (Left with Security)
 
-Tanggal: 22 Desember 2026. Status: sudah dipakai di game, **menunggu persetujuan Fajar**. Bab 1, selingan. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 22 Desember 2026. Status: **disetujui Fajar, 22 Desember 2026**, dan sudah dipakai di game. Bab 1, selingan. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/satpam.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 
@@ -60,7 +60,7 @@ Urutan balasan diacak tiap kali main. Tulisan "terpancing" hanya untuk kita, tid
 
 ### `titip` Mas Agus mengabari
 
-Kalau diblokir: **ending salah**.
+Kalau diblokir: **ending salah**, **terpancing**.
 
 | | Indonesia | English |
 |---|---|---|
@@ -76,7 +76,7 @@ Kalau diblokir: **ending salah**.
 
 ### `jelas` Ditanya soal nomor pribadi
 
-Kalau diblokir: **ending salah**.
+Kalau diblokir: **ending salah**, **terpancing**.
 
 | | Indonesia | English |
 |---|---|---|

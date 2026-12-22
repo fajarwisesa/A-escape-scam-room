@@ -2,7 +2,7 @@
 
 Baca file ini dulu di awal tiap sesi.
 
-**Fase sekarang:** Fase 6, GERBANG batch 1. Bab 1 selesai dibuat (resi, diamond, titipan satpam) dan menunggu persetujuan Fajar. Belum online.
+**Fase sekarang:** Fase 6, GERBANG batch 2. Bab 1 disetujui. Tiga kasus pertama Bab 2 (verifikasi, login, beku) selesai dibuat dan menunggu persetujuan Fajar. Belum online.
 **Diperbarui:** 22 Desember 2026
 
 ## Ruang kerja
@@ -20,8 +20,9 @@ Baca file ini dulu di awal tiap sesi.
 - [x] Fase 3: `docs/naskah/otp-call.md`, disetujui.
 - [x] Fase 4: engine baru dan OTP Call di `v2/`, disetujui. File v1 di folder utama tidak disentuh.
 - [ ] Fase 5: **ditunda, bukan lulus.** Lembar playtest sudah jadi, hasil dan revisi belum ada.
-- [ ] Fase 6 batch 1: `resi`, `diamond`, `satpam`. Naskahnya di [docs/naskah](naskah/), menunggu persetujuan.
-- [ ] Fase 6 batch 2 dan 3: Bab 2 dan Bab 3, lalu kasus akhir.
+- [x] Fase 6 batch 1: `resi`, `diamond`, `satpam`, disetujui.
+- [ ] Fase 6 batch 2: `verifikasi`, `login` (sah), `beku`. Naskahnya di [docs/naskah](naskah/), menunggu persetujuan.
+- [ ] Sisa Fase 6: `premium` dan selingan `patungan` di Bab 2, Bab 3, lalu kasus akhir.
 
 ## Cara menjalankan v2
 
@@ -54,6 +55,7 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 | 22 Des 2026 | Naskah OTP Call, termasuk menyebut Kontak OJK 157 |
 | 22 Des 2026 | Hasil Fase 4, termasuk perubahan Catatan dan satu balasan baru Rani |
 | 22 Des 2026 | Lanjut ke Fase 6 tanpa menunggu hasil playtest |
+| 22 Des 2026 | Hasil Fase 6 batch 1 |
 
 ## Tertunda
 
@@ -68,10 +70,21 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 
 ## Langkah berikutnya
 
-1. Tunggu persetujuan batch 1. Kalau disetujui, ubah status naskahnya di `v2/scripts/cerita.ts`, lalu `npm run naskah`.
-2. Batch 2, Bab 2: Verification Email, Login Alert (sah), E-Money Freeze. Yang belum ada: layar Email dan app Dompet Rona.
-3. Batch 3 dan sisanya mengikuti GAME_DESIGN bagian 3.
+1. Tunggu persetujuan batch 2. Kalau disetujui, ubah status naskahnya di `v2/scripts/cerita.ts`, lalu `npm run naskah`.
+2. Batch 3: Free Premium Game, selingan tagihan patungan, dan Dream Job. Dengan itu Bab 2 lengkap.
+3. Batch 4: AI Best Friend, Slow Phone, dan selingan Ibu ganti nomor. Setelah itu kasus akhir, yang butuh `needs: { trail }`. Tipenya sudah ada, isinya belum dibuat di engine.
 4. Hasil playtest: isi bagian Hasil di `docs/playtest/README.md` begitu dikirim. Jangan mengarang reaksi pemain.
+
+Catatan dari batch 2:
+
+- Email masuk ke daftar Pesan, bukan app sendiri. Semua email masa depan cukup memakai `kind: 'email'` di data kasus.
+- Kasus boleh menunggu kasus lain lewat `after`. Bab 2 memakainya karena ceritanya menyambung.
+- "Emailnya tidak minta password" sengaja dihitung **bukan** bukti, karena halaman di balik tombolnya masih bisa meminta.
+- Di kasus `login`, mengecek satu tempat saja paling tinggi 90. Untuk 100 perlu dua bukti.
+- `dompetrona.id` belum terdaftar saat dicek 22 Desember 2026. Di game ini alamat asli, jadi kalau nanti diambil orang, tautannya bisa disalahgunakan. Cek lagi sebelum rilis.
+- Bug lama yang ketemu dan diperbaiki: klik pemain terbuang kalau datang tepat saat pengecekan tercatat atau Rani menyenggol. Sekarang klik cuma ditolak kalau ceritanya memang sudah bergerak (`v2/src/store/play.ts`).
+- Tiap app resmi sekarang menampilkan alamat situs resminya, supaya alamat di pesan bisa dibandingkan.
+- Badge "Cepat Sadar" tidak lagi diberikan di pesan sah, karena keliru menuduh bukan berarti terpancing.
 
 Catatan dari batch 1:
 

@@ -14,11 +14,11 @@ import { stories } from './cerita.ts';
 // Membuat docs/naskah dari data kasus, supaya dokumen dan game tidak pernah berbeda. Jalankan: npm run naskah
 const DIR = fileURLToPath(new URL('../../docs/naskah/', import.meta.url));
 const e = (s: string) => s.replace(/\|/g, '\\|');
-const place = (kind: string, target = '') => kind === 'app' ? `App ${apps.find(a => a.id === target)!.name}` : kind === 'kontak' ? `Telepon ${contacts.find(c => c.id === target)!.name.id}` : kind === 'buka' ? 'Layar intip' : { profil: 'Profil pengirim', pesan: 'SMS lengkap', tautan: 'Layar intip' }[kind]!;
+const place = (kind: string, target = '') => kind === 'app' ? `App ${apps.find(a => a.id === target)!.name}` : kind === 'kontak' ? `Telepon ${contacts.find(c => c.id === target)!.name.id}` : kind === 'buka' ? 'Layar intip' : { profil: 'Profil pengirim', pesan: 'SMS lengkap', tautan: 'Layar intip', pengirim: 'Alamat pengirim' }[kind]!;
 const act = (x: string): Action => (x === '#' ? { t: 'block' } : x[0] === '?' ? { t: 'probe', id: x.slice(1) } : { t: 'choose', id: x });
 
 function write(c: CaseDef): void {
-  const story = stories[c.id], name = (m: Msg) => (m.kind === 'judul' ? '' : c.people[m.from].name.id) + (({ notif: ' (notif)', judul: 'Judul', file: ' (file)', tautan: ' (tautan)', kolom: ' (isian)' } as Record<string, string>)[m.kind ?? ''] ?? '');
+  const story = stories[c.id], name = (m: Msg) => (m.kind === 'judul' ? '' : c.people[m.from].name.id) + (({ notif: ' (notif)', judul: 'Judul', file: ' (file)', tautan: ' (tautan)', kolom: ' (isian)', email: ' (email)' } as Record<string, string>)[m.kind ?? ''] ?? '');
   const goal = (g: Go): string => {
     if (!('when' in g)) return 'node' in g ? `\`${g.node}\`` : `**ending ${g.end}**`;
     const known = [c.notes[g.when].text.id], then = goal(g.then);
@@ -26,12 +26,13 @@ function write(c: CaseDef): void {
     while ('when' in rest && goal(rest.then) === then) { known.push(c.notes[rest.when].text.id); rest = rest.else; }
     return `${then} kalau sudah tahu ${known.map(x => `"${x}"`).join(' atau ')}, selain itu ${goal(rest)}`;
   };
-  const row = (m: Msg) => `| ${name(m)} | ${e(m.text.id)} | ${e(m.text.en)} |` + (m.full && m.kind === 'notif' ? `\n| ... isi lengkapnya | ${e(m.full.id)} | ${e(m.full.en)} |` : '');
+  const br = (s: string) => e(s).replace(/\n/g, '<br>');
+  const row = (m: Msg) => `| ${name(m)} | ${e(m.text.id)} | ${e(m.text.en)} |` + (m.full && (m.kind === 'notif' || m.kind === 'email') ? `\n| ... isi lengkapnya | ${br(m.full.id)} | ${br(m.full.en)} |` : '') + (m.button ? `\n| ... tombolnya | ${e(m.button.id)} | ${e(m.button.en)} |` : '');
 
   const nodes = Object.entries(c.nodes).map(([k, n]) => {
-    const hint = [{ telepon: 'Lewat telepon, tampil sebagai teks.', web: 'Halaman web tiruan. Isiannya sudah terisi, pemain tidak mengetik apa pun.', app: 'Dialog dari HP.' }[n.channel as string], n.pressure && `Hitungan mundur ${n.pressure.sec} detik. Kalau habis: ${goal(n.pressure.go)}.`, n.block && `Kalau diblokir: ${goal(n.block.go)}.`].filter(Boolean).join(' ');
+    const hint = [{ telepon: 'Lewat telepon, tampil sebagai teks.', web: 'Halaman web tiruan. Isiannya sudah terisi, pemain tidak mengetik apa pun.', app: 'Dialog dari HP.' }[n.channel as string], n.pressure && `Hitungan mundur ${n.pressure.sec} detik. Kalau habis: ${goal(n.pressure.go)}.`, n.block && `Kalau ${n.say.concat(c.nodes[c.start].say).some(m => m.kind === 'email') ? 'emailnya dihapus' : 'diblokir'}: ${goal(n.block.go)}${n.block.slip ? ', **terpancing**' : ''}.`].filter(Boolean).join(' ');
     const at = n.choices.filter(x => x.at).map(x => `${x.text.id} / ${x.text.en} (${place(x.at!.split(':')[0], x.at!.split(':')[1])}): ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}`).join('. ');
-    return `### \`${k}\` ${story.heads[k]}\n\n${hint ? hint + '\n\n' : ''}| | Indonesia | English |\n|---|---|---|\n${n.say.map(row).join('\n')}\n${n.nudge ? `| Rani, kalau diam ${n.nudge.afterSec} detik | ${e(n.nudge.msg.text.id)} | ${e(n.nudge.msg.text.en)} |\n` : ''}\n| Balasan | English | Lanjut ke |\n|---|---|---|\n${n.choices.filter(x => !x.at).map(x => `| ${e(x.text.id)} | ${e(x.text.en)} | ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}${x.needs && 'note' in x.needs ? `. Muncul kalau sudah tahu "${c.notes[x.needs.note].text.id}"` : ''} |`).join('\n')}\n${at ? `\nDi luar percakapan: ${at}.\n` : ''}`;
+    return `### \`${k}\` ${story.heads[k]}\n\n${hint ? hint + '\n\n' : ''}| | Indonesia | English |\n|---|---|---|\n${n.say.map(row).join('\n')}\n${n.nudge ? `| Rani, kalau diam ${n.nudge.afterSec} detik | ${e(n.nudge.msg.text.id)} | ${e(n.nudge.msg.text.en)} |\n` : ''}\n| Balasan | English | Lanjut ke |\n|---|---|---|\n${n.choices.filter(x => !x.at).map(x => `| ${e(x.text.id)} | ${e(x.text.en)} | ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}${x.needs && 'note' in x.needs ? `. Muncul kalau sudah tahu "${[x.needs.note].flat().map(k => c.notes[k].text.id).join('" atau "')}"` : ''} |`).join('\n')}\n${at ? `\nDi luar percakapan: ${at}.\n` : ''}`;
   }).join('\n');
 
   const shows = (p: Probe): Msg[] => p.shows.length ? p.shows : Object.values(c.nodes).flatMap(n => n.say).filter(m => m.from === p.target && m.full).slice(0, 1).map(m => ({ ...m, text: m.full! }));
@@ -45,7 +46,7 @@ function write(c: CaseDef): void {
 
   // Contoh main dan rapornya dijalankan lewat engine, jadi angkanya angka sungguhan.
   let s = start(c), seen = 0;
-  const T: string[] = [], tell = () => { for (const m of s.log.slice(seen)) T.push(m.who === 'aku' ? `   Dira: ${m.text.id}` : `${c.people[m.who].name.id}: ${m.text.id}`); seen = s.log.length; };
+  const T: string[] = [], tell = () => { for (const m of s.log.slice(seen)) T.push(m.who === 'aku' ? `   Dira: ${m.text.id}` : `${c.people[m.who].name.id}${m.channel === 'email' ? ' (email)' : ''}: ${m.text.id}`, ...(m.channel === 'email' ? [...m.full!.id.split('\n'), `[ ${m.button!.id} ]`].map(x => `   | ${x}`) : [])); seen = s.log.length; };
   tell();
   for (const x of story.play.split(' ')) {
     const p = c.probes.find(y => `?${y.id}` === x), ch = c.nodes[s.node].choices.find(y => y.id === x), page = c.nodes[s.node].channel;
@@ -64,7 +65,7 @@ function write(c: CaseDef): void {
   const report = [`${c.title.id.toUpperCase().padEnd(48)} ${r.total}`, end.title.id, '',
     line(ui.rowResult.id, RESULT[end.result].id, r.result), line(ui.rowCheck.id, CHECKED[s.check].id, r.check), ...(end.ask ? [line(ui.rowReasons.id, fill(ui.strongOf.id, { n: 2 - bad.length }), r.reasons)] : []),
     '', ui.lesson.id.toUpperCase(), end.lesson.id,
-    ...(s.slips.length ? ['', ui.slipped.id.toUpperCase(), ...s.slips.flatMap(x => [x.tap ? fill(ui.tapped.id, { what: x.said!.id }) : `"${x.said!.id}"`, x.why.id, `[ ${ui.retryHere.id} ]`])] : []),
+    ...(s.slips.length ? ['', (c.truth === 'sah' ? ui.accused : ui.slipped).id.toUpperCase(), ...s.slips.flatMap(x => [x.tap ? fill(ui.tapped.id, { what: x.said!.id }) : `"${x.said!.id}"`, x.why.id, `[ ${ui.retryHere.id} ]`])] : []),
     ...(bad.length ? ['', ui.notProof.id.toUpperCase(), ...bad.flatMap(id => [c.notes[id].text.id, c.notes[id].why!.id])] : []),
     ...(gaps.length ? ['', ui.missed.id.toUpperCase(), ...gaps.map(g => `${c.notes[g.note].text.id} (${PLACE[g.where].id})`)] : [])].join('\n');
   const rani = ([ui.rani2, ui.rani1, ui.rani0] as const).map((x, i) => `| ${2 - i} | ${e(fill(x.id, { real: c.real?.id ?? '' }))} | ${e(fill(x.en, { real: c.real?.en ?? '' }))} |`).join('\n');
@@ -79,7 +80,7 @@ Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/${c.id}
 
 ${story.intro}
 
-**${c.truth === 'sah' ? 'Kenapa ada selingan ini' : 'Kenapa pemain bisa tergoda'}:** ${story.tempt}
+**${c.size === 'selingan' ? 'Kenapa ada selingan ini' : c.truth === 'sah' ? 'Kenapa ada kasus ini' : 'Kenapa pemain bisa tergoda'}:** ${story.tempt}
 
 ${story.style}
 
