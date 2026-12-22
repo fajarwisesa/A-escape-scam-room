@@ -1,47 +1,91 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { otp as c } from '../src/cases/otp.ts';
+import { cases } from '../src/cases/index.ts';
 import { audit } from '../src/engine/audit.ts';
-import type { Go, Msg } from '../src/engine/schema.ts';
+import { start, step } from '../src/engine/engine.ts';
+import type { Action } from '../src/engine/engine.ts';
+import type { CaseDef, Go, Msg, Probe } from '../src/engine/schema.ts';
+import { missed, score } from '../src/engine/score.ts';
+import { CHECKED, PLACE, RESULT, fill, ui } from '../src/i18n.ts';
+import { apps } from '../src/phone/apps.ts';
+import { contacts } from '../src/phone/contacts.ts';
+import { stories } from './cerita.ts';
 
 // Membuat docs/naskah dari data kasus, supaya dokumen dan game tidak pernah berbeda. Jalankan: npm run naskah
-const D = fileURLToPath(new URL('../../docs/naskah/', import.meta.url)), e = (s: string) => s.replace(/\|/g, '\\|');
-const who: Record<string, string> = { rani: 'Rani', cs: 'CS', sms: 'SMS bank', bank: 'Bank' };
-const goal = (g: Go): string => 'when' in g ? `sudah telepon bank: ${goal(g.then)}, belum: ${goal(g.else)}` : 'node' in g ? `\`${g.node}\`` : `**ending ${g.end}**`;
-const row = (m: Msg) => `| ${who[m.from]}${m.kind === 'notif' ? ' (notif)' : m.kind === 'judul' ? ' (keterangan waktu)' : ''} | ${e(m.text.id)} | ${e(m.text.en)} |`;
-const head: Record<string, string> = { rani: 'Chat santai dengan Rani', masuk: 'CS Bank Arunika masuk', yakin: '"Ini siapa?"', elak: 'Diminta bukti', cegah: 'Dilarang buka app', batal: 'Minta "kode pembatalan"', telepon: 'Dia menelepon', galak: 'Mulai galak', bujuk: 'Mendadak baik', mundur: 'Pura-pura pergi', kasih1: 'Kode pertama sudah diberikan', kasih2: 'Alasan berikutnya' };
-const nodes = Object.entries(c.nodes).map(([k, n]) => {
-  const hint = [n.channel === 'telepon' ? 'Lewat telepon, tampil sebagai teks.' : '', n.pressure ? `Hitungan mundur ${n.pressure.sec} detik. Kalau habis: ${goal(n.pressure.go)}.` : '', n.block ? `Kalau diblokir, ${goal(n.block.go)}.` : ''].filter(Boolean).join(' ');
-  const at = n.choices.filter(x => x.at).map(x => `${x.text.id} / ${x.text.en} (${x.at!.startsWith('app') ? 'app bank' : 'Kontak'}): ${goal(x.go)}`).join('. ');
-  return `### \`${k}\` ${head[k]}\n\n${hint ? hint + '\n\n' : ''}| | Indonesia | English |\n|---|---|---|\n${n.say.map(row).join('\n')}\n${n.nudge ? `| Rani, kalau diam ${n.nudge.afterSec} detik | ${e(n.nudge.msg.text.id)} | ${e(n.nudge.msg.text.en)} |\n` : ''}\n| Balasan | English | Lanjut ke |\n|---|---|---|\n${n.choices.filter(x => !x.at).map(x => `| ${e(x.text.id)} | ${e(x.text.en)} | ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}${x.needs ? '. Muncul kalau sudah telepon bank' : ''} |`).join('\n')}\n${at ? `\nDi luar percakapan: ${at}.\n` : ''}`;
-}).join('\n');
-const slips = Object.entries(c.nodes).flatMap(([k, n]) => n.choices.filter(x => x.slip).map(x => `| \`${k}\` | ${e(x.slip!.id)} | ${e(x.slip!.en)} |`)).join('\n');
-const src = (id: string) => { const p = c.probes.find(p => p.notes.includes(id)), n = Object.entries(c.nodes).find(([, n]) => n.say.some(m => m.notes?.includes(id))); return n ? `Percakapan, \`${n[0]}\`` : ({ profil: 'Profil pengirim', pesan: 'Buka SMS lengkap', app: 'App bank', kontak: 'Telepon bank' } as any)[p!.where]; };
-const notes = (v: boolean) => Object.entries(c.notes).filter(([, n]) => n.proves === v).map(([k, n]) => v ? `| ${e(n.text.id)}${n.trail ? ' **(jejak: ' + n.trail + ')**' : ''} | ${e(n.text.en)} | ${src(k)} |` : `| ${e(n.text.id)} | ${e(n.text.en)} | ${e(n.why!.id)} | ${e(n.why!.en)} |`).join('\n');
-const pr: Record<string, string> = { profil: 'Profil pengirim', sms: 'SMS lengkap', app: 'App Bank Arunika', telbank: 'Telepon Bank Arunika', telrani: 'Telepon Rani', telrani2: 'Telepon Rani, setelah kode pertama diberikan', app2: 'App bank, setelah kode pertama diberikan' };
-const probes = c.probes.map(p => `**${pr[p.id]}** (${p.check === 'resmi' ? 'jalur resmi' : 'cek sendiri'})\n\n| Indonesia | English |\n|---|---|\n${(p.shows.length ? p.shows : c.nodes.masuk.say.filter(m => m.full).map(m => ({ ...m, text: m.full! }))).map(m => `| ${e(m.text.id)} | ${e(m.text.en)} |`).join('\n')}`).join('\n\n');
-const nilai = Object.fromEntries(Object.entries(audit(c).endings).map(([k, r]) => [k, `${r.min}–${r.max}`]));
-const ends = Object.entries(c.endings).map(([k, x]) => `### \`${k}\` ${x.title.id} / ${x.title.en}\n\nHasil: **${x.result === 'aman' ? 'aman' : x.result}**. Rentang nilai: ${nilai[k]}.\n\n| | Indonesia | English |\n|---|---|---|\n${x.after.map(row).join('\n')}\n| Rani | ${e(x.ask!.id)} | ${e(x.ask!.en)} |\n| Pelajaran | ${e(x.lesson.id)} | ${e(x.lesson.en)} |`).join('\n\n');
-// Contoh main, diambil dari data
-const T: string[] = []; const play = (k: string, pick: string) => { const n = c.nodes[k]; n.say.forEach(m => T.push(`${who[m.from]}: ${m.text.id}`)); const x = n.choices.find(x => x.id === pick)!; T.push(x.at ? `   [ buka app bank, ${x.text.id.toLowerCase()} ]` : `   Dira: ${x.text.id}`); };
-play('rani', 'jadi'); play('masuk', 'bukan'); play('batal', 'kasih'); play('kasih1', 'kok'); play('kasih2', 'beku'); c.endings.nyaris.after.forEach(m => T.push(`${who[m.from]}: ${m.text.id}`)); T.push(`Rani: ${c.endings.nyaris.ask!.id}`);
-const md = `# Naskah: Panggilan OTP (The OTP Call)
+const DIR = fileURLToPath(new URL('../../docs/naskah/', import.meta.url));
+const e = (s: string) => s.replace(/\|/g, '\\|');
+const place = (kind: string, target = '') => kind === 'app' ? `App ${apps.find(a => a.id === target)!.name}` : kind === 'kontak' ? `Telepon ${contacts.find(c => c.id === target)!.name.id}` : kind === 'buka' ? 'Layar intip' : { profil: 'Profil pengirim', pesan: 'SMS lengkap', tautan: 'Layar intip' }[kind]!;
+const act = (x: string): Action => (x === '#' ? { t: 'block' } : x[0] === '?' ? { t: 'probe', id: x.slice(1) } : { t: 'choose', id: x });
 
-Tanggal: 22 Desember 2026. Status: **disetujui Fajar, 22 Desember 2026**, dan sudah dipakai di game. Bab 1, kasus dalam. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+function write(c: CaseDef): void {
+  const story = stories[c.id], name = (m: Msg) => (m.kind === 'judul' ? '' : c.people[m.from].name.id) + (({ notif: ' (notif)', judul: 'Judul', file: ' (file)', tautan: ' (tautan)', kolom: ' (isian)' } as Record<string, string>)[m.kind ?? ''] ?? '');
+  const goal = (g: Go): string => {
+    if (!('when' in g)) return 'node' in g ? `\`${g.node}\`` : `**ending ${g.end}**`;
+    const known = [c.notes[g.when].text.id], then = goal(g.then);
+    let rest = g.else;
+    while ('when' in rest && goal(rest.then) === then) { known.push(c.notes[rest.when].text.id); rest = rest.else; }
+    return `${then} kalau sudah tahu ${known.map(x => `"${x}"`).join(' atau ')}, selain itu ${goal(rest)}`;
+  };
+  const row = (m: Msg) => `| ${name(m)} | ${e(m.text.id)} | ${e(m.text.en)} |` + (m.full && m.kind === 'notif' ? `\n| ... isi lengkapnya | ${e(m.full.id)} | ${e(m.full.en)} |` : '');
 
-Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/otp.ts) dengan \`npm run naskah\`, jadi isinya selalu sama. Jangan diedit langsung.
+  const nodes = Object.entries(c.nodes).map(([k, n]) => {
+    const hint = [{ telepon: 'Lewat telepon, tampil sebagai teks.', web: 'Halaman web tiruan. Isiannya sudah terisi, pemain tidak mengetik apa pun.', app: 'Dialog dari HP.' }[n.channel as string], n.pressure && `Hitungan mundur ${n.pressure.sec} detik. Kalau habis: ${goal(n.pressure.go)}.`, n.block && `Kalau diblokir: ${goal(n.block.go)}.`].filter(Boolean).join(' ');
+    const at = n.choices.filter(x => x.at).map(x => `${x.text.id} / ${x.text.en} (${place(x.at!.split(':')[0], x.at!.split(':')[1])}): ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}`).join('. ');
+    return `### \`${k}\` ${story.heads[k]}\n\n${hint ? hint + '\n\n' : ''}| | Indonesia | English |\n|---|---|---|\n${n.say.map(row).join('\n')}\n${n.nudge ? `| Rani, kalau diam ${n.nudge.afterSec} detik | ${e(n.nudge.msg.text.id)} | ${e(n.nudge.msg.text.en)} |\n` : ''}\n| Balasan | English | Lanjut ke |\n|---|---|---|\n${n.choices.filter(x => !x.at).map(x => `| ${e(x.text.id)} | ${e(x.text.en)} | ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}${x.needs && 'note' in x.needs ? `. Muncul kalau sudah tahu "${c.notes[x.needs.note].text.id}"` : ''} |`).join('\n')}\n${at ? `\nDi luar percakapan: ${at}.\n` : ''}`;
+  }).join('\n');
+
+  const shows = (p: Probe): Msg[] => p.shows.length ? p.shows : Object.values(c.nodes).flatMap(n => n.say).filter(m => m.from === p.target && m.full).slice(0, 1).map(m => ({ ...m, text: m.full! }));
+  const probes = c.probes.map(p => `**${place(p.where, p.target)}** (${p.check === 'resmi' ? 'jalur resmi' : 'cek sendiri'}${p.from && p.from.length < 5 ? `, selama ${p.from.map(n => `\`${n}\``).join(', ')}` : ''})\n\n| Indonesia | English |\n|---|---|\n${shows(p).map(m => `| ${e(m.text.id)} | ${e(m.text.en)} |`).join('\n')}`).join('\n\n');
+  const source = (id: string) => { const n = Object.entries(c.nodes).find(([, y]) => y.say.some(m => m.notes?.includes(id))), p = c.probes.find(y => y.notes.includes(id)); return n ? `Percakapan, \`${n[0]}\`` : place(p!.where, p!.target); };
+  const strong = Object.entries(c.notes).filter(([, n]) => n.proves).map(([k, n]) => `| ${e(n.text.id)}${n.trail ? ` **(jejak: ${n.trail})**` : ''} | ${e(n.text.en)} | ${source(k)} |`).join('\n');
+  const weak = Object.values(c.notes).filter(n => !n.proves).map(n => `| ${e(n.text.id)}${n.trail ? ` **(jejak: ${n.trail})**` : ''} | ${e(n.text.en)} | ${e(n.why!.id)} | ${e(n.why!.en)} |`).join('\n');
+  const range = audit(c).endings;
+  const ends = Object.entries(c.endings).map(([k, x]) => `### \`${k}\` ${x.title.id} / ${x.title.en}\n\nHasil: **${RESULT[x.result].id.toLowerCase()}**. Rentang nilai: ${range[k].min}–${range[k].max}.\n\n| | Indonesia | English |\n|---|---|---|\n${x.after.map(row).join('\n')}\n${x.ask ? `| Rani | ${e(x.ask.id)} | ${e(x.ask.en)} |\n` : ''}| Pelajaran | ${e(x.lesson.id)} | ${e(x.lesson.en)} |`).join('\n\n');
+  const slips = Object.entries(c.nodes).flatMap(([k, n]) => [...n.choices.map(x => x.slip), n.block?.slip].filter(x => x !== undefined).map(x => `| \`${k}\` | ${e(x.id)} | ${e(x.en)} |`)).filter((x, i, all) => all.indexOf(x) === i).join('\n');
+
+  // Contoh main dan rapornya dijalankan lewat engine, jadi angkanya angka sungguhan.
+  let s = start(c), seen = 0;
+  const T: string[] = [], tell = () => { for (const m of s.log.slice(seen)) T.push(m.who === 'aku' ? `   Dira: ${m.text.id}` : `${c.people[m.who].name.id}: ${m.text.id}`); seen = s.log.length; };
+  tell();
+  for (const x of story.play.split(' ')) {
+    const p = c.probes.find(y => `?${y.id}` === x), ch = c.nodes[s.node].choices.find(y => y.id === x), page = c.nodes[s.node].channel;
+    if (p) T.push(`   [ ${place(p.where, p.target)} ]`, ...shows(p).map(m => `   ${m.text.id}`));
+    else if (ch!.at) T.push(`   [ ${place(ch!.at.split(':')[0], ch!.at.split(':')[1])}: ${ch!.text.id} ]`);
+    else if (page === 'web' || page === 'app') T.push(`   [ ${ch!.text.id} ]`);
+    s = step(c, s, act(x))!;
+    if (ch && !ch.at && (page === 'web' || page === 'app')) seen += 1; // tombol di halaman, bukan kalimat yang dikirim
+    tell();
+  }
+  const end = c.endings[s.end!];
+  end.after.forEach(m => T.push(`${c.people[m.from].name.id}: ${m.text.id}`));
+  if (end.ask) { T.push(`Rani: ${end.ask.id}`); s = step(c, s, { t: 'reasons', ids: story.picks })!; }
+  const r = score(c, s), line = (k: string, v: string, n: number) => `${`${k}: ${v}`.padEnd(48)} ${n}`;
+  const bad = (s.reasons ?? []).filter(id => !c.notes[id].proves), gaps = missed(c, s);
+  const report = [`${c.title.id.toUpperCase().padEnd(48)} ${r.total}`, end.title.id, '',
+    line(ui.rowResult.id, RESULT[end.result].id, r.result), line(ui.rowCheck.id, CHECKED[s.check].id, r.check), ...(end.ask ? [line(ui.rowReasons.id, fill(ui.strongOf.id, { n: 2 - bad.length }), r.reasons)] : []),
+    '', ui.lesson.id.toUpperCase(), end.lesson.id,
+    ...(s.slips.length ? ['', ui.slipped.id.toUpperCase(), ...s.slips.flatMap(x => [x.tap ? fill(ui.tapped.id, { what: x.said!.id }) : `"${x.said!.id}"`, x.why.id, `[ ${ui.retryHere.id} ]`])] : []),
+    ...(bad.length ? ['', ui.notProof.id.toUpperCase(), ...bad.flatMap(id => [c.notes[id].text.id, c.notes[id].why!.id])] : []),
+    ...(gaps.length ? ['', ui.missed.id.toUpperCase(), ...gaps.map(g => `${c.notes[g.note].text.id} (${PLACE[g.where].id})`)] : [])].join('\n');
+  const rani = ([ui.rani2, ui.rani1, ui.rani0] as const).map((x, i) => `| ${2 - i} | ${e(fill(x.id, { real: c.real?.id ?? '' }))} | ${e(fill(x.en, { real: c.real?.en ?? '' }))} |`).join('\n');
+
+  const md = `# Naskah: ${c.title.id} (${story.en})
+
+Tanggal: 22 Desember 2026. Status: ${story.status}. Bab ${c.chapter}, ${{ dalam: 'kasus dalam', pendek: 'kasus pendek', selingan: 'selingan' }[c.size]}. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+
+Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/${c.id}.ts) dengan \`npm run naskah\`, jadi isinya selalu sama. Jangan diedit langsung.
 
 ## Ceritanya
 
-Dira sedang janjian nonton dengan Rani. Tiba-tiba masuk SMS kode OTP yang **asli** dari Bank Arunika, untuk belanja yang tidak pernah ia lakukan. Beberapa detik kemudian, "Hendra dari Bank Arunika" menawarkan bantuan membatalkannya. Ia cuma butuh "kode pembatalan" dari SMS itu.
+${story.intro}
 
-**Kenapa pemain bisa tergoda:** SMS-nya asli, belanjanya memang bukan punya Dira, dan Hendra datang sebagai penolong. Peringatan "JANGAN BERIKAN" ada di SMS yang sama, tapi terpotong di notifikasi. Pemain harus membukanya sendiri.
+**${c.truth === 'sah' ? 'Kenapa ada selingan ini' : 'Kenapa pemain bisa tergoda'}:** ${story.tempt}
 
-**Gaya Hendra:** formal, selalu "Bapak/Ibu". Saat ditolak ia menelepon, marah, mendadak baik, lalu pura-pura pergi.
+${story.style}
 
 ## Contoh satu kali main
 
-Jalur "hampir ketipu", ditulis utuh supaya terasa alurnya:
+${story.about}, ditulis utuh supaya terasa alurnya:
 
 \`\`\`
 ${T.join('\n')}
@@ -50,48 +94,13 @@ ${T.join('\n')}
 **Rapor untuk jalur ini:**
 
 \`\`\`
-PANGGILAN OTP                                    65
-${c.endings.nyaris.title.id}
-
-Hasil: nyaris                                    25
-Cara cek: app bank                               30
-Alasan ke Rani: 1 dari 2 kuat                    10
-
-DI SINI KAMU TERPANCING
-"582914 Pak. Tolong cepat dibatalin ya"
-${c.nodes.batal.choices[0].slip!.id}
-[ Ulang dari sini ]
-
-BUKAN BUKTI
-"${c.notes.nama.text.id}"
-${c.notes.nama.why!.id}
-
-TERLEWAT
-${c.notes.smslarang.text.id} (SMS lengkap)
-${c.notes.pending.text.id} (App bank)
-
-${c.endings.nyaris.lesson.id}
+${report}
 \`\`\`
-
-"Terlewat" menampilkan maksimal 2 hal yang bisa ditemukan dengan menyelidiki, sesuai urutan di tabel bukti.
 
 ## Peta cabang
 
 \`\`\`
-rani -> masuk --+-- "Bukan saya!" ----------> batal
-                +-- "Ini siapa?" --> yakin --> batal / elak
-                +-- "Cek app dulu" -> cegah --> batal / telepon
-
-elak  -> batal / telepon
-batal -> telepon (kalau bertanya)
-
-telepon -> galak -> bujuk -> mundur -> ending lapor
-   +-- waktu habis --^
-
-Memberi kode, dari titik mana pun setelah batal:
-   kasih1 -> kasih2 -> ending rugi / nyaris
-
-Kapan saja: blokir, bekukan kartu, telepon bank
+${story.map}
 \`\`\`
 
 ## Naskah per titik
@@ -109,34 +118,38 @@ ${probes}
 
 | Indonesia | English | Ketemu di |
 |---|---|---|
-${notes(true)}
+${strong}
 
-**Pengecoh** (benar, tapi tidak membuktikan apa-apa)
+${weak ? `**Pengecoh** (benar, tapi tidak membuktikan apa-apa)
 
 | Indonesia | English | Penjelasan di rapor | Explanation |
 |---|---|---|---|
-${notes(false)}
-
+${weak}
+` : ''}
 ## Ending
 
 ${ends}
 
-## Balasan Rani setelah pemain memilih 2 alasan
-
-Dipakai di semua kasus.
+${c.size === 'selingan' ? 'Selingan tidak memakai pertanyaan Rani.' : `## Balasan Rani setelah pemain memilih 2 alasan
 
 | Alasan kuat | Indonesia | English |
 |---|---|---|
-| 2 | iya itu mah ketauan banget. aku simpen ya buat ngingetin mamaku | yeah that gives it away. saving this to warn my mom |
-| 1 | yang satu iya. satunya lagi, bank beneran juga bisa gitu ga sih? | one of those yes. the other, couldnt a real bank do that too? |
-| 0 | hmm bank beneran juga bisa gitu deh kayaknya | hmm pretty sure a real bank could do that too |
+${rani}`}
 
-## Kalimat "Di sini kamu terpancing"
+## Kalimat "${c.truth === 'sah' ? ui.accused.id : ui.slipped.id}"
 
 | Titik | Indonesia | English |
 |---|---|---|
 ${slips}
 `;
-writeFileSync(D + 'otp-call.md', md.replace(/\n{3,}/g, '\n\n'));
-const words = (s: string) => s.split(/\s+/).filter(Boolean).length; let ID = 0, EN = 0; const walk = (o: any) => { if (!o || typeof o !== 'object') return; if (typeof o.id === 'string' && typeof o.en === 'string') { ID += words(o.id); EN += words(o.en); return; } Object.values(o).forEach(walk); }; walk(c);
-console.log('kata ID', ID, 'EN', EN, '| kata di contoh main', words(T.join(' ')));
+  writeFileSync(`${DIR}${story.file}.md`, md.replace(/\n{3,}/g, '\n\n'));
+  const words = (x: string) => x.split(/\s+/).filter(Boolean).length;
+  let id = 0, en = 0;
+  const walk = (o: unknown): void => {
+    if (!o || typeof o !== 'object') return;
+    if ('id' in o && 'en' in o) { id += words(String(o.id)); en += words(String(o.en)); } else Object.values(o).forEach(walk);
+  };
+  walk(c);
+  console.log(`${story.file}: ${id} kata ID, ${en} kata EN, ${Object.keys(c.endings).length} ending, contoh main ${words(T.join(' '))} kata`);
+}
+cases.forEach(write);
