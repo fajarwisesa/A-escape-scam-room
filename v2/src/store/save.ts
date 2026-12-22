@@ -14,7 +14,7 @@ export interface Settings {
   motion: boolean;                  // true: kurangi gerak
   countdown: Countdown;
 }
-export interface Run { caseId: string; seed: number; retry: boolean; actions: Action[] }
+export interface Run { caseId: string; seed: number; retry: boolean; actions: Action[]; rose?: number } // rose: rank baru yang didapat dari permainan ini
 export interface Save {
   v: 2;
   settings: Settings;

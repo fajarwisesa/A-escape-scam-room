@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react';
+import type { Logo as Brand } from './engine/schema.ts';
+
 const PATHS = {
   back: 'M15 5l-7 7 7 7',
   close: 'M6 6l12 12M18 6L6 18',
@@ -7,7 +10,9 @@ const PATHS = {
   note: 'M6 4h12v16H6zM9 9h6M9 12.500h6M9 16h3.500',
   sliders: 'M4 7.500h8.500M17 7.500h3M4 16.500h3M11.500 16.500H20M14.750 9.750a2.250 2.250 0 1 0 0-4.500 2.250 2.250 0 0 0 0 4.500zM9.250 18.750a2.250 2.250 0 1 0 0-4.500 2.250 2.250 0 0 0 0 4.500z',
   block: 'M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM6 6l12 12',
-  sun: 'M3 17.500h18M6.500 17.500a5.500 5.500 0 0 1 11 0M12 8V5M5.800 11.300 3.900 9.400M18.200 11.300l1.900-1.900',
+  apps: 'M5 5h5.500v5.500H5zM13.500 5H19v5.500h-5.500zM5 13.500h5.500V19H5zM13.500 13.500H19V19h-5.500z',
+  file: 'M6.500 3.500H14l4 4v13H6.500zM14 3.500v4h4',
+  link: 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1',
 } as const;
 
 export function Icon({ name, size = 22 }: { name: keyof typeof PATHS; size?: number }) {
@@ -18,20 +23,19 @@ export function Icon({ name, size = 22 }: { name: keyof typeof PATHS; size?: num
   );
 }
 
-/** Logo Bank Arunika: matahari terbit. Penipunya memakai gambar yang sama. */
-export function BankLogo({ size = 40 }: { size?: number }) {
-  return (
-    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true" className="bank-logo">
-      <circle cx="20" cy="20" r="20" fill="#123a5a" />
-      <path d="M9.500 25.500a10.500 10.500 0 0 1 21 0z" fill="#ff9e4f" />
-      <path d="M7 29h26" stroke="#fff" strokeWidth="2.200" strokeLinecap="round" />
-    </svg>
-  );
+/** Logo merek fiktif: matahari terbit, kilau, dan tanda naik peringkat. Penipunya memakai gambar yang sama. */
+const LOGOS: Record<Brand, ReactNode> = {
+  arunika: <><circle cx="20" cy="20" r="20" fill="#123a5a" /><path d="M9.500 25.500a10.500 10.500 0 0 1 21 0z" fill="#ff9e4f" /><path d="M7 29h26" stroke="#fff" strokeWidth="2.200" strokeLinecap="round" /></>,
+  kilau: <><circle cx="20" cy="20" r="20" fill="#f3c534" /><path d="M20 7.500l3.400 9.100 9.100 3.400-9.100 3.400L20 32.500l-3.400-9.100L7.500 20l9.100-3.400z" fill="#2c2206" /></>,
+  senja: <><circle cx="20" cy="20" r="20" fill="#43207a" /><path d="M11 21.500l9-8.500 9 8.500M11 29.500l9-8.500 9 8.500" fill="none" stroke="#ff9cc0" strokeWidth="3.400" strokeLinecap="round" strokeLinejoin="round" /></>,
+};
+export function Logo({ name, size = 40 }: { name: Brand; size?: number }) {
+  return <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true" className="logo">{LOGOS[name]}</svg>;
 }
 
 const TINT = ['#a8447e', '#2f6f8f', '#7a5ac2', '#8a6a2c'];
-export function Avatar({ name, logo, size = 38 }: { name: string; logo?: 'arunika'; size?: number }) {
-  if (logo) return <BankLogo size={size} />;
+export function Avatar({ name, logo, size = 38 }: { name: string; logo?: Brand; size?: number }) {
+  if (logo) return <Logo name={logo} size={size} />;
   const tint = TINT[name.length % TINT.length];
   return <span className="avatar" style={{ width: size, height: size, background: tint, fontSize: size * 0.42 }} aria-hidden="true">{name.charAt(0)}</span>;
 }

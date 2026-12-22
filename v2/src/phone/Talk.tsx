@@ -1,13 +1,12 @@
 // Percakapan: chat dan telepon. Keduanya memakai data yang sama, hanya tampilannya yang beda.
 import { useEffect, useRef } from 'react';
 import type { Entry } from '../engine/engine.ts';
-import type { CaseDef, Choice } from '../engine/schema.ts';
+import type { CaseDef, Choice, Person } from '../engine/schema.ts';
 import { Avatar, Icon } from '../Icon.tsx';
 import { clock, ui } from '../i18n.ts';
 import { useGame } from '../store/useGame.tsx';
-import { Bar, Confirm } from './parts.tsx';
-
-type Person = CaseDef['people'][string];
+import { Bar, Confirm, FileName } from './parts.tsx';
+import { members } from './view.ts';
 
 export function Replies({ choices, onPick, deadline }: { choices: Choice[]; onPick: (id: string) => void; deadline?: string }) {
   const { t } = useGame();
@@ -53,16 +52,23 @@ interface TalkProps {
   focus: React.Ref<HTMLHeadingElement>;
 }
 
-export function Chat({ person, entries, typing, choices, onPick, onBlock, onSkip, onBack, onProfile, focus, elsewhere }: TalkProps & {
+export function Chat({ def, id, entries, typist, choices, onPick, onBlock, onSkip, onBack, onProfile, onPeek, deadline, focus, elsewhere }: Omit<TalkProps, 'person' | 'typing'> & {
+  def: CaseDef;
+  id: string;
+  typist: string | null;            // siapa yang sedang mengetik di percakapan ini
+  deadline?: string;
+  onPeek: (link: string) => void;
   onBack: () => void;
   onProfile: () => void;
   elsewhere?: { who: string; open: () => void };
 }) {
-  const { t, lang } = useGame(), name = t(person.name), log = useStickToEnd(entries.length, typing);
+  const { t, lang } = useGame(), person = def.people[id], name = t(person.name), log = useStickToEnd(entries.length, Boolean(typist));
+  const nameOf = (who: string) => (who === 'aku' ? t(ui.you) : t(def.people[who].name));
+  const sub = typist ? (person.group ? t(ui.typingWho, { who: nameOf(typist) }) : t(ui.typing)) : person.group ? t(ui.group, { who: members(def, id).map(nameOf).join(', ') }) : person.handle && person.handle !== name ? person.handle : undefined;
   const auto = entries.length > 0 && entries.every(e => e.kind === 'notif');
   return (
     <div className="screen chat">
-      <Bar title={name} sub={typing ? t(ui.typing) : person.handle && person.handle !== name ? person.handle : undefined} onBack={onBack} focus={focus}>
+      <Bar title={name} sub={sub} onBack={onBack} focus={focus}>
         <Avatar name={name} logo={person.logo} />
       </Bar>
       {!person.saved && (
@@ -76,17 +82,23 @@ export function Chat({ person, entries, typing, choices, onPick, onBlock, onSkip
         {entries.map((e, i) => {
           if (e.channel === 'telepon') return entries[i - 1]?.channel === 'telepon' ? null : <p key={i} className="event"><Icon name="phone" size={16} />{t(ui.callLine)}</p>;
           const mine = e.who === 'aku', last = entries[i + 1]?.who !== e.who || entries[i + 1]?.turn !== e.turn;
+          const named = person.group && !mine && entries[i - 1]?.who !== e.who;
           return (
             <p key={i} className={`bubble ${mine ? 'mine' : ''} ${last ? 'last' : ''}`}>
-              <span className="sr">{mine ? t(ui.you) : name}: </span>
-              {t(e.full ?? e.text)}
+              {named ? <b className="from">{nameOf(e.who)}<span className="sr">: </span></b> : <span className="sr">{nameOf(e.who)}: </span>}
+              {e.link ? (
+                <button className="attach" onClick={ev => { ev.stopPropagation(); onPeek(e.link!); }}>
+                  <Icon name={e.kind === 'file' ? 'file' : 'link'} />
+                  <span><b><FileName name={t(e.text)} /></b>{e.full && <span>{t(e.full)}</span>}</span>
+                </button>
+              ) : t(e.full ?? e.text)}
               {last && <time>{clock(e.turn, lang)}</time>}
             </p>
           );
         })}
-        {typing && <p className="bubble dots" aria-hidden="true"><i /><i /><i /></p>}
+        {typist && <p className="bubble dots" aria-hidden="true"><i /><i /><i /></p>}
       </div>
-      {choices.length > 0 && <Replies choices={choices} onPick={keepFocus(log, onPick)} />}
+      {choices.length > 0 && <Replies choices={choices} onPick={keepFocus(log, onPick)} deadline={deadline} />}
       {auto && <p className="foot">{t(ui.smsOnly)}</p>}
       {!auto && elsewhere && <button className="foot link" onClick={elsewhere.open}>{t(ui.waiting, { who: elsewhere.who })}</button>}
     </div>

@@ -1,28 +1,31 @@
-// Layar lain di HP Dira: daftar pesan, profil, app bank, kontak, dan catatan.
+// Layar lain di HP Dira: daftar pesan, profil, app resmi, kontak, dan catatan.
 import { useEffect, useState } from 'react';
-import type { CaseDef, Msg, Note, Txt } from '../engine/schema.ts';
-import { Avatar, BankLogo, Icon } from '../Icon.tsx';
+import type { CaseDef, Choice, Msg, Note, Txt } from '../engine/schema.ts';
+import { Avatar, Icon, Logo } from '../Icon.tsx';
 import { clock, rupiah, ui } from '../i18n.ts';
 import { useGame } from '../store/useGame.tsx';
+import { apps } from './apps.ts';
 import { contacts } from './contacts.ts';
 import { Bar, Confirm } from './parts.tsx';
+import { preview } from './view.ts';
 import type { Thread } from './view.ts';
 
+const PLAYER = 'dira.k34';
 type Focus = { focus: React.Ref<HTMLHeadingElement> };
 
-export function Inbox({ people, list, unread, onOpen, focus }: Focus & { people: CaseDef['people']; list: Thread[]; unread: (x: Thread) => boolean; onOpen: (id: string) => void }) {
+export function Inbox({ def, list, unread, onOpen, focus }: Focus & { def: CaseDef; list: Thread[]; unread: (x: Thread) => boolean; onOpen: (id: string) => void }) {
   const { t, lang } = useGame();
   return (
     <div className="screen">
       <Bar title={t(ui.messages)} focus={focus} />
       <ul className="rows">
         {list.map(x => {
-          const p = people[x.id], name = t(p.name), fresh = unread(x);
+          const p = def.people[x.id], name = t(p.name), fresh = unread(x);
           return (
             <li key={x.id}>
               <button className={`row ${fresh ? 'fresh' : ''}`} onClick={() => onOpen(x.id)}>
                 <Avatar name={name} logo={p.logo} size={44} />
-                <span className="row-text"><b>{name}</b><span>{x.last.who === 'aku' ? `${t(ui.you)}: ` : ''}{t(x.last.text)}</span></span>
+                <span className="row-text"><b>{name}</b><span>{x.last.who === 'aku' ? `${t(ui.you)}: ` : ''}{t(preview(def, x.last))}</span></span>
                 <span className="row-end"><time>{clock(x.last.turn, lang)}</time>{fresh && <i className="dot"><span className="sr">{t(ui.unread)}</span></i>}</span>
               </button>
             </li>
@@ -49,18 +52,41 @@ export function Profile({ person, facts, onBack, onBlock, focus }: Focus & { per
   );
 }
 
-export function Bank({ saldo, rows, onFreeze, focus }: Focus & { saldo: number; rows: Msg[]; onFreeze?: () => void }) {
-  const { t, lang } = useGame(), [refused, setRefused] = useState(false);
+export function AppList({ onOpen, focus }: Focus & { onOpen: (id: string) => void }) {
+  const { t } = useGame();
   return (
-    <div className="screen bankapp">
-      <header className="bank-head"><BankLogo size={34} /><h2 ref={focus} tabIndex={-1}>Bank Arunika</h2></header>
-      <div className="bank-body">
-        <p className="bank-label">{t(ui.balance)}</p>
-        <p className="bank-balance">{rupiah(saldo, lang)}</p>
-        <h3>{t(ui.activity)}</h3>
-        {rows.length ? <ul className="bank-rows">{rows.map((r, i) => <li key={i}>{t(r.text)}</li>)}</ul> : <p className="bank-empty">{t(ui.noActivity)}</p>}
-        <div role="status">{refused && <p className="bank-note">{t(ui.freezeNo)}</p>}</div>
-        {!refused && <Confirm className="btn bank-btn" label={t(ui.freeze)} ask={t(ui.freezeAsk)} yes={t(ui.freezeYes)} onYes={onFreeze ?? (() => setRefused(true))} />}
+    <div className="screen">
+      <Bar title={t(ui.apps)} focus={focus} />
+      <ul className="rows">
+        {apps.map(a => (
+          <li key={a.id}>
+            <button className={`row app-${a.id}`} onClick={() => onOpen(a.id)}>
+              <Logo name={a.logo} size={44} />
+              <span className="row-text"><b>{a.name}</b><span>{t(a.about)}</span></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Satu tampilan untuk semua app resmi. `choice` ada kalau tombolnya memang mengubah cerita sekarang. */
+export function OfficialApp({ id, saldo, rows, choice, onAct, onBack, focus }: Focus & { id: string; saldo: number; rows: Msg[]; choice?: Choice; onAct: (id: string) => void; onBack: () => void }) {
+  const { t, lang } = useGame(), a = apps.find(x => x.id === id)!, [refused, setRefused] = useState(false);
+  return (
+    <div className={`screen official ${a.logo}`}>
+      <header className="official-head">
+        <button className="icon-btn" onClick={onBack} aria-label={t(ui.back)}><Icon name="back" /></button>
+        <Logo name={a.logo} size={34} /><h2 ref={focus} tabIndex={-1}>{a.name}</h2>
+      </header>
+      <div className="official-body">
+        <p className="official-label">{t(id === 'bank' ? ui.balance : ui.playerId)}</p>
+        <p className="official-main">{id === 'bank' ? rupiah(saldo, lang) : PLAYER}</p>
+        <h3>{t(a.news)}</h3>
+        {rows.length ? <ul className="official-rows">{rows.map((r, i) => <li key={i}>{t(r.text)}</li>)}</ul> : <p className="official-empty">{t(a.empty)}</p>}
+        <div role="status">{refused && <p className="official-note">{t(a.no)}</p>}</div>
+        {!refused && <Confirm className="btn official-btn" label={t(choice?.text ?? a.act)} ask={t(choice?.ask ?? a.ask)} yes={t(a.yes)} onYes={() => (choice ? onAct(choice.id) : setRefused(true))} />}
       </div>
     </div>
   );

@@ -15,6 +15,9 @@ export function current(save: Save): Current | null {
   return state ? { run, def, state } : { run: { ...run, actions: [] }, def, state: start(def) };
 }
 
+/** Kasusnya benar-benar selesai: Rani sudah dijawab, atau memang tidak bertanya. */
+export const settled = (def: CaseDef, s: GameState): boolean => Boolean(s.end && (s.reasons || !def.endings[s.end].ask));
+
 export function begin(save: Save, caseId: string, seed: number): Save {
   return { ...save, current: { caseId, seed, retry: Boolean(save.cases[caseId]), actions: [] } };
 }
@@ -26,15 +29,16 @@ export function act(save: Save, a: Action, turn: number): Save {
   const { run, def, state } = now, next = step(def, state, a);
   if (!next) return save;
   const out: Save = { ...save, current: { ...run, actions: [...run.actions, a] } };
-  if (a.t !== 'reasons') return out;
+  if (!settled(def, next)) return out;
   const cases = { ...save.cases, [def.id]: merge(save.cases[def.id], def, next, run.retry) };
-  return { ...out, cases, rank: rankFor(cases, catalog, save.rank) };
+  const rank = rankFor(cases, catalog, save.rank);
+  return { ...out, cases, rank, current: { ...out.current!, ...(rank > save.rank ? { rose: rank } : {}) } };
 }
 
 /** Kembali ke keadaan sebelum aksi ke-`at`. */
 export function rewind(save: Save, at: number, seed: number): Save {
   const run = save.current;
-  return run ? { ...save, current: { ...run, seed, retry: true, actions: run.actions.slice(0, at) } } : save;
+  return run ? { ...save, current: { caseId: run.caseId, seed, retry: true, actions: run.actions.slice(0, at) } } : save;
 }
 
 export function close(save: Save): Save {

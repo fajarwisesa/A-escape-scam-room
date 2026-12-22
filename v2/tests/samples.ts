@@ -1,7 +1,7 @@
 import type { CaseDef, Txt } from '../src/engine/schema.ts';
 const t = (id: string, en: string): Txt => ({ id, en });
 export const scam: CaseDef = {
-  id: 'contoh-resi', chapter: 1, size: 'pendek', truth: 'penipuan', title: t('Contoh resi', 'Sample receipt'), start: 'a', saldo: 1000000,
+  id: 'contoh-resi', chapter: 1, size: 'pendek', truth: 'penipuan', real: t('kurir beneran', 'a real courier'), title: t('Contoh resi', 'Sample receipt'), start: 'a', saldo: 1000000,
   people: { kurir: { name: t('Kurir', 'Courier'), handle: '+62 812-555-01', saved: false } },
   notes: {
     apk: { text: t('File-nya APK, bukan foto', 'The file is an APK, not a photo'), proves: true },
@@ -13,9 +13,10 @@ export const scam: CaseDef = {
   probes: [
     { id: 'p', where: 'profil', shows: [{ from: 'kurir', text: t('Akun dibuat kemarin', 'Account made yesterday') }], notes: ['umur'], check: 'sendiri' },
     { id: 'k', where: 'kontak', shows: [{ from: 'kurir', text: t('Tidak ada paket', 'No parcel') }], notes: ['nomor'], check: 'resmi' },
+    { id: 'f', where: 'tautan', target: 'foto', shows: [{ from: 'kurir', text: t('Jenis: aplikasi', 'Type: app') }], notes: [], check: 'sendiri' },
   ],
   nodes: {
-    a: { channel: 'chat', say: [{ from: 'kurir', text: t('kak ini paketnya', 'hi, your parcel'), notes: ['nama', 'logo'] }, { kind: 'file', from: 'kurir', text: t('Foto_Paket.apk', 'Parcel_Photo.apk'), notes: ['apk'] }], block: { go: { end: 'aman' } },
+    a: { channel: 'chat', say: [{ from: 'kurir', text: t('kak ini paketnya', 'hi, your parcel'), notes: ['nama', 'logo'] }, { kind: 'file', link: 'foto', from: 'kurir', text: t('Foto_Paket.apk', 'Parcel_Photo.apk'), notes: ['apk'] }], block: { go: { end: 'aman' } },
       choices: [
         { id: '1', text: t('Oke kak, aku buka dulu ya', 'Ok, let me open it first'), go: { node: 'b' }, slip: t('File dibuka karena mengira itu foto.', 'You opened it thinking it was a photo.') },
         { id: '2', text: t('Paket apa ya kak? Dari mana?', 'What parcel? Who sent it?'), go: { node: 'c' } }] },

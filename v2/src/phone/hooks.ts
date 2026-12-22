@@ -15,7 +15,7 @@ export function usePlayback(log: Entry[], initial: number, speed: Settings['spee
   return {
     shown,
     done: !next,
-    typing: next && !paused && next.who !== 'aku' && next.kind !== 'notif' ? next.thread : null,
+    typing: next && !paused && next.who !== 'aku' && next.kind !== 'notif' ? next : null,
     skip: () => setCount(log.length),
   };
 }

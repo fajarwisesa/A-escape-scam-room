@@ -10,7 +10,7 @@ import { Home } from './shell/Home.tsx';
 import { Progress } from './shell/Progress.tsx';
 import { Settings } from './shell/Settings.tsx';
 import { Team } from './shell/Team.tsx';
-import { current } from './store/play.ts';
+import { current, settled } from './store/play.ts';
 import { useGame } from './store/useGame.tsx';
 
 const ROUTES = ['', 'main', 'rapor', 'tim', 'tentang'] as const;
@@ -33,7 +33,7 @@ export function App() {
   const game = useGame(), { save, t, lang, set, calmMotion } = game;
   const [route, setRoute] = useState<Route>(read), [settings, setSettings] = useState(false), [report, setReport] = useState(false);
   const now = current(save), playing = route === 'main' && now !== null;
-  const finished = Boolean(now?.state.end && (now.state.reasons || !now.def.endings[now.state.end].ask));
+  const finished = now !== null && settled(now.def, now.state);
 
   useEffect(() => unlockAudio(), []);
   useEffect(() => setAudio(save.settings.sound, save.settings.music && !playing), [save.settings.sound, save.settings.music, playing]);
@@ -83,9 +83,9 @@ export function App() {
         </div>
       </header>
 
-      {showReport && <Report now={now!} onRetry={at => { setReport(false); game.rewind(at); }} onAgain={() => start(now!.def.id)} onHome={home} />}
+      {showReport && <Report now={now!} onRetry={at => { setReport(false); game.rewind(at); }} onPlay={start} onHome={home} onProgress={() => move('rapor')} />}
       {playing && !showReport && <main className="play"><Play key={now.run.seed} now={now} paused={settings} menu={{ exit: home, settings: () => setSettings(true) }} onReport={() => setReport(true)} /></main>}
-      {(route === '' || (route === 'main' && !now)) && <Home now={now} onStart={start} onResume={resume} />}
+      {(route === '' || (route === 'main' && !now)) && <Home now={now} onStart={start} onResume={resume} onProgress={() => move('rapor')} />}
       {route === 'rapor' && <Progress onPlay={start} />}
       {route === 'tim' && <Team />}
       {route === 'tentang' && <About />}

@@ -20,7 +20,7 @@ const selamat: Choice[] = [
   { id: 'lapor', at: 'kontak:bank', text: t('Telepon Bank Arunika', 'Call Bank Arunika'), go: { end: 'nyaris' }, check: 'resmi' }];
 
 export const otp: CaseDef = {
-  id: 'otp', saldo: 1250000, chapter: 1, size: 'dalam', truth: 'penipuan', title: t('Panggilan OTP', 'The OTP Call'), start: 'rani',
+  id: 'otp', saldo: 1250000, chapter: 1, size: 'dalam', truth: 'penipuan', real: t('bank beneran', 'a real bank'), title: t('Panggilan OTP', 'The OTP Call'), start: 'rani',
   people: {
     rani: { name: t('Rani', 'Rani'), handle: '', saved: true },
     bank: { name: t('Bank Arunika 24 Jam', 'Bank Arunika 24h'), handle: '', saved: true, logo: 'arunika' },

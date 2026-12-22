@@ -33,6 +33,10 @@ const breakIt: [string, RegExp, (c: any) => void][] = [
   ['nilai penuh mustahil', /nilai penuh mustahil/, c => { c.probes = c.probes.filter((p: any) => p.check !== 'resmi'); delete c.nodes.b.choices[2].check; }],
   ['orang asing tidak bisa diblokir', /tidak bisa diblokir/, c => { delete c.nodes.a.block; }],
   ['catatan tidak dikenal', /catatan hantu tidak ada/, c => { c.nodes.a.say[0].notes.push('hantu'); }],
+  ['tautan tanpa intip', /tautan foto: tidak ada intipnya/, c => { c.probes = c.probes.filter((p: any) => p.id !== 'f'); }],
+  ['intip tanpa tautan', /tautan foto tidak ada/, c => { delete c.nodes.a.say[1].link; delete c.nodes.a.say[1].kind; }],
+  ['grup tidak dikenal', /grup kurir tidak ada/, c => { c.nodes.a.say[0].in = 'kurir'; }],
+  ['tanpa pembanding untuk Rani', /pembanding/, c => { delete c.real; }],
   ['tanpa pertanyaan Rani', /pertanyaan Rani/, c => { delete c.endings.aman.ask; }],
 ];
 test.each(breakIt)('menangkap: %s', (_name, pattern, damage) => {

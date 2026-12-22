@@ -2,15 +2,20 @@ export type Txt = { id: string; en: string };
 export type Go = { node: string } | { end: string } | { when: string; then: Go; else: Go }; // when: catatan yang sudah dimiliki
 export type Trail = 'rekening' | 'skrip' | 'situs' | 'data';
 
+export type Logo = 'arunika' | 'kilau' | 'senja';
+export interface Person { name: Txt; handle: string; saved: boolean; logo?: Logo; group?: true }
+
 export interface CaseDef {
   id: string;
   chapter: 1 | 2 | 3 | 4;           // 4 = kasus akhir
   size: 'dalam' | 'pendek' | 'selingan';
   truth: 'penipuan' | 'sah' | 'pemulihan' | 'campuran';
+  after?: string;                   // baru muncul setelah kasus ini selesai. Dipakai pesan sah yang meniru kasus sebelumnya
+  real?: Txt;                       // pembanding di jawaban Rani, misalnya "bank beneran"
   title: Txt;                       // baru tampil setelah kasus selesai
   start: string;
   saldo: number;                    // saldo awal di Bank Arunika
-  people: Record<string, { name: Txt; handle: string; saved: boolean; logo?: 'arunika' }>;
+  people: Record<string, Person>;
   notes: Record<string, Note>;
   probes: Probe[];
   nodes: Record<string, Node>;
@@ -25,8 +30,10 @@ export interface Note {
 export interface Msg {
   kind?: 'teks' | 'notif' | 'judul' | 'kolom' | 'file' | 'tautan';
   from: string;
+  in?: string;                      // grup tempat pesan ini ditulis. Kosong: percakapan dengan pengirimnya
   text: Txt;
-  full?: Txt;                       // untuk notif: isi lengkapnya, terlihat kalau pesannya dibuka
+  full?: Txt;                       // notif: isi lengkapnya. file: ukurannya. kolom: isian yang sudah terisi
+  link?: string;                    // id tautan atau file. Intipnya `probes` dengan where 'tautan', membukanya `choices` dengan at 'buka:<id>'
   url?: string;                     // alamat asli, hanya terlihat kalau diintip
   notes?: string[];                 // tanda yang dilihat pemain di pesan ini, dipakai saat Rani bertanya
 }
@@ -42,7 +49,8 @@ export interface Choice {
   id: string;
   text: Txt;
   go: Go;
-  at?: string;                      // muncul di app resmi atau kontak, bukan di percakapan. Contoh: bekukan kartu
+  at?: string;                      // muncul di app resmi, kontak, atau layar intip, bukan di percakapan. Contoh: bekukan kartu
+  ask?: Txt;                        // pertanyaan konfirmasi untuk tombol di app resmi
   check?: 'sendiri' | 'resmi';      // pilihan ini sekaligus mengecek. Contoh: pinjam HP Rani, telepon bank
   notes?: string[];
   needs?: { note: string } | { trail: Trail };

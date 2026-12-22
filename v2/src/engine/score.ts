@@ -11,7 +11,7 @@ export interface CaseRecord {
   lost: number;                     // uang terbanyak yang pernah hilang di kasus ini
   plays: number;
 }
-export type CaseInfo = Pick<CaseDef, 'id' | 'chapter' | 'size'>;
+export type CaseInfo = Pick<CaseDef, 'id' | 'chapter' | 'size'> & { sah?: boolean };
 
 const RESULT = { aman: 50, nyaris: 25, salahTuduh: 10, rugi: 0 };
 const CHECK = [0, 10, 30];
@@ -24,7 +24,9 @@ export function score(c: CaseDef, s: GameState, retry = false) {
   const reasons = 10 * (s.reasons ?? []).filter(id => c.notes[id].proves).length;
   const full = e.ask ? result + check + reasons : Math.round((result + check) * 100 / 80);
   const capped = retry && full > RETRY_MAX;
-  return { result, check, reasons, total: capped ? RETRY_MAX : full, capped };
+  // Selingan tidak punya bagian alasan, jadi dua bagian lainnya dibesarkan supaya jumlahnya tetap 100.
+  const shown = e.ask ? result : Math.round(result * 100 / 80);
+  return { result: shown, check: e.ask ? check : full - shown, reasons, total: capped ? RETRY_MAX : full, capped };
 }
 
 /** Pilihan alasan untuk Rani: maksimal 2 yang kuat dan 2 pengecoh, semuanya sudah dilihat pemain. */
@@ -35,6 +37,7 @@ export function reasonOptions(c: CaseDef, s: GameState): string[] {
 
 /** Bukti kuat yang sebenarnya bisa ditemukan, tapi tempatnya tidak dibuka. */
 export function missed(c: CaseDef, s: GameState): { note: string; where: Probe['where'] }[] {
+  if (s.check === 2 && !c.endings[s.end!].ask) return []; // selingan: satu cara cek yang benar sudah cukup
   const reachable = c.probes.filter(p => !p.from || p.from.some(n => s.path.includes(n)));
   return Object.keys(c.notes).flatMap(note => {
     const p = reachable.find(q => q.notes.includes(note));
@@ -79,11 +82,15 @@ export function rankFor(records: Record<string, CaseRecord>, all: CaseInfo[], he
   return Math.max(held, earned);
 }
 
-export function habits(records: Record<string, CaseRecord>): { resmi: number; tenang: number; sadar: boolean } {
-  const all = Object.values(records);
+/** Semua pesan sampai bab ini sudah selesai. */
+export const chapterDone = (records: Record<string, CaseRecord>, all: CaseInfo[], chapter: number): boolean => all.every(c => c.chapter > chapter || records[c.id]);
+
+export function habits(records: Record<string, CaseRecord>, all: CaseInfo[] = []): { resmi: number; tenang: number; sadar: boolean; adil: number } {
+  const done = Object.values(records);
   return {
-    resmi: all.filter(r => r.check === 2).length,
-    tenang: all.reduce((n, r) => n + r.calm, 0),
-    sadar: all.some(r => r.slips > 0 && r.result !== 'rugi'),
+    resmi: done.filter(r => r.check === 2).length,
+    tenang: done.reduce((n, r) => n + r.calm, 0),
+    adil: all.filter(c => c.sah && records[c.id] && records[c.id].result !== 'salahTuduh').length,
+    sadar: done.some(r => r.slips > 0 && r.result !== 'rugi'),
   };
 }

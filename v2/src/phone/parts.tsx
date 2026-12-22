@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Icon } from '../Icon.tsx';
 import { clock, ui } from '../i18n.ts';
@@ -21,6 +21,9 @@ export function Frame({ turn, mood = 'calm', className = '', menu, children }: {
     </section>
   );
 }
+
+/** Nama file boleh patah di garis bawah, supaya akhirannya (.apk, .jpg) selalu utuh. */
+export const FileName = ({ name }: { name: string }) => <>{name.split('_').map((w, i) => (i ? <Fragment key={i}>_<wbr />{w}</Fragment> : w))}</>;
 
 export function Bar({ title, sub, onBack, focus, children }: { title: string; sub?: string; onBack?: () => void; focus?: React.Ref<HTMLHeadingElement>; children?: ReactNode }) {
   const { t } = useGame();

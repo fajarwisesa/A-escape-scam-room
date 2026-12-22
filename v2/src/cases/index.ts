@@ -1,18 +1,28 @@
 import type { CaseDef } from '../engine/schema.ts';
-import type { CaseInfo } from '../engine/score.ts';
+import type { CaseInfo, CaseRecord } from '../engine/score.ts';
+import { diamond } from './diamond.ts';
 import { otp } from './otp.ts';
+import { resi } from './resi.ts';
+import { satpam } from './satpam.ts';
 
 /** Kasus yang sudah bisa dimainkan. Menambah kasus cukup menambah satu file data dan mendaftarkannya di sini. */
-export const cases: CaseDef[] = [otp];
+export const cases: CaseDef[] = [otp, resi, diamond, satpam];
 
-const info = (id: string, chapter: CaseInfo['chapter'], size: CaseInfo['size']): CaseInfo => ({ id, chapter, size });
+const info = (id: string, chapter: CaseInfo['chapter'], size: CaseInfo['size'], sah = false): CaseInfo => ({ id, chapter, size, sah });
 
 /** Semua pesan yang direncanakan. Rank baru naik kalau satu bab benar-benar tuntas. */
 export const catalog: CaseInfo[] = [
-  info('otp', 1, 'dalam'), info('resi', 1, 'dalam'), info('diamond', 1, 'pendek'), info('satpam', 1, 'selingan'),
-  info('verifikasi', 2, 'pendek'), info('login', 2, 'pendek'), info('beku', 2, 'dalam'), info('premium', 2, 'pendek'), info('patungan', 2, 'selingan'),
-  info('kerja', 3, 'dalam'), info('ai', 3, 'dalam'), info('lemot', 3, 'pendek'), info('ibu', 3, 'selingan'),
+  info('otp', 1, 'dalam'), info('resi', 1, 'dalam'), info('diamond', 1, 'pendek'), info('satpam', 1, 'selingan', true),
+  info('verifikasi', 2, 'pendek'), info('login', 2, 'pendek', true), info('beku', 2, 'dalam'), info('premium', 2, 'pendek'), info('patungan', 2, 'selingan', true),
+  info('kerja', 3, 'dalam'), info('ai', 3, 'dalam'), info('lemot', 3, 'pendek'), info('ibu', 3, 'selingan', true),
   info('telepon-ibu', 4, 'dalam'),
 ];
+
+/** Pesan yang bisa dibuka sekarang. Kasus pertama dimainkan sendiri dulu, lalu isi satu bab bebas urutannya. */
+export function available(done: Record<string, CaseRecord>): CaseDef[] {
+  if (!done[cases[0].id]) return [cases[0]];
+  const left = cases.filter(c => !done[c.id]), chapter = Math.min(...left.map(c => c.chapter));
+  return left.filter(c => c.chapter === chapter && (!c.after || done[c.after]));
+}
 
 export const caseById = (id: string): CaseDef | undefined => cases.find(c => c.id === id);

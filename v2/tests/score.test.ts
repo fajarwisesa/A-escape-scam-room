@@ -102,7 +102,7 @@ describe('rank dan kebiasaan', () => {
   });
   test('kebiasaan dihitung dari cara bermain', () => {
     const h = habits({ a: rec(65, { result: 'nyaris', slips: 1, calm: 1 }), c: rec(80, { calm: 2 }) });
-    expect(h).toEqual({ resmi: 2, tenang: 3, sadar: true });
-    expect(habits({ a: rec(0, { result: 'rugi', slips: 2, check: 0 }) })).toEqual({ resmi: 0, tenang: 0, sadar: false });
+    expect(h).toEqual({ resmi: 2, tenang: 3, sadar: true, adil: 0 });
+    expect(habits({ a: rec(0, { result: 'rugi', slips: 2, check: 0 }) })).toEqual({ resmi: 0, tenang: 0, sadar: false, adil: 0 });
   });
 });

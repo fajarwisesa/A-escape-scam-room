@@ -5,6 +5,7 @@ import { Icon } from '../Icon.tsx';
 import { clock, rupiah, ui } from '../i18n.ts';
 import type { Current } from '../store/play.ts';
 import { useGame } from '../store/useGame.tsx';
+import { asEntry, preview } from './view.ts';
 
 /** Angka yang bergerak dari saldo lama ke saldo baru. Langsung ke hasil kalau gerak dikurangi. */
 function useSlide(from: number, to: number, still: boolean): number {
@@ -25,7 +26,7 @@ function useSlide(from: number, to: number, still: boolean): number {
 }
 
 /** Akibatnya, sebagai kejadian di layar HP. Tidak ada tulisan benar atau salah di sini. */
-export function After({ now, onAsk, focus }: { now: Current; onAsk: () => void; focus: React.Ref<HTMLHeadingElement> }) {
+export function After({ now, onAsk, onReport, focus }: { now: Current; onAsk: () => void; onReport: () => void; focus: React.Ref<HTMLHeadingElement> }) {
   const { state: s, def, run } = now, { t, lang, save, calmMotion } = useGame();
   const end = def.endings[s.end!], total = end.after.length + 1, [n, setN] = useState(0);
   const before = useRef(replay(def, run.actions.slice(0, -1))?.saldo ?? s.saldo).current;
@@ -43,7 +44,7 @@ export function After({ now, onAsk, focus }: { now: Current; onAsk: () => void; 
       <h2 ref={focus} tabIndex={-1} className="after-balance"><span>{t(ui.balance)}</span>{rupiah(saldo, lang)}</h2>
       <div className="after-list" role="log" aria-live="polite">
         {head && n > 0 && <p className="after-time">{t(head.text)}</p>}
-        {rows.map(({ m, i }) => <div className="alert still" key={i}><p><b>{t(def.people[m.from].name)}</b><span>{t(m.text)}</span></p></div>)}
+        {rows.map(({ m, i }) => <div className="alert still" key={i}><p><b>{t(def.people[m.in ?? m.from].name)}</b><span>{t(preview(def, asEntry(m)))}</span></p></div>)}
         {n >= total && end.ask && (
           <div className="alert">
             <button className="alert-open" onClick={onAsk}><b>Rani</b><span>{t(end.ask)}</span></button>
@@ -51,6 +52,7 @@ export function After({ now, onAsk, focus }: { now: Current; onAsk: () => void; 
           </div>
         )}
       </div>
+      {n >= total && !end.ask && <button className="btn primary wide after-next" onClick={onReport}>{t(ui.seeReport)}</button>}
     </div>
   );
 }

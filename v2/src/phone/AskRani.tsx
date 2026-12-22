@@ -27,7 +27,7 @@ export function AskRani({ now, onReport, focus }: { now: Current; onReport: () =
         <p className="bubble last"><span className="sr">Rani: </span>{t(end.ask!)}</p>
         {sent?.map(id => <p key={id} className="bubble mine last"><span className="sr">{t(ui.you)}: </span>{t(def.notes[id].text)}</p>)}
         {sent && !answered && <p className="bubble dots" aria-hidden="true"><i /><i /><i /></p>}
-        {answered && <p className="bubble last"><span className="sr">Rani: </span>{t([ui.rani0, ui.rani1, ui.rani2][strong])}</p>}
+        {answered && <p className="bubble last"><span className="sr">Rani: </span>{t([ui.rani0, ui.rani1, ui.rani2][strong], { real: t(def.real!) })}</p>}
       </div>
       {!sent && (
         <fieldset className="reasons">

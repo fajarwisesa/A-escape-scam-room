@@ -31,12 +31,19 @@ function checkData(c: CaseDef): string[] {
   };
   const losing = (g: Go): boolean => ('when' in g ? losing(g.then) || losing(g.else) : 'end' in g && c.endings[g.end]?.result === 'rugi');
 
+  // Tautan dan file harus bisa diintip, dan yang diintip harus benar-benar dikirim.
+  const said = Object.values(c.nodes).flatMap(n => n.say), links = new Set(said.flatMap(m => m.link ?? []));
+  for (const m of said) if ((m.kind === 'tautan' || m.kind === 'file') && !m.link) errors.push(`tautan "${m.text.id}" tidak ada id-nya`);
+  for (const id of links) if (!c.probes.some(p => p.where === 'tautan' && p.target === id)) errors.push(`tautan ${id}: tidak ada intipnya`);
+  for (const p of c.probes) if (p.where === 'tautan' && !links.has(p.target ?? '')) errors.push(`${p.id}: tautan ${p.target} tidak ada`);
+
   checkText(c, c.id, errors);
   if (!c.nodes[c.start]) errors.push(`awal: tujuan tidak ada ${c.start}`);
 
   for (const [k, n] of Object.entries(c.nodes)) {
     for (const m of [...n.say, ...(n.nudge ? [n.nudge.msg] : [])]) {
       if (!c.people[m.from]) errors.push(`${k}: orang ${m.from} tidak ada`);
+      if (m.in && !c.people[m.in]?.group) errors.push(`${k}: grup ${m.in} tidak ada`);
       note(k, m.notes);
     }
     if (n.block) goal(k, n.block.go);
@@ -67,6 +74,7 @@ function checkData(c: CaseDef): string[] {
     for (const l of LANGS) if (e.lesson[l].split(/[.!?]+(?:\s|$)/).filter(Boolean).length > 3) errors.push(`${k}: pelajaran ${l} lebih dari 3 kalimat`);
   }
   if (!deep) return errors;
+  if (!c.real) errors.push('pembanding untuk jawaban Rani tidak ada');
 
   for (const [k, n] of Object.entries(c.notes)) if (!n.proves && !n.why) errors.push(`pengecoh ${k} tanpa penjelasan`);
   // Pemain tidak boleh bisa menebak jawaban aman dari panjangnya.

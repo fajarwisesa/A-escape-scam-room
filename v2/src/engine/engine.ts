@@ -16,10 +16,11 @@ export interface Entry {
   text: Txt;
   full?: Txt;
   url?: string;
+  link?: string;
   node: string;
   turn: number;
 }
-export interface Slip { at: number; node: string; said?: Txt; why: Txt }
+export interface Slip { at: number; node: string; said?: Txt; tap?: true; why: Txt } // tap: tombol yang ditekan, bukan kalimat yang dikirim
 export interface GameState {
   node: string;
   turn: number;                     // jumlah aksi yang sudah dijalankan
@@ -41,15 +42,19 @@ const add = (list: string[], more: string[] = []): string[] => [...new Set([...l
 const depth = (c?: 'sendiri' | 'resmi'): 0 | 1 | 2 => (c === 'resmi' ? 2 : c ? 1 : 0);
 const deeper = (a: 0 | 1 | 2, b: 0 | 1 | 2) => (a > b ? a : b);
 
-/** Orang yang sedang diajak bicara di satu titik cerita. */
+const threadOf = (m: Msg): string => m.in ?? m.from;
+/** Halaman web dan dialog HP mengambil alih layar, dan isinya bukan percakapan. */
+export const isPage = (channel: Node['channel']): boolean => channel === 'web' || channel === 'app';
+
+/** Percakapan yang sedang aktif di satu titik cerita: orang, grup, atau halaman. */
 export function talkingTo(c: CaseDef, node: string): string {
-  return c.nodes[node].say.filter(m => m.kind !== 'notif').at(-1)!.from;
+  return threadOf(c.nodes[node].say.filter(m => m.kind !== 'notif').at(-1)!);
 }
 
 function say(s: GameState, channel: Node['channel'], msgs: Msg[]): GameState {
   const log = msgs.map((m): Entry => ({
-    who: m.from, thread: m.from, channel, kind: m.kind ?? 'teks', text: m.text, node: s.node, turn: s.turn,
-    ...(m.full ? { full: m.full } : {}), ...(m.url ? { url: m.url } : {}),
+    who: m.from, thread: threadOf(m), channel, kind: m.kind ?? 'teks', text: m.text, node: s.node, turn: s.turn,
+    ...(m.full ? { full: m.full } : {}), ...(m.url ? { url: m.url } : {}), ...(m.link ? { link: m.link } : {}),
   }));
   return { ...s, log: [...s.log, ...log], notes: add(s.notes, msgs.flatMap(m => m.notes ?? [])) };
 }
@@ -80,9 +85,13 @@ export function actionsAt(c: CaseDef, s: GameState, at: string): Choice[] {
   return s.end ? [] : c.nodes[s.node].choices.filter(x => x.at === at && allowed(s, x));
 }
 
+/** Bisa dicek sekarang: titik ceritanya cocok, dan tautan atau file-nya sudah dikirim. */
+const within = (s: GameState, p: Probe): boolean =>
+  (!p.from || p.from.includes(s.node)) && (p.where !== 'tautan' || s.log.some(e => e.link === p.target));
+
 export function probeAt(c: CaseDef, s: GameState, where: Probe['where'], target?: string): Probe | undefined {
   if (s.end) return undefined;
-  return c.probes.find(p => p.where === where && p.target === target && (!p.from || p.from.includes(s.node)));
+  return c.probes.find(p => p.where === where && p.target === target && within(s, p));
 }
 
 /** Satu aksi pemain. Mengembalikan null kalau aksinya tidak sah, dan tidak pernah mengubah `s`. */
@@ -105,13 +114,13 @@ export function step(c: CaseDef, s: GameState, a: Action): GameState | null {
         notes: add(s.notes, x.notes),
         check: deeper(s.check, depth(x.check)),
         saldo: s.saldo + (x.fx?.saldo ?? 0),
-        slips: x.slip ? [...s.slips, { at: s.turn, node: s.node, said: x.text, why: x.slip }] : s.slips,
+        slips: x.slip ? [...s.slips, { at: s.turn, node: s.node, said: x.text, ...(x.at || isPage(node.channel) ? { tap: true as const } : {}), why: x.slip }] : s.slips,
         calm: s.calm + (node.pressure && !x.slip ? 1 : 0),
       }, x.go);
     }
     case 'probe': {
       const p = c.probes.find(y => y.id === a.id);
-      if (!p || s.probes.includes(p.id) || (p.from && !p.from.includes(s.node))) return null;
+      if (!p || s.probes.includes(p.id) || !within(s, p)) return null;
       return { ...next, probes: [...s.probes, p.id], notes: add(s.notes, p.notes), check: deeper(s.check, depth(p.check)) };
     }
     case 'block': {

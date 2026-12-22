@@ -5,10 +5,10 @@ import { useGame } from '../store/useGame.tsx';
 
 export function Progress({ onPlay }: { onPlay: (id: string) => void }) {
   const { t, lang, save } = useGame();
-  const done = Object.keys(save.cases).filter(id => caseById(id)), next = save.rank + 1, h = habits(save.cases);
+  const done = Object.keys(save.cases).filter(id => caseById(id)), next = save.rank + 1, h = habits(save.cases, catalog), honest = catalog.filter(c => c.sah).length;
   const lost = Object.values(save.cases).reduce((n, r) => n + r.lost, 0), left = catalog.length - cases.length;
   const habit: [keyof typeof HABITS, boolean, string][] = [
-    ['resmi', h.resmi >= 5, `${Math.min(h.resmi, 5)}/5`], ['tenang', h.tenang >= 3, `${Math.min(h.tenang, 3)}/3`], ['sadar', h.sadar, h.sadar ? '1/1' : '0/1'],
+    ['resmi', h.resmi >= 5, `${Math.min(h.resmi, 5)}/5`], ['tenang', h.tenang >= 3, `${Math.min(h.tenang, 3)}/3`], ['adil', h.adil === honest, `${h.adil}/${honest}`], ['sadar', h.sadar, h.sadar ? '1/1' : '0/1'],
   ];
   return (
     <main className="prose progress">
