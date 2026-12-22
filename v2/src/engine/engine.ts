@@ -1,0 +1,155 @@
+import type { CaseDef, Choice, Go, Msg, Node, Probe, Txt } from './schema.ts';
+
+export type Action =
+  | { t: 'choose'; id: string }
+  | { t: 'probe'; id: string }
+  | { t: 'block' }
+  | { t: 'expire' }                 // hitungan mundur habis
+  | { t: 'nudge' }                  // Rani menyenggol pemain yang diam
+  | { t: 'reasons'; ids: string[] };
+
+export interface Entry {
+  who: string;                      // 'aku' atau id orang
+  thread: string;                   // percakapan tempat pesan ini muncul
+  channel: Node['channel'];
+  kind: NonNullable<Msg['kind']>;
+  text: Txt;
+  full?: Txt;
+  url?: string;
+  node: string;
+}
+export interface Slip { at: number; node: string; said?: Txt; why: Txt }
+export interface GameState {
+  node: string;
+  turn: number;                     // jumlah aksi yang sudah dijalankan
+  saldo: number;
+  notes: string[];
+  probes: string[];
+  path: string[];
+  check: 0 | 1 | 2;                 // 0 belum mengecek, 1 cek sendiri, 2 jalur resmi
+  calm: number;
+  log: Entry[];
+  slips: Slip[];
+  nudged: string[];
+  end?: string;
+  reasons?: string[];
+}
+export type Countdown = 'normal' | 'double' | 'off';
+
+const add = (list: string[], more: string[] = []): string[] => [...new Set([...list, ...more])];
+const depth = (c?: 'sendiri' | 'resmi'): 0 | 1 | 2 => (c === 'resmi' ? 2 : c ? 1 : 0);
+const deeper = (a: 0 | 1 | 2, b: 0 | 1 | 2) => (a > b ? a : b);
+
+/** Orang yang sedang diajak bicara di satu titik cerita. */
+export function talkingTo(c: CaseDef, node: string): string {
+  return c.nodes[node].say.filter(m => m.kind !== 'notif').at(-1)!.from;
+}
+
+function say(s: GameState, channel: Node['channel'], msgs: Msg[]): GameState {
+  const log = msgs.map((m): Entry => ({
+    who: m.from, thread: m.from, channel, kind: m.kind ?? 'teks', text: m.text, node: s.node,
+    ...(m.full ? { full: m.full } : {}), ...(m.url ? { url: m.url } : {}),
+  }));
+  return { ...s, log: [...s.log, ...log], notes: add(s.notes, msgs.flatMap(m => m.notes ?? [])) };
+}
+
+function enter(c: CaseDef, s: GameState, node: string): GameState {
+  return say({ ...s, node, path: add(s.path, [node]) }, c.nodes[node].channel, c.nodes[node].say);
+}
+
+function follow(c: CaseDef, s: GameState, go: Go): GameState {
+  if ('when' in go) return follow(c, s, s.notes.includes(go.when) ? go.then : go.else);
+  return 'end' in go ? { ...s, end: go.end } : enter(c, s, go.node);
+}
+
+const allowed = (s: GameState, x: Choice): boolean =>
+  !x.needs || ('note' in x.needs && s.notes.includes(x.needs.note)); // jejak antar kasus dibuka di Fase 6
+
+export function start(c: CaseDef): GameState {
+  return enter(c, { node: c.start, turn: 0, saldo: c.saldo, notes: [], probes: [], path: [], check: 0, calm: 0, log: [], slips: [], nudged: [] }, c.start);
+}
+
+/** Balasan yang bisa dikirim di percakapan sekarang. */
+export function replies(c: CaseDef, s: GameState): Choice[] {
+  return s.end ? [] : c.nodes[s.node].choices.filter(x => !x.at && allowed(s, x));
+}
+
+/** Tombol di app resmi atau kontak yang benar-benar mengubah cerita sekarang. */
+export function actionsAt(c: CaseDef, s: GameState, at: string): Choice[] {
+  return s.end ? [] : c.nodes[s.node].choices.filter(x => x.at === at && allowed(s, x));
+}
+
+export function probeAt(c: CaseDef, s: GameState, where: Probe['where'], target?: string): Probe | undefined {
+  if (s.end) return undefined;
+  return c.probes.find(p => p.where === where && p.target === target && (!p.from || p.from.includes(s.node)));
+}
+
+/** Satu aksi pemain. Mengembalikan null kalau aksinya tidak sah, dan tidak pernah mengubah `s`. */
+export function step(c: CaseDef, s: GameState, a: Action): GameState | null {
+  const node = c.nodes[s.node], next: GameState = { ...s, turn: s.turn + 1 };
+  if (a.t === 'reasons') {
+    const ok = s.end && !s.reasons && c.endings[s.end].ask && a.ids.length === 2 && a.ids[0] !== a.ids[1] && a.ids.every(id => s.notes.includes(id));
+    return ok ? { ...next, reasons: a.ids } : null;
+  }
+  if (s.end) return null;
+
+  switch (a.t) {
+    case 'choose': {
+      const x = node.choices.find(y => y.id === a.id);
+      if (!x || !allowed(s, x)) return null;
+      const said: Entry[] = x.at ? [] : [{ who: 'aku', thread: talkingTo(c, s.node), channel: node.channel, kind: 'teks', text: x.text, node: s.node }];
+      return follow(c, {
+        ...next,
+        log: [...s.log, ...said],
+        notes: add(s.notes, x.notes),
+        check: deeper(s.check, depth(x.check)),
+        saldo: s.saldo + (x.fx?.saldo ?? 0),
+        slips: x.slip ? [...s.slips, { at: s.turn, node: s.node, said: x.text, why: x.slip }] : s.slips,
+        calm: s.calm + (node.pressure && !x.slip ? 1 : 0),
+      }, x.go);
+    }
+    case 'probe': {
+      const p = c.probes.find(y => y.id === a.id);
+      if (!p || s.probes.includes(p.id) || (p.from && !p.from.includes(s.node))) return null;
+      return { ...next, probes: [...s.probes, p.id], notes: add(s.notes, p.notes), check: deeper(s.check, depth(p.check)) };
+    }
+    case 'block': {
+      if (!node.block) return null;
+      return follow(c, {
+        ...next,
+        slips: node.block.slip ? [...s.slips, { at: s.turn, node: s.node, why: node.block.slip }] : s.slips,
+        calm: s.calm + (node.pressure ? 1 : 0),
+      }, node.block.go);
+    }
+    case 'expire':
+      return node.pressure ? follow(c, { ...next, calm: s.calm + 1 }, node.pressure.go) : null;
+    case 'nudge':
+      if (!node.nudge || s.nudged.includes(s.node)) return null;
+      return say({ ...next, nudged: [...s.nudged, s.node] }, 'chat', [node.nudge.msg]);
+  }
+}
+
+/** Menjalankan ulang daftar aksi dari awal. Null kalau daftarnya tidak cocok lagi dengan naskah. */
+export function replay(c: CaseDef, actions: Action[]): GameState | null {
+  let s: GameState | null = start(c);
+  for (const a of actions) if (!(s = step(c, s, a))) return null;
+  return s;
+}
+
+function hash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/** Urutan acak yang tetap sama selama satu permainan. */
+export function shuffled<T extends { id: string }>(list: T[], seed: number, salt: string): T[] {
+  const key = (x: T) => hash(`${seed}/${salt}/${x.id}`);
+  return [...list].sort((a, b) => key(a) - key(b));
+}
+
+export function pressureSeconds(sec: number, mode: Countdown): number | null {
+  return mode === 'off' ? null : mode === 'double' ? sec * 2 : sec;
+}

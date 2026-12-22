@@ -1,0 +1,89 @@
+import type { GameState } from './engine.ts';
+import type { CaseDef, Ending, Probe } from './schema.ts';
+
+export interface CaseRecord {
+  score: number;
+  ending: string;
+  result: Ending['result'];
+  check: 0 | 1 | 2;
+  calm: number;
+  slips: number;                    // berapa kali terpancing, di permainan yang akhirnya selamat
+  lost: number;                     // uang terbanyak yang pernah hilang di kasus ini
+  plays: number;
+}
+export type CaseInfo = Pick<CaseDef, 'id' | 'chapter' | 'size'>;
+
+const RESULT = { aman: 50, nyaris: 25, salahTuduh: 10, rugi: 0 };
+const CHECK = [0, 10, 30];
+const RETRY_MAX = 80;
+
+export function score(c: CaseDef, s: GameState, retry = false) {
+  const e = c.endings[s.end!];
+  const result = e.points ?? RESULT[e.result];
+  const check = e.result === 'rugi' ? Math.min(10, CHECK[s.check]) : CHECK[s.check];
+  const reasons = 10 * (s.reasons ?? []).filter(id => c.notes[id].proves).length;
+  const full = e.ask ? result + check + reasons : Math.round((result + check) * 100 / 80);
+  const capped = retry && full > RETRY_MAX;
+  return { result, check, reasons, total: capped ? RETRY_MAX : full, capped };
+}
+
+/** Pilihan alasan untuk Rani: maksimal 2 yang kuat dan 2 pengecoh, semuanya sudah dilihat pemain. */
+export function reasonOptions(c: CaseDef, s: GameState): string[] {
+  const seen = Object.keys(c.notes).filter(id => s.notes.includes(id));
+  return [...seen.filter(id => c.notes[id].proves).slice(0, 2), ...seen.filter(id => !c.notes[id].proves).slice(0, 2)];
+}
+
+/** Bukti kuat yang sebenarnya bisa ditemukan, tapi tempatnya tidak dibuka. */
+export function missed(c: CaseDef, s: GameState): { note: string; where: Probe['where'] }[] {
+  const reachable = c.probes.filter(p => !p.from || p.from.some(n => s.path.includes(n)));
+  return Object.keys(c.notes).flatMap(note => {
+    const p = reachable.find(q => q.notes.includes(note));
+    return p && c.notes[note].proves && !s.notes.includes(note) ? [{ note, where: p.where }] : [];
+  }).slice(0, 2);
+}
+
+/** Menggabungkan permainan yang baru selesai dengan catatan lama. Yang disimpan nilai terbaik. */
+export function merge(old: CaseRecord | undefined, c: CaseDef, s: GameState, retry = false): CaseRecord {
+  const result = c.endings[s.end!].result;
+  const now: CaseRecord = {
+    score: score(c, s, retry).total, ending: s.end!, result, check: s.check, calm: s.calm,
+    slips: result === 'rugi' ? 0 : s.slips.length, lost: c.saldo - s.saldo, plays: 1,
+  };
+  if (!old) return now;
+  const best = now.score > old.score ? now : old;
+  return {
+    ...best, plays: old.plays + 1,
+    check: now.check > old.check ? now.check : old.check,
+    calm: Math.max(now.calm, old.calm), slips: Math.max(now.slips, old.slips), lost: Math.max(now.lost, old.lost),
+  };
+}
+
+export function average(records: Record<string, CaseRecord>, all: CaseInfo[]): number {
+  let sum = 0, weight = 0;
+  for (const c of all) if (records[c.id]) {
+    const w = c.size === 'selingan' ? 1 : 5;
+    sum += records[c.id].score * w;
+    weight += w;
+  }
+  return weight ? sum / weight : 0;
+}
+
+export const RANKS = ['Digital Rookie', 'Digital Alert', 'Cyber Defender', 'Scam Investigator'];
+export const RANK_MIN = [0, 60, 70, 80];
+
+/** Indeks rank. Tidak pernah lebih rendah dari `held`. */
+export function rankFor(records: Record<string, CaseRecord>, all: CaseInfo[], held = 0): number {
+  const done = (chapters: number[]) => all.filter(c => chapters.includes(c.chapter)).every(c => records[c.id]);
+  const gates = [true, done([1]), done([1, 2]), done([1, 2, 3, 4])], avg = average(records, all);
+  const earned = gates.reduce((top, open, i) => (open && avg >= RANK_MIN[i] ? i : top), 0);
+  return Math.max(held, earned);
+}
+
+export function habits(records: Record<string, CaseRecord>): { resmi: number; tenang: number; sadar: boolean } {
+  const all = Object.values(records);
+  return {
+    resmi: all.filter(r => r.check === 2).length,
+    tenang: all.reduce((n, r) => n + r.calm, 0),
+    sadar: all.some(r => r.slips > 0 && r.result !== 'rugi'),
+  };
+}

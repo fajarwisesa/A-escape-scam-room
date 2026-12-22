@@ -1,8 +1,8 @@
 # Naskah: Panggilan OTP (The OTP Call)
 
-Tanggal: 22 Desember 2026. Status: **usulan, menunggu persetujuan Fajar**. Bab 1, kasus dalam. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 22 Desember 2026. Status: **disetujui Fajar, 22 Desember 2026**, dan sudah dipakai di game. Bab 1, kasus dalam. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
-Dokumen ini dibuat dari [data naskahnya](otp-call.json), jadi isinya sama dengan yang nanti masuk game.
+Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/otp.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 
 ## Ceritanya
 
@@ -321,11 +321,17 @@ Di luar percakapan: Bekukan kartu / Freeze card (app bank): **ending nyaris**. T
 | Betul, ada yang mencoba belanja Rp450.000 pakai kartu Kakak. Belum jalan karena kodenya belum dimasukkan. | Yes, someone is trying to spend Rp450,000 on your card. It has not gone through because the code was never entered. |
 | Kodenya jangan diberikan ya, Kak. Itu untuk menyetujui, dan di sini tidak ada petugas bernama Hendra. Habis ini kartunya kami ganti. | Please do not share the code. It approves the purchase, and nobody called Hendra works here. We will replace your card after this. |
 
-**Chat Rani** (cek sendiri)
+**Telepon Rani** (cek sendiri)
 
 | Indonesia | English |
 |---|---|
 | hah siapa tuh? coba telp nomor yg di belakang kartumu deh | huh who is that? try calling the number on the back of your card |
+
+**Telepon Rani, setelah kode pertama diberikan** (cek sendiri)
+
+| Indonesia | English |
+|---|---|
+| HAH. telp bank skrg dirr!! | WHAT. call the bank right now!! |
 
 **App bank, setelah kode pertama diberikan** (jalur resmi)
 
@@ -340,17 +346,17 @@ Di luar percakapan: Bekukan kartu / Freeze card (app bank): **ending nyaris**. T
 
 | Indonesia | English | Ketemu di |
 |---|---|---|
-| Ngakunya bank, tapi pakai nomor HP biasa | Says they are the bank, but uses an ordinary mobile number | Percakapan, `masuk` |
 | Dia minta kode yang ada di SMS | They asked for the code in the SMS | Percakapan, `batal` |
 | Di SMS tertulis jangan kasih kode ke siapa pun | The SMS says never give the code to anyone | Buka SMS lengkap |
 | Di app bank, transaksinya masih nunggu kode dariku | In the bank app, the purchase was still waiting for my code | App bank |
 | Bank bilang nggak ada petugas bernama Hendra | The bank said nobody called Hendra works there | Telepon bank |
-| Dia melarang aku buka app bank | They told me not to open my bank app | Percakapan, `cegah` |
 | Dia nyuruh aku jangan cerita ke siapa-siapa **(jejak: skrip)** | They told me not to tell anyone | Percakapan, `telepon` |
-| Dia marah pas aku nanya | They got angry when I asked a question | Percakapan, `galak` |
+| Dia melarang aku buka app bank | They told me not to open my bank app | Percakapan, `cegah` |
 | Batas waktunya ternyata bisa dia tambah sendiri | The deadline turned out to be something they could just extend | Percakapan, `bujuk` |
-| Akunnya baru dibuat 2 hari lalu | The account was only 2 days old | Profil pengirim |
+| Dia marah pas aku nanya | They got angry when I asked a question | Percakapan, `galak` |
 | Habis kukasih kode, uangnya malah keluar | Right after I gave the code, money left my account | Percakapan, `kasih1` |
+| Akunnya baru dibuat 2 hari lalu | The account was only 2 days old | Profil pengirim |
+| Ngakunya bank, tapi pakai nomor HP biasa | Says they are the bank, but uses an ordinary mobile number | Percakapan, `masuk` |
 
 **Pengecoh** (benar, tapi tidak membuktikan apa-apa)
 
