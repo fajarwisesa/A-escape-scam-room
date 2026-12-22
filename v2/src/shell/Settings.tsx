@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
 import { ui } from '../i18n.ts';
 import { Icon } from '../Icon.tsx';
+import { Confirm } from '../phone/parts.tsx';
 import type { Settings as Values } from '../store/save.ts';
 import { useGame } from '../store/useGame.tsx';
 
@@ -26,23 +26,12 @@ function Switch({ k, label }: { k: 'sound' | 'music' | 'contrast' | 'motion'; la
 
 export function Settings({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, erase } = useGame(), ref = useRef<HTMLDialogElement>(null);
-  const [step, setStep] = useState<'idle' | 'ask' | 'done'>('idle');
+  const [erased, setErased] = useState(false);
   useEffect(() => {
     const d = ref.current!;
-    if (open && !d.open) { setStep('idle'); d.showModal(); }
+    if (open && !d.open) { setErased(false); d.showModal(); }
     if (!open && d.open) d.close();
   }, [open]);
-  let eraser: ReactNode = <button className="btn" onClick={() => setStep('ask')}>{t(ui.erase)}</button>;
-  if (step === 'ask') eraser = (
-    <div className="confirm">
-      <p>{t(ui.eraseAsk)}</p>
-      <div className="confirm-row">
-        <button className="btn danger" autoFocus onClick={() => { erase(); setStep('done'); }}>{t(ui.eraseYes)}</button>
-        <button className="btn" onClick={() => setStep('idle')}>{t(ui.cancel)}</button>
-      </div>
-    </div>
-  );
-  if (step === 'done') eraser = <p>{t(ui.erased)}</p>;
   return (
     <dialog ref={ref} className="settings" aria-labelledby="set-title" onClose={onClose} onClick={e => { if (e.target === ref.current) onClose(); }}>
       <div className="settings-in">
@@ -54,7 +43,7 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
         <Switch k="music" label={t(ui.music)} />
         <Switch k="contrast" label={t(ui.contrast)} />
         <Switch k="motion" label={t(ui.motion)} />
-        <div className="set erase" role="status">{eraser}</div>
+        <div className="set erase" role="status">{erased ? <p tabIndex={-1} ref={el => el?.focus()}>{t(ui.erased)}</p> : <Confirm label={t(ui.erase)} ask={t(ui.eraseAsk)} yes={t(ui.eraseYes)} onYes={() => { erase(); setErased(true); }} />}</div>
       </div>
     </dialog>
   );

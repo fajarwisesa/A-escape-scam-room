@@ -36,6 +36,12 @@ function useStickToEnd(count: number, typing: boolean) {
   return ref;
 }
 
+/** Tombol balasan hilang setelah dipilih, jadi fokusnya dipindah ke percakapan. */
+const keepFocus = (log: React.RefObject<HTMLDivElement | null>, onPick: (id: string) => void) => (id: string) => {
+  log.current?.focus({ preventScroll: true });
+  onPick(id);
+};
+
 interface TalkProps {
   person: Person;
   entries: Entry[];
@@ -80,7 +86,7 @@ export function Chat({ person, entries, typing, choices, onPick, onBlock, onSkip
         })}
         {typing && <p className="bubble dots" aria-hidden="true"><i /><i /><i /></p>}
       </div>
-      {choices.length > 0 && <Replies choices={choices} onPick={onPick} />}
+      {choices.length > 0 && <Replies choices={choices} onPick={keepFocus(log, onPick)} />}
       {auto && <p className="foot">{t(ui.smsOnly)}</p>}
       {!auto && elsewhere && <button className="foot link" onClick={elsewhere.open}>{t(ui.waiting, { who: elsewhere.who })}</button>}
     </div>
@@ -109,7 +115,7 @@ export function Call({ person, entries, typing, choices, onPick, onBlock, onSkip
           {typing && <p className="dots" aria-hidden="true"><i /><i /><i /></p>}
         </div>
       )}
-      {answered && choices.length > 0 && <Replies choices={choices} onPick={onPick} deadline={deadline} />}
+      {answered && choices.length > 0 && <Replies choices={choices} onPick={keepFocus(log, onPick)} deadline={deadline} />}
       <div className="call-actions">
         {!answered && <button className="btn answer" onClick={onAnswer}><Icon name="phone" />{t(ui.answer)}</button>}
         {onBlock && <Confirm className="btn hangup" icon={<Icon name="phone" />} label={t(ui.hangup)} ask={t(ui.hangupAsk, { who: name })} yes={t(ui.yesBlock)} onYes={onBlock} />}

@@ -34,12 +34,9 @@ export function useCountdown(total: number | null, running: boolean, key: string
   return total === null ? null : left;
 }
 
-/** Memindahkan fokus ke judul layar setelah pindah layar, bukan saat pertama kali dibuka. */
+/** Memindahkan fokus ke judul tiap kali layarnya berganti, supaya pemain keyboard dan pembaca layar tidak kehilangan tempat. */
 export function useFocusOn<T extends HTMLElement>(key: string) {
-  const ref = useRef<T>(null), first = useRef(true);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    ref.current?.focus({ preventScroll: true });
-  }, [key]);
+  const ref = useRef<T>(null);
+  useEffect(() => ref.current?.focus({ preventScroll: true }), [key]);
   return ref;
 }

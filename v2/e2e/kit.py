@@ -33,3 +33,36 @@ def main(run):
         except Exception as e: print('GAGAL', str(e).split('Call log')[0][:300], [f'{f.name}:{f.lineno}' for f in traceback.extract_tb(e.__traceback__) if 'e2e' in f.filename]); ok = False
         finally: b.close()
     sys.exit(0 if ok is not False else 1)
+
+
+_case = None
+def case():
+    """Data kasus asli, dibaca lewat Node, jadi tes tidak menyalin naskah."""
+    global _case
+    if _case is None:
+        import subprocess
+        out = subprocess.run(['node', '-e', "import('./src/cases/otp.ts').then(m=>console.log(JSON.stringify(m.otp)))"], capture_output=True, text=True, encoding='utf-8', cwd=os.path.join(os.path.dirname(__file__), '..'))
+        _case = json.loads(out.stdout)
+    return _case
+
+
+def open_cs(g, lang='id'):
+    if not g.page.locator('.stranger').count():
+        g.page.locator('.alert-open, .foot.link', has_text=case()['people']['cs']['name'][lang]).first.click()
+
+
+def walk(g, path, lang='id', node=None):
+    """Mainkan jalur berisi id pilihan. '#blokir' = blokir dari chat, '#beku' = bekukan kartu di app bank."""
+    p, nodes = g.page, case()['nodes']; node = node or case()['start']; call = False
+    for step in path:
+        if step == '#blokir':
+            open_cs(g, lang); p.locator('.stranger .btn').last.click(); p.locator('.confirm .danger').click(); return
+        if step == '#beku':
+            p.locator('.dock-bank').click(); p.locator('.bank-btn').click(); p.locator('.confirm .danger').click(); return
+        n = nodes[node]
+        if n['channel'] == 'telepon' and not call: p.locator('.answer').click()
+        if n['channel'] == 'chat' and node != case()['start'] and not call: open_cs(g, lang)
+        call = n['channel'] == 'telepon'
+        ch = next(x for x in n['choices'] if x['id'] == step)
+        p.locator('.reply', has_text=ch['text'][lang]).click()
+        node = ch['go'].get('node')

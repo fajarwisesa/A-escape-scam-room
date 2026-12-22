@@ -11,7 +11,7 @@ import { Bar } from './parts.tsx';
 export function AskRani({ now, onReport, focus }: { now: Current; onReport: () => void; focus: React.Ref<HTMLHeadingElement> }) {
   const { state: s, def, run } = now, { t, act, save } = useGame(), end = def.endings[s.end!];
   const options = shuffled(reasonOptions(def, s).map(id => ({ id })), run.seed, 'rani');
-  const [picked, setPicked] = useState<string[]>([]), [answered, setAnswered] = useState(false), next = useRef<HTMLButtonElement>(null);
+  const [picked, setPicked] = useState<string[]>([]), [answered, setAnswered] = useState(false), next = useRef<HTMLButtonElement>(null), log = useRef<HTMLDivElement>(null);
   const sent = s.reasons, strong = (sent ?? []).filter(id => def.notes[id].proves).length;
   useEffect(() => {
     if (!sent) return;
@@ -23,7 +23,7 @@ export function AskRani({ now, onReport, focus }: { now: Current; onReport: () =
   return (
     <div className="screen chat">
       <Bar title="Rani" sub={sent && !answered ? t(ui.typing) : undefined} focus={focus}><Avatar name="Rani" /></Bar>
-      <div className="log" role="log" aria-live="polite" aria-label={t(ui.chatWith, { who: 'Rani' })} tabIndex={0}>
+      <div className="log" ref={log} role="log" aria-live="polite" aria-label={t(ui.chatWith, { who: 'Rani' })} tabIndex={0}>
         <p className="bubble last"><span className="sr">Rani: </span>{t(end.ask!)}</p>
         {sent?.map(id => <p key={id} className="bubble mine last"><span className="sr">{t(ui.you)}: </span>{t(def.notes[id].text)}</p>)}
         {sent && !answered && <p className="bubble dots" aria-hidden="true"><i /><i /><i /></p>}
@@ -40,7 +40,7 @@ export function AskRani({ now, onReport, focus }: { now: Current; onReport: () =
           ))}
           <div className="reasons-send">
             <span role="status">{t(ui.picked, { n: picked.length })}</span>
-            <button className="btn primary" disabled={picked.length < 2} onClick={() => { play('kirim'); act({ t: 'reasons', ids: picked }, s.turn); }}>{t(ui.send)}</button>
+            <button className="btn primary" disabled={picked.length < 2} onClick={() => { log.current?.focus({ preventScroll: true }); play('kirim'); act({ t: 'reasons', ids: picked }, s.turn); }}>{t(ui.send)}</button>
           </div>
         </fieldset>
       )}

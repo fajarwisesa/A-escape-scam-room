@@ -90,7 +90,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
   const quiet = node.nudge && done && !s.end && !paused && !s.nudged.includes(s.node) ? node.nudge.afterSec : null;
   useCountdown(quiet, quiet !== null, `${s.turn}-${view.app}`, () => go({ t: 'nudge' }));
 
-  const title = useFocusOn<HTMLHeadingElement>(`${viewKey}${s.end ?? ''}${asking}`);
+  const title = useFocusOn<HTMLHeadingElement>(`${viewKey}${answered}${s.end ?? ''}${asking}`);
   const pick = (id: string) => { hideAlerts(); setNoted([]); play('kirim'); go({ t: 'choose', id }); };
   const block = node.block && !s.end ? () => go({ t: 'block' }) : undefined;
   const mayBlock = block && !def.people[talker].saved ? block : undefined;
