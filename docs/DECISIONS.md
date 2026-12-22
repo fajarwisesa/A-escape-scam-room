@@ -1,6 +1,6 @@
 # Keputusan Fase 1: apa yang dibangun ulang
 
-Tanggal: 22 Desember 2026. Status: **usulan, menunggu persetujuan Fajar**. Dasarnya [AUDIT.md](AUDIT.md).
+Tanggal: 22 Desember 2026. Status: **opsi B disetujui Fajar, 22 Desember 2026**. Dasarnya [AUDIT.md](AUDIT.md).
 
 ## Rekomendasi
 
