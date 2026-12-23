@@ -70,18 +70,18 @@ Semua di komputer ini, di tiga mesin browser: Chromium (Chrome, Edge, Android), 
 
 ## 4. Cara merilis
 
-Belum dijalankan. Setelan project Vercel-nya tidak bisa kulihat tanpa login darimu, jadi langkah 2 perlu dicocokkan dulu.
+**Preview** dibuat otomatis oleh Vercel tiap kali branch `rebuild/v2` di-push. Aturannya di `vercel.json` di folder utama: hanya branch itu yang boleh membuat deployment, dan yang dibangun folder `v2`. [Preview tidak mengubah situs production](https://vercel.com/docs/deployments/environments).
 
-1. Login dari folder `C:\dev\cyber-escape`: `vercel login`, lalu `vercel link` ke project yang memegang `edu-scam.vercel.app`. Jangan membuat project baru, karena [deployment pertama project baru selalu langsung production](https://vercel.com/docs/cli/deploy).
-2. Di Vercel, buka Project Settings, Build and Deployment, isi **Root Directory** dengan `v2`. [Berlaku di deployment berikutnya](https://vercel.com/docs/builds/configure-a-build), live tidak berubah. Catat nilai lamanya untuk rollback.
-3. `vercel` tanpa `--prod`. Hasilnya alamat preview, live belum berubah.
-4. Buka preview di HP dan laptop, ikuti daftar di bawah.
+**Belum pasti project mana yang memegang `edu-scam.vercel.app`.** Project Vercel yang tersambung ke repo ini, `a-escape-scam-room`, alamatnya mengalihkan ke `escape-scam-room.app`. Domain itu per 23 Desember 2026 tidak terdaftar, jadi siapa pun bisa membelinya dan menerima pengunjung dari alihan itu. Hapus alihannya di Project Settings, Domains.
+
+1. Buka preview di HP dan laptop, ikuti daftar di bawah.
+2. Cari project Vercel yang memegang `edu-scam.vercel.app`. Lihat di Domains pada project `a-escape-scam-room`. Kalau tidak ada di sana, tanya anggota tim yang dulu men-deploy.
+3. Dari akun itu, di folder `C:\dev\cyber-escape`: `vercel login`, lalu `vercel link` ke project yang memegang `edu-scam`. Jangan membuat project baru, karena [deployment pertama project baru selalu langsung production](https://vercel.com/docs/cli/deploy).
+4. Pastikan Root Directory project-nya kosong, karena `vercel.json` sudah mengarahkan ke `v2`.
 5. Setelah Fajar setuju: `vercel --prod`.
 6. Buka `edu-scam.vercel.app` dan ulangi daftar di bawah.
 
-**Jangan deploy dari `main`.** Isinya versi 21 Juli, tanpa halaman Tim.
-
-**Deploy otomatis dari GitHub dimatikan** lewat `vercel.json` di folder utama, karena Vercel tersambung ke repo ini dan membuat deployment tiap ada push. File itu ikut kalau branch ini digabung ke `main`, jadi `main` juga tidak akan deploy sendiri. Hapus filenya kalau suatu hari mau otomatis lagi. Perintah `vercel` di langkah 3 dan 5 seharusnya tidak terpengaruh, tapi dokumentasinya tidak menyebutkan itu.
+**Jangan deploy dari `main`.** Isinya versi 21 Juli, tanpa halaman Tim. Kalau branch ini digabung ke `main`, `main` tetap tidak deploy sendiri karena aturan di `vercel.json`.
 
 Daftar cek setelah deploy:
 
@@ -106,7 +106,7 @@ Dua hal yang perlu diingat:
 git -C C:\dev\cyber-escape worktree add C:\dev\cyber-escape-v1 827b396
 ```
 
-Kosongkan lagi Root Directory di Vercel, lalu deploy folder `C:\dev\cyber-escape-v1`.
+Deploy folder `C:\dev\cyber-escape-v1` ke project yang sama. Commit itu tidak punya `vercel.json`, jadi Vercel menyajikan file v1 apa adanya.
 
 **Data pemain aman di kedua arah.** v2 menyimpan di `cyberEscape_v2` dan hanya membaca `cyberEscape_v1`, tidak pernah mengubahnya. Setelah rollback, pemain kembali ke progress v1 mereka.
 

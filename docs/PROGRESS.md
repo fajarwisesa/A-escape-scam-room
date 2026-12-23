@@ -64,6 +64,7 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 | 23 Des 2026 | Hasil Fase 6 batch 4, termasuk urutan baru Bab 3 |
 | 23 Des 2026 | Hasil Fase 6 kasus akhir. Lanjut ke Fase 7 tanpa deploy |
 | 23 Des 2026 | Push branch `rebuild/v2` sebagai cadangan, tanpa menyentuh `main` dan tanpa deploy |
+| 23 Des 2026 | Siapkan preview Vercel. Rilis ke situs live tetap menunggu persetujuan |
 
 ## Tertunda
 
@@ -84,7 +85,7 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 
 Catatan dari Fase 7:
 
-- Vercel tersambung ke repo GitHub ini. `vercel.json` di folder utama mematikan deploy otomatisnya, dan setelah push pertama memang tidak ada deployment yang terbuat. Jangan dihapus tanpa izin Fajar.
+- Vercel tersambung ke repo GitHub ini. `vercel.json` di folder utama hanya mengizinkan branch `rebuild/v2` membuat preview, branch lain tidak. Jangan dihapus tanpa izin Fajar. Belum pasti `edu-scam.vercel.app` ada di project itu atau di project lain.
 - `sw.js` dibuat saat build oleh `v2/scripts/offline.ts` dari `v2/src/sw.js`. Versinya dari isi semua file. Halaman selalu diminta ke server dulu, simpanan dipakai kalau server tidak menjawab dalam 4 detik.
 - Tanda `<meta name="cyber-escape" content="2">` di `v2/index.html` jangan dihapus. Kalau halaman dari server tidak membawanya, simpanan offline menganggap situsnya sudah di-rollback dan menghapus dirinya.
 - Mode offline hanya jalan di HTTPS atau localhost. HP yang membuka `npm run playtest` lewat alamat IP tidak mendapatkannya.

@@ -1,3 +1,7 @@
 {
-  "git": { "deploymentEnabled": false }
+  "git": { "deploymentEnabled": { "**": false, "rebuild/v2": true } },
+  "framework": null,
+  "installCommand": "npm ci --prefix v2",
+  "buildCommand": "npm run build --prefix v2",
+  "outputDirectory": "v2/dist"
 }
