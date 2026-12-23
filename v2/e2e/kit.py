@@ -110,7 +110,11 @@ def do(g, s, lang='id'):
         p.locator('.confirm .danger').click()
     elif s['do'] == 'expire':
         if s['channel'] == 'chat': open_chat(g, who)
-        p.locator('.deadline').wait_for(); p.clock.run_for(s['sec'] * 1000 + 1500)
+        line = p.locator('.deadline'); line.wait_for(); first = line.all_inner_texts()
+        for _ in range(20): # pastikan hitungannya sudah jalan sebelum jamnya diloncatkan
+            p.clock.run_for(1000)
+            if line.all_inner_texts() != first: break
+        p.clock.run_for(s['sec'] * 1000 + 500)
     elif s['do'] == 'probe' and s['where'] in ('profil', 'pesan', 'tautan', 'pengirim'):
         if s['where'] == 'profil' and s['channel'] == 'telepon': p.locator('.dock-inbox').click()
         open_chat(g, who)

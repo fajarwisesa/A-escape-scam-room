@@ -1,7 +1,8 @@
 // Satu AudioContext untuk semuanya, dan baru dibuat setelah pemain menyentuh halaman.
 let ctx: AudioContext | undefined;
 let soundOn = true, musicOn = false;
-let gain: GainNode | undefined, loading = false;
+let gain: GainNode | undefined, loading = false, touched = false;
+const ignore = () => {};            // Firefox menolak kalau halamannya sedang ditinggalkan
 
 function context(): AudioContext | undefined {
   try {
@@ -73,21 +74,31 @@ function apply(): void {
   gain?.gain.setTargetAtTime(musicOn ? 0.5 : 0, ctx.currentTime, 0.25);
 }
 
+/** Membuka perangkat suara bisa membekukan halaman sebentar, jadi hanya kalau suaranya memang dipakai. */
+function open(): void {
+  if (!touched || !(soundOn || musicOn)) return;
+  const ac = context();
+  if (ac?.state === 'suspended') ac.resume().catch(ignore);
+}
+
 export function setAudio(sound: boolean, music: boolean): void {
   soundOn = sound;
   musicOn = music;
+  open();
   apply();
 }
 
 export function unlockAudio(): () => void {
-  const no = () => {};              // Firefox menolak kalau halamannya sedang ditinggalkan
-  const go = () => { const ac = context(); if (ac?.state === 'suspended') ac.resume().catch(no); apply(); };
-  const hush = () => { if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(no); };
+  const go = () => { touched = true; open(); apply(); };
+  const hush = () => { if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(ignore); };
+  // Di layar sentuh, browser baru mengizinkan suara saat jari diangkat, jadi pointerdown saja tidak cukup.
   window.addEventListener('pointerdown', go, true);
+  window.addEventListener('click', go, true);
   window.addEventListener('keydown', go, true);
   document.addEventListener('visibilitychange', hush);
   return () => {
     window.removeEventListener('pointerdown', go, true);
+    window.removeEventListener('click', go, true);
     window.removeEventListener('keydown', go, true);
     document.removeEventListener('visibilitychange', hush);
   };

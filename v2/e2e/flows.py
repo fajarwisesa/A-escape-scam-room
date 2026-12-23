@@ -62,7 +62,7 @@ def ganda(b):
 def tanpa_simpan(b):
     ctx = b.new_context(viewport=dict(width=1280, height=800), locale='id-ID'); p = ctx.new_page(); bad = []; p.on('pageerror', lambda e: bad.append(str(e)))
     p.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new DOMException('x','SecurityError')}})"); p.goto(URL)
-    check('menolak menyimpan' in p.locator('.home').inner_text(), 'penyimpanan diblokir: tidak ada pemberitahuan'); p.locator('.big').click(); p.locator('.reply').first.click(timeout=8000); check(not bad, bad); ctx.close()
+    p.locator('.home', has_text='menolak menyimpan').wait_for(timeout=8000); p.locator('.big').click(); p.locator('.reply').first.click(timeout=8000); check(not bad, bad); ctx.close()
     for junk in ('{', 'null', '[]', '{"v":2}', '{"v":2,"current":{"caseId":"x"}}', '{"v":2,"current":{"caseId":"otp","seed":1,"actions":[{"t":"choose","id":"zzz"}]},"cases":{"otp":5},"rank":99}'):
         ctx = b.new_context(); p = ctx.new_page(); bad = []; p.on('pageerror', lambda e: bad.append(str(e))); p.add_init_script("localStorage.setItem('cyberEscape_v2',%s)" % json.dumps(junk)); p.goto(URL + '#rapor'); p.goto(URL + '#main'); p.reload(); p.locator('.big').click(); p.locator('.reply').first.wait_for(); check(not bad, f'simpanan rusak {junk}: {bad}'); ctx.close()
 
@@ -102,6 +102,25 @@ def setelan(b):
     g.tap('Setelan'); g.tap('Hapus progress'); check(g.save()['cases'] != {}, 'terhapus tanpa konfirmasi'); g.tap('Batal'); check(g.save()['cases'] != {}, 'terhapus walau batal'); g.tap('Hapus progress'); p.locator('dialog .danger').click()
     check(g.save()['cases'] == {} and g.save()['settings']['speed'] == 'cepat', 'hapus progress: hasil salah'); p.locator('dialog label', has_text='Kontras tinggi').click(); check('contrast' in p.locator('html').get_attribute('class'), 'kontras tidak aktif')
     check(p.evaluate('document.getAnimations().length') == 0, 'masih ada animasi saat gerak dikurangi'); check(p.locator('video').count() == 0, 'video dimuat saat gerak dikurangi'); check(not g.errors, g.errors); g.close()
+
+def suara(b):
+    # Membuka perangkat suara bisa membekukan halaman sebentar, jadi hanya boleh terjadi kalau suaranya memang dipakai.
+    hitung = "window.__suara=0; { const A=window.AudioContext; window.AudioContext=class extends A { constructor(...a){ super(...a); window.__suara++; } } }"
+    g = Game(b); p = g.page; p.add_init_script(hitung); p.reload(); g.tap('Mulai'); p.locator('.reply').first.wait_for(); p.locator('.reply').first.click(); settle(g)
+    check(p.evaluate('__suara') == 0, 'perangkat suara dibuka padahal suara dan musik mati')
+    if p.evaluate('typeof AudioContext') == 'undefined': print('   (browser ini tidak punya fitur suara, sisanya dilewati)'); g.close(); return
+    p.goto(URL); g.tap('Setelan') # musik hanya diputar di luar kasus
+    with p.expect_response('**/music.mp3'): p.locator('dialog label', has_text='Musik').click()
+    check(p.evaluate('__suara') == 1, 'musik dinyalakan tapi perangkat suara tidak dibuka'); check(not g.errors, g.errors); g.close()
+    g = Game(b, sound=True); p = g.page; p.add_init_script(hitung); p.reload(); check(p.evaluate('__suara') == 0, 'suara dibuka sebelum disentuh'); g.tap('Mulai'); p.locator('.reply').first.wait_for(); check(p.evaluate('__suara') == 1, 'suara menyala tapi tidak dibuka'); check(not g.errors, g.errors); g.close()
+
+    # Di layar sentuh, browser baru mengizinkan suara saat jari diangkat. Aturannya ditiru di sini, karena browser tes tidak menerapkannya.
+    if BROWSER != 'chromium': return
+    save = dict(v=2, settings={**SETTINGS, 'sound': True}, cases={}, rank=0, v1=[], current=dict(caseId='otp', seed=1, retry=False, actions=[]))
+    for where, tombol in (('', '.big'), ('#main', '.reply')): # dari Beranda, dan saat membuka ulang di tengah kasus
+        g = Game(b, size=(375, 667), save=save, path=where); p = g.page
+        p.add_init_script("{ const A=window.AudioContext, sah=()=>{ const e=window.event; return !!e && (['click','touchend','pointerup','keydown','mousedown'].includes(e.type) || e.type==='pointerdown'&&e.pointerType==='mouse'); }; window.AudioContext=class extends A { constructor(...a){ super(...a); window.__ac=this; this.boleh=sah(); } get state(){ return this.boleh?'running':'suspended'; } resume(){ this.boleh||=sah(); return super.resume(); } } }"); p.reload()
+        p.locator(tombol).first.tap(); settle(g); check(p.evaluate('__ac.state') == 'running', f'suara belum jalan setelah sentuhan pertama di HP {where}'); g.close()
 
 def jaringan(b):
     ctx = b.new_context(); p = ctx.new_page(); seen = []; p.on('request', lambda r: seen.append(r.url)); p.goto(URL); p.wait_for_timeout(800); p.locator('.big').click(); p.locator('.reply').first.wait_for()
@@ -350,7 +369,7 @@ def progress_lama(b):
     old = json.dumps(dict(settings=dict(sound=False, music=False, dim=True, motion=True, speed='fast', lang='en'), cases={k: dict(cleared=True, score=100) for k in OLD[1] + OLD[2]}, achievements={}))
     ctx = b.new_context(service_workers='block'); p = ctx.new_page(); bad = []; p.on('pageerror', lambda e: bad.append(str(e)))
     p.add_init_script("if(!sessionStorage.t){sessionStorage.t=1;localStorage.setItem('cyberEscape_v1',%s)}" % json.dumps(old)); p.goto(URL + '#rapor')
-    check(p.locator('html').get_attribute('lang') == 'en' and 'contrast' in p.locator('html').get_attribute('class'), 'setelan lama tidak terbawa')
+    p.locator('html.contrast[lang=en]').wait_for(timeout=8000); p.locator('.case-list.open').wait_for(timeout=8000) # setelan lama terbawa
     n = p.locator('.case-list.open li').count(); check(n == 7 and p.locator('.case-list.open', has_text='The Dream Job').count() == 1, f'Bab 1 sampai 3 seharusnya terbuka, kecuali yang ceritanya menyambung: {n}'); check(p.locator('.case-list.open', has_text="Mum’s Call").count() == 0, 'kasus akhir ikut terbuka')
     check(p.evaluate("localStorage.getItem('cyberEscape_v1')") == old, 'data versi lama berubah'); check(not bad, bad); ctx.close()
 
@@ -402,7 +421,7 @@ def offline(b):
         check(p.evaluate('navigator.serviceWorker.getRegistrations().then(r => r.length)') == 0, 'pekerja offline v2 masih terpasang setelah rollback'); check(json.loads(p.evaluate('localStorage.cyberEscape_v2'))['current']['caseId'] == 'otp', 'progress v2 hilang saat rollback'); stop(s)
     finally: ctx.close(); shutil.rmtree(home, ignore_errors=True)
 
-ALL = dict(akhir=akhir, email=email, pasang=pasang, kerja=kerja, lirih=lirih, lemot=lemot, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, semua_kasus=semua_kasus, progress_lama=progress_lama, offline=offline, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
+ALL = dict(akhir=akhir, email=email, pasang=pasang, kerja=kerja, lirih=lirih, lemot=lemot, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, suara=suara, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, semua_kasus=semua_kasus, progress_lama=progress_lama, offline=offline, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
 def run(b):
     ok = True
     for name in sys.argv[1:] or ALL:
