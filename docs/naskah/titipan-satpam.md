@@ -1,6 +1,6 @@
 # Naskah: Titipan di Satpam (Left with Security)
 
-Tanggal: 22 Desember 2026. Status: **disetujui Fajar, 22 Desember 2026**, dan sudah dipakai di game. Bab 1, selingan. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 22 Desember 2026. Status: **disetujui Fajar, 22 Desember 2026**, dan sudah dipakai di game. Bab 1, selingan. Jam di HP saat mulai: 19.42. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/satpam.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 

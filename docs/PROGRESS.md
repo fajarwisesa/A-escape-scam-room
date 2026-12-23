@@ -2,7 +2,7 @@
 
 Baca file ini dulu di awal tiap sesi.
 
-**Fase sekarang:** Fase 6, GERBANG batch 3. Batch 1 dan 2 disetujui. Batch 3 (premium, patungan, kerja) selesai dibuat dan menunggu persetujuan Fajar. Bab 2 lengkap, Bab 3 baru terisi satu kasus. Belum online.
+**Fase sekarang:** Fase 6, GERBANG batch 4. Batch 1 sampai 3 disetujui. Batch 4 (ai, ibu, lemot) selesai dibuat dan menunggu persetujuan Fajar. Ketiga bab lengkap, tinggal kasus akhir. Belum online.
 **Diperbarui:** 23 Desember 2026
 
 ## Ruang kerja
@@ -22,8 +22,9 @@ Baca file ini dulu di awal tiap sesi.
 - [ ] Fase 5: **ditunda, bukan lulus.** Lembar playtest sudah jadi, hasil dan revisi belum ada.
 - [x] Fase 6 batch 1: `resi`, `diamond`, `satpam`, disetujui.
 - [x] Fase 6 batch 2: `verifikasi`, `login` (sah), `beku`, disetujui.
-- [ ] Fase 6 batch 3: `premium`, selingan `patungan` (sah), `kerja`. Naskahnya di [docs/naskah](naskah/), menunggu persetujuan.
-- [ ] Sisa Fase 6: `ai`, `lemot`, dan selingan `ibu` di Bab 3, lalu kasus akhir `telepon-ibu`.
+- [x] Fase 6 batch 3: `premium`, selingan `patungan` (sah), `kerja`, disetujui.
+- [ ] Fase 6 batch 4: `ai`, selingan `ibu` (sah), `lemot` (pemulihan). Naskahnya di [docs/naskah](naskah/), menunggu persetujuan.
+- [ ] Sisa Fase 6: kasus akhir `telepon-ibu`.
 
 ## Cara menjalankan v2
 
@@ -58,6 +59,7 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 | 22 Des 2026 | Lanjut ke Fase 6 tanpa menunggu hasil playtest |
 | 22 Des 2026 | Hasil Fase 6 batch 1 |
 | 23 Des 2026 | Hasil Fase 6 batch 2 |
+| 23 Des 2026 | Hasil Fase 6 batch 3 |
 
 ## Tertunda
 
@@ -72,10 +74,21 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 
 ## Langkah berikutnya
 
-1. Tunggu persetujuan batch 3. Kalau disetujui, ubah status naskahnya di `v2/scripts/cerita.ts`, lalu `npm run naskah`.
-2. Batch 4: AI Best Friend, Slow Phone, dan selingan Ibu ganti nomor. Dengan itu Bab 3 lengkap.
-3. Kasus akhir, yang butuh `needs: { trail }`. Tipenya sudah ada, isinya belum dibuat di engine.
+1. Tunggu persetujuan batch 4. Kalau disetujui, ubah status naskahnya di `v2/scripts/cerita.ts`, lalu `npm run naskah`.
+2. Kasus akhir `telepon-ibu`, yang butuh `needs: { trail }`. Tipenya sudah ada, isinya belum dibuat di engine.
+3. Fase 7: QA dan rilis. Deploy hanya setelah Fajar setuju.
 4. Hasil playtest: isi bagian Hasil di `docs/playtest/README.md` begitu dikirim. Jangan mengarang reaksi pemain.
+
+Catatan dari batch 4:
+
+- Urutan Bab 3 diubah: selingan Ibu datang setelah Lirih (`after: 'ai'`). Alasannya di GAME_DESIGN bagian 3. Dream Job, Lirih, dan HP Lemot bisa dimainkan dalam urutan apa pun.
+- Jam di HP sekarang ikut cerita lewat `clock` di data kasus: Lirih 23.08, Ibu 16.24, HP Lemot 20.51. Yang lain tetap 19.42.
+- `offline` di satu titik berarti internet HP mati: tanda "Tanpa internet" muncul dan semua app resmi tidak bisa dibuka. `locked` di satu pengecekan berarti app resmi baru sampai layar masuk.
+- Di `lemot` tidak ada penipu yang bicara, jadi rapornya memakai judul "Di sini kamu keliru" (`slipTitle` di `v2/src/phone/view.ts`).
+- Pemberi pinjaman di ending rugi Lirih fiktif (TALANG RAYA). Namanya belum dicek ke daftar OJK.
+- Tombol di layar masuk app bank (`locked`) langsung jalan. Tombol app lain selalu minta dipastikan, dan `v2/e2e/plan.ts` mengikuti aturan itu lewat `sure`.
+- Nama "Sahabat Lirih" dipilih karena `sahabatlirih.id` dan `.com` belum terdaftar saat dicek 23 Desember 2026. `lirih.id` sudah milik orang lain, jadi jangan dipakai.
+- Urutan "telepon bank dari HP lain" masuk akal, tapi tidak disebut persis begitu di sumber yang dibaca. Sumbernya menyebut matikan internet dulu.
 
 Catatan dari batch 3:
 
@@ -83,7 +96,6 @@ Catatan dari batch 3:
 - Uang yang keluar di ending aman tidak dihitung hilang, dan untung kecil dari penipu tidak membuat angkanya minus (`merge` di `v2/src/engine/score.ts`).
 - `patungan` bernilai penuh hanya kalau pemain bertanya ke Rani atau Bimo. Cerita dan struk dari Laras sendiri sengaja tidak cukup.
 - Di `kerja`, uang Rp20.000 dari penipu sengaja dibuat sungguhan. Itu inti kasusnya.
-- Belum ditentukan: sesudah Dream Job, sisa Bab 3 belum ada, jadi pemain kembali ke Beranda tanpa pesan baru.
 - Kasus baru cukup didaftarkan di `v2/e2e/semua.py` supaya semua tombolnya ikut ditekan.
 - Pemeriksa naskah sekarang menolak tombol blokir yang tidak pernah bisa ditekan. Ini ketahuan di dasbor `kerja`.
 - Kalau tes browser gagal dengan `ERR_NETWORK_CHANGED`, jaringan komputernya yang berganti. Ulangi bagian itu saja.

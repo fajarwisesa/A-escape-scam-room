@@ -1,6 +1,6 @@
 # Naskah: Pembekuan E-Money (The E-Money Freeze)
 
-Tanggal: 22 Desember 2026. Status: **disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game. Bab 2, kasus dalam. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 22 Desember 2026. Status: **disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game. Bab 2, kasus dalam. Jam di HP saat mulai: 19.42. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/beku.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 

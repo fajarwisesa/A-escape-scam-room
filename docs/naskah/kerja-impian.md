@@ -1,6 +1,6 @@
 # Naskah: Kerja Impian (The Dream Job)
 
-Tanggal: 23 Desember 2026. Status: sudah dipakai di game, **menunggu persetujuan Fajar**. Bab 3, kasus dalam. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 23 Desember 2026. Status: **disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game. Bab 3, kasus dalam. Jam di HP saat mulai: 19.42. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/kerja.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 

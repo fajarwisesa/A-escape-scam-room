@@ -59,12 +59,14 @@ Bab tuntas --> ringkasan bab --> bab berikutnya --> kasus akhir --> rapor akhir
 | | Free Premium Game | Pendek | Temannya memang asli, dan sudah memakainya sejak kemarin | Buka app game, lihat harga aslinya | Situs |
 | | *Selingan: tagihan patungan* | Sah | Orang minta uang lewat chat | Telepon Rani | – |
 | **3. Orang Baik** | Dream Job | Dalam | Mengaku dari Kurir Kilau, dan tugas pertama benar-benar dibayar | Telepon Kurir Kilau | Rekening, situs |
-| | AI Best Friend | Dalam | Ia ingat cerita Dira dan selalu ada | Telepon Rani, yang pernah memakai app itu | Data |
-| | Slow Phone | Pendek, **pemulihan** | Ingin buru-buru membuka app bank | Pinjam HP Rani, telepon bank | Data |
+| | AI Best Friend | Dalam | Ia ingat cerita Dira dan selalu ada | Telepon Rani, yang pernah memakai app itu | Data, situs |
 | | *Selingan: Ibu ganti nomor* | Sah | Persis pola "mama minta pulsa" | Telepon nomor lama Ibu | – |
+| | Slow Phone | Pendek, **pemulihan** | Ingin buru-buru membuka app bank | Pinjam HP Rani, telepon bank | Data |
 | **Akhir** | Telepon Ibu | Dalam | Kamu panik karena waktunya sempit | Semua yang sudah dipelajari | Memakai semua jejak |
 
 **Kasus akhir.** Seseorang memakai nama dan data Dira untuk meminta uang ke Ibu. Ibu sudah membuka app bank. Setiap jejak yang kamu simpan membuka satu kalimat yang bisa meyakinkannya, misalnya "Rekening itu juga yang nipu aku kemarin, Bu". Tanpa jejak, Ibu masih bisa diselamatkan, tapi lebih sulit.
+
+**Urutan Bab 3 (diubah 23 Desember 2026).** Selingan Ibu ganti nomor sekarang menunggu kasus Lirih, bukan muncul paling akhir. Di kasus Lirih pemain baru tahu orang bisa mengaku sebagai keluarga, jadi curiga berlebihan paling mungkin terjadi tepat sesudahnya.
 
 Tiap jenis jejak muncul di minimal dua kasus, jadi terlewat satu tidak berarti hilang selamanya.
 
@@ -78,7 +80,8 @@ Tiap jenis jejak muncul di minimal dua kasus, jadi terlewat satu tidak berarti h
 | E-Money Freeze | Lembut, menenangkan, memuji, membagi permintaannya jadi langkah kecil |
 | Free Premium Game | Tidak ada penipu yang bicara. Nando jujur dan cuma meneruskan, halaman unduhannya yang sudah menyiapkan alasan |
 | Dream Job | Ramah, sabar, memuji setiap keraguan, dan menyiapkan alasan sebelum pemain sempat mengecek |
-| AI Best Friend | Hangat, bertanya terus, tidak pernah memaksa |
+| AI Best Friend | Hangat, bertanya terus, tidak pernah memaksa. Kalau ditolak ia mengalah, lalu datang lagi dengan alasan lain |
+| Slow Phone | Tidak ada penipu yang bicara. Yang mendesak pertanyaan Rani dan notifikasi bank |
 
 ## 4. Wireframe
 
@@ -315,6 +318,7 @@ export interface CaseDef {
   start: string;
   saldo: number;                    // saldo awal di tempat uang yang dipertaruhkan
   purse?: 'rona';                   // tempatnya. Kosong: Bank Arunika
+  clock?: number;                   // jam mulai di HP, dalam menit sejak tengah malam. Kosong: 19.42
   people: Record<string, { name: Txt; handle: string; saved: boolean; logo?: Logo; group?: true }>;
   notes: Record<string, Note>;
   probes: Probe[];
@@ -345,6 +349,7 @@ export interface Node {
   block?: { go: Go; slip?: Txt; fx?: { saldo: number } }; // blokir, tutup, atau hapus emailnya. Wajib, kecuali pengirimnya kontak tersimpan
   pressure?: { sec: number; go: Go };
   nudge?: { afterSec: number; msg: Msg };
+  offline?: true;                   // internet HP sedang mati: app resmi tidak bisa dibuka, telepon tetap bisa
 }
 export interface Choice {
   id: string;
@@ -366,6 +371,7 @@ export interface Probe {
   notes: string[];
   check: 'sendiri' | 'resmi';       // resmi: lewat jalur yang tidak dikendalikan pengirimnya
   from?: string[];                  // kosong: tersedia sepanjang kasus
+  locked?: true;                    // app resmi: baru layar masuknya, jadi saldo dan tombol biasanya tidak tampil
 }
 export interface Ending {
   result: 'aman' | 'nyaris' | 'salahTuduh' | 'rugi';
@@ -411,6 +417,8 @@ Aku sengaja merusak contoh kasus dengan 10 cara, dan semuanya tertangkap. Panjan
 | DANA | **Dompet Rona** | Tidak muncul di pencarian. `.id` dan `.com` belum terdaftar |
 | J&J Express | **Kurir Kilau** | Tidak muncul di pencarian. `.co.id` dan `.com` belum terdaftar |
 | Free Fire | **Arena Senja** | Tidak muncul di pencarian. `.com` belum terdaftar |
+| App AI teman curhat | **Sahabat Lirih** | `.id` dan `.com` belum terdaftar. `lirih.id` milik orang lain, jadi tidak dipakai |
+| Pemberi pinjaman | **Talang Raya** | Belum dicek |
 | WhatsApp, Telegram, Gmail, Chrome | Pesan, Email, Browser | Nama umum, tanpa merek |
 
 Usulan lamaku di audit, Kabarin dan SakuKita, batal. [Kabarin](https://apps.apple.com/mx/app/kabarin/id6749665208) aplikasi sungguhan, dan SakuKita terlalu dekat dengan Sakuku milik BCA. Daftar resmi OJK dan pangkalan data merek **belum dicek**.

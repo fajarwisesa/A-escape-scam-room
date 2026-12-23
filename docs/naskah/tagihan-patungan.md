@@ -1,6 +1,6 @@
 # Naskah: Tagihan Patungan (Splitting the Bill)
 
-Tanggal: 23 Desember 2026. Status: sudah dipakai di game, **menunggu persetujuan Fajar**. Bab 2, selingan. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 23 Desember 2026. Status: **disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game. Bab 2, selingan. Jam di HP saat mulai: 19.42. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/patungan.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 
