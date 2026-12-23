@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'vitest';
+import { cases } from '../src/cases/index.ts';
 import { otp } from '../src/cases/otp.ts';
 import { replay } from '../src/engine/engine.ts';
 import type { Action } from '../src/engine/engine.ts';
 import { clock, rupiah } from '../src/i18n.ts';
-import { foundNotes, threads, waitBefore, strangerText } from '../src/phone/view.ts';
+import { foundNotes, phoneTime, storyTime, threads, waitBefore, strangerText } from '../src/phone/view.ts';
 
 const run = (...ids: string[]) => replay(otp, ids.map((id): Action => ({ t: 'choose', id })))!;
 
@@ -37,6 +38,32 @@ describe('jeda antar pesan', () => {
     expect(w('cepat')).toBeLessThan(w('normal'));
     expect(w('normal')).toBeLessThan(w('santai'));
     expect(w('santai')).toBeLessThanOrEqual(4000);
+  });
+});
+
+describe('jam di layar akhir', () => {
+  const blok = replay(otp, [{ t: 'choose', id: 'jadi' }, { t: 'block' }])!;
+  const jam = (m: number) => clock(0, 'id', m);
+  test('ikut lompat ke waktu di cerita, bersamaan dengan tulisannya', () => {
+    expect(blok.end && otp.endings[blok.end].after[0].text.id).toBe('Besok paginya, 06.12');
+    expect(jam(phoneTime(otp, blok, false))).toBe('19.44');
+    expect(jam(phoneTime(otp, blok, true))).toBe('06.12');
+  });
+  test('membalas Rani menambah satu menit dari waktu di cerita', () => {
+    expect(jam(phoneTime(otp, { ...blok, turn: blok.turn + 1, reasons: ['a', 'b'] }, true))).toBe('06.13');
+  });
+  test('tanpa lompatan waktu, jamnya tetap menghitung langkah', () => {
+    const c = { ...otp, endings: { ...otp.endings, [blok.end!]: { ...otp.endings[blok.end!], after: [] } } };
+    expect(jam(phoneTime(c, blok, true))).toBe('19.44');
+  });
+  const heads = cases.flatMap(c => Object.entries(c.endings).flatMap(([id, e]) => e.after.filter(m => m.kind === 'judul').map(m => ({ at: `${c.id}/${id}`, m, time: storyTime(c, id) }))));
+  test('tiap tulisan waktu di ending terbaca, dan jamnya sama di kedua bahasa', () => {
+    expect(heads.length).toBe(19);
+    for (const { at, m, time } of heads) {
+      expect(time, at).toBeDefined();
+      expect(m.text.id, at).toContain(clock(0, 'id', time));
+      expect(m.text.en, at).toContain(clock(0, 'en', time));
+    }
   });
 });
 

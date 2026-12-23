@@ -6,7 +6,8 @@ const t = (id: string, en: string): Txt => ({ id, en });
 export const rupiah = (n: number, lang: Lang): string => 'Rp' + n.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US');
 
 /** Jam di HP Dira. Bertambah semenit tiap kali pemain melakukan sesuatu. */
-export function clock(turn: number, lang: Lang, start = 19 * 60 + 42): string {
+export const START = 19 * 60 + 42; // jam mulai kasus yang tidak menentukan jamnya sendiri
+export function clock(turn: number, lang: Lang, start = START): string {
   const m = start + turn;
   return [Math.floor(m / 60) % 24, m % 60].map(n => String(n).padStart(2, '0')).join(lang === 'id' ? '.' : ':');
 }

@@ -5,7 +5,7 @@ import type { Entry, GameState } from '../engine/engine.ts';
 import type { CaseDef, Msg, Trail, Txt } from '../engine/schema.ts';
 import { average, chapterDone, RANK_MIN, RANKS, TRAILS, trailsOf } from '../engine/score.ts';
 import type { CaseRecord } from '../engine/score.ts';
-import { TRAIL, ui } from '../i18n.ts';
+import { START, TRAIL, ui } from '../i18n.ts';
 import type { Settings } from '../store/save.ts';
 
 /** Isi Catatan: hanya yang ditemukan pemain dengan mengecek sendiri. Tanda lain baru muncul saat Rani bertanya. */
@@ -18,6 +18,18 @@ export const slipTitle = (c: Pick<CaseDef, 'truth'>): Txt => (c.truth === 'penip
 
 /** Akun media sosial bukan nomor, jadi kalimat peringatannya dibedakan. */
 export const strangerText = (p: { handle: string; group?: true }): Txt => (p.group ? ui.strangeGroup : p.handle.startsWith('@') ? ui.strangeAccount : ui.strangers);
+
+/** Waktu di tulisan pembuka ending ("Besok paginya, 06.12"), dalam menit. Dibaca dari tulisannya, supaya jam dan cerita tidak bisa berbeda. */
+export function storyTime(c: CaseDef, end: string): number | undefined {
+  const [, h, m] = c.endings[end].after.find(x => x.kind === 'judul')?.text.id.match(/(\d\d)\.(\d\d)$/) ?? [];
+  return h ? Number(h) * 60 + Number(m) : undefined;
+}
+
+/** Jam HP dalam menit: satu menit tiap langkah. `jumped`: tulisan waktunya sudah tampil, jadi jamnya ikut lompat. */
+export function phoneTime(c: CaseDef, s: GameState, jumped: boolean): number {
+  const told = jumped && s.end ? storyTime(c, s.end) : undefined;
+  return told === undefined ? (c.clock ?? START) + s.turn : told + (s.reasons ? 1 : 0);
+}
 
 export interface Thread { id: string; last: Entry; index: number }
 

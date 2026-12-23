@@ -16,7 +16,7 @@ import { Page, Peek } from './Page.tsx';
 import { Bar, Frame } from './parts.tsx';
 import type { Menu } from './parts.tsx';
 import { Call, Chat } from './Talk.tsx';
-import { canBlock, foundNotes, preview, threads } from './view.ts';
+import { canBlock, foundNotes, phoneTime, preview, threads } from './view.ts';
 
 type View =
   | { app: 'inbox' } | { app: 'chat'; id: string } | { app: 'profile'; id: string } | { app: 'call' } | { app: 'page' } | { app: 'peek'; id: string }
@@ -35,6 +35,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
   const [view, setView] = useState<View>(stage === 'chat' ? { app: 'chat', id: resumed ? talker : s.log[0].thread } : { app: stage }); // kasus baru dibuka dari pesan pertamanya, yang bisa berupa email
   const [answered, setAnswered] = useState(onCall);
   const [asking, setAsking] = useState(false);
+  const [jumped, setJumped] = useState(false); // ceritanya sudah lompat ke "Besok paginya"
   const ringing = onCall && !answered;
   const { shown, done, typing, skip } = usePlayback(s.log, resumed ? s.log.length : 1, save.settings.speed, ringing || Boolean(s.end));
   const go = useCallback((a: Action) => act(a, s.turn), [act, s.turn]);
@@ -105,9 +106,10 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
   const mood = node.pressure && !ringing ? 'press' : 'calm';
 
   if (s.end) {
+    const time = phoneTime(def, s, jumped);
     return (
-      <Frame turn={s.turn} start={def.clock} className="solo" menu={menu}>
-        {asking ? <AskRani now={now} focus={title} onReport={onReport} /> : <After now={now} focus={title} onAsk={() => setAsking(true)} onReport={onReport} />}
+      <Frame turn={0} start={time} className="solo" menu={menu}>
+        {asking ? <AskRani now={now} focus={title} onReport={onReport} /> : <After now={now} time={time} onJump={() => setJumped(true)} focus={title} onAsk={() => setAsking(true)} onReport={onReport} />}
       </Frame>
     );
   }

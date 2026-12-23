@@ -1,4 +1,5 @@
 """Menekan setiap tombol di naskah lewat browser: python e2e/cover.py <kasus> <id|en> [bagian jumlah_bagian]"""
+import re
 from kit import *
 
 id, lang = sys.argv[1], sys.argv[2]
@@ -17,8 +18,13 @@ def play(b, i, plan):
         want = rp(plan['saldo'])
         p.locator('.after-next, .after .icon-btn').wait_for()
         if want not in p.locator('.after-balance').inner_text(): bad.append(f'saldo {p.locator(".after-balance").inner_text()!r}, seharusnya {want}')
+        # Jam besar dan jam di baris atas ikut waktu di cerita, juga setelah chat Rani dibuka.
+        status = lambda: p.locator('.phone-status span').first.text_content()
+        told = re.search(r'\d\d[.:]\d\d', p.locator('.after-time').inner_text()) if p.locator('.after-time').count() else None
+        if told and not (p.locator('.after-clock').inner_text() == status() == told[0]): bad.append(f'jam {p.locator(".after-clock").inner_text()} dan {status()}, ceritanya {told[0]}')
         if plan['ask']:
             at = 'rani'; p.locator('.after .alert-open').last.click()
+            if told and status() != told[0]: bad.append(f'jam di chat Rani {status()}, ceritanya {told[0]}')
             for k in (0, 1): p.locator('.reasons label').nth(k).click()
             p.locator('.reasons .primary').click(); p.clock.run_for(3000); p.locator('.replies .primary').click()
         else: p.locator('.after-next').click()
