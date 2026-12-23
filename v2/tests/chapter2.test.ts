@@ -131,8 +131,8 @@ test('uang yang dipertaruhkan di login dan beku ada di Dompet Rona, bukan di ban
 
 test('Bab 2 berurutan: palsu, asli yang mirip, lalu palsu yang memanfaatkan yang asli', () => {
   const done = ['otp', 'resi', 'diamond', 'satpam'], ids = () => available(Object.fromEntries(done.map(id => [id, rec(70)]))).map(c => c.id);
-  for (const id of ['verifikasi', 'login', 'beku']) { expect(ids()).toEqual([id]); done.push(id); }
-  expect(ids()).toEqual([]);
+  for (const id of ['verifikasi', 'login', 'beku']) { expect(ids()[0]).toBe(id); done.push(id); }
+  expect(ids()).not.toContain('beku');
 });
 
 test('Cepat Sadar tidak diberikan karena salah menuduh pesan yang asli', () => {

@@ -1,5 +1,5 @@
 // Bagian dokumen naskah yang ditulis tangan. Selebihnya diambil dari data kasus oleh naskah.ts.
-export interface Story { file: string; en: string; status: string; intro: string; tempt: string; style: string; heads: Record<string, string>; map: string; play: string; picks: [string, string]; about: string }
+export interface Story { file: string; en: string; date?: string; status: string; intro: string; tempt: string; style: string; heads: Record<string, string>; map: string; play: string; picks: [string, string]; about: string }
 
 export const stories: Record<string, Story> = {
   otp: {
@@ -76,7 +76,7 @@ Kapan saja: telepon Kurir Kilau, pos satpam, atau Ibu`,
     play: 'nomor ?telpos oke', picks: ['', ''], about: 'Jalur dengan nilai penuh',
   },
   verifikasi: {
-    file: 'email-verifikasi', en: 'The Verification Email', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    file: 'email-verifikasi', en: 'The Verification Email', status: '**disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game',
     intro: 'Akun Bimo baru kembali setelah dibajak lewat tautan diamond. Malamnya Dira dan Bimo mendapat email yang sama: akun yang belum diverifikasi akan dihapus. Bimo yang asli panik dan mau mengisi passwordnya. Kali ini pemain harus menjaga dua akun.',
     tempt: 'emailnya menyebut kejadian yang baru saja dialami pemain, rapi, dan malah memperingatkan soal penipuan. Bimo juga mendesak, dan ia bukan penipu. Ia cuma takut. Kalau pemain melarang tanpa bukti, Bimo bertanya "tau dari mana?".',
     style: '**Gaya penipunya:** resmi dan tenang, seperti petugas keamanan. Ia tidak pernah membalas, karena email cuma satu arah. Yang mendesak pemain justru temannya sendiri.',
@@ -96,7 +96,7 @@ Kapan saja: hapus emailnya, atau ganti password lewat app setelah terisi`,
     play: 'ikut masuk aneh ganti', picks: ['larang', 'nasihat'], about: 'Jalur "hampir ketipu"',
   },
   login: {
-    file: 'peringatan-login', en: 'The Login Alert', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    file: 'peringatan-login', en: 'The Login Alert', status: '**disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game',
     intro: 'Besoknya masuk email lagi, kali ini dari Dompet Rona: ada HP lain yang masuk ke akun Dira dari Medan. Bentuknya mirip sekali dengan email palsu kemarin, dan Bimo sudah kapok sampai menghapus semua emailnya. Padahal yang ini **asli**, dan uang Dira benar-benar terancam.',
     tempt: 'pemain baru saja belajar bahwa email seperti ini palsu. Kasus ini menunjukkan bahwa "curigai semuanya" juga bisa merugikan. Yang menyelamatkan adalah mengecek di app, dan caranya sama untuk pesan asli maupun palsu.',
     style: '**Gaya emailnya:** sama rapinya dengan yang palsu. Bedanya, ia menyebut apa yang terjadi dan jam berapa, lalu tidak minta password atau kode. **Bimo** mendorong ke arah yang salah, dengan niat baik.',
@@ -114,7 +114,7 @@ Menghapus emailnya, dari titik mana pun:
     play: 'satu beda hapus saldo', picks: ['app', 'sapaan'], about: 'Jalur "hampir terlambat"',
   },
   beku: {
-    file: 'pembekuan-emoney', en: 'The E-Money Freeze', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    file: 'pembekuan-emoney', en: 'The E-Money Freeze', status: '**disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game',
     intro: 'HP asing di Medan sudah dikeluarkan. Malam berikutnya "Mita dari Dompet Rona" menghubungi Dira. Ia tahu soal Medan dan jam 19.40, dan mengabarkan bahwa akun Dira akan dibekukan. Supaya uangnya tidak ikut beku, ia menawarkan "Dompet Aman".',
     tempt: 'peringatan kemarin memang asli, jadi yang ini terasa seperti lanjutannya. Mita tahu detailnya, sabar, dan tidak memaksa. Ia membagi permintaannya jadi dua langkah kecil, dan mengakui kekhawatiran pemain sebelum menjawabnya.',
     style: '**Gaya Mita:** lembut, "Tenang ya, Kak", "kita", dan memuji. Ini kebalikan Hendra yang galak. Tapi kalimat "jangan cerita ke siapa-siapa dulu, termasuk keluarga" sama persis dengan Hendra, dan itu jejaknya.',
@@ -131,5 +131,57 @@ Mengirim uang, dari titik mana pun setelah tenang:
 
 Kapan saja: blokir, telepon Dompet Rona, telepon Rani, buka app`,
     play: 'beres uang orang kirim kokpin bekukan', picks: ['pin', 'tahu'], about: 'Jalur "hampir ketipu"',
+  },
+  premium: {
+    file: 'premium-gratis', en: 'The Free Premium Game', date: '23 Desember 2026', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    intro: 'Nando membagikan versi berbayar Arena Senja, gratis, ke grup Skuad Mabar. Kali ini akunnya tidak dibajak: itu memang Nando, dan ia sungguh percaya barangnya aman. Syaratnya satu, pelindung HP harus dimatikan dulu. Aplikasinya memang jalan, lalu mulai menekan tombol sendiri.',
+    tempt: 'di kasus diamond, pemain belajar memastikan apakah temannya asli. Di sini jawabannya "ya, asli", dan itu tidak cukup. HP Nando juga baik-baik saja sejak kemarin, dan Bimo menunggu pemain memasang duluan.',
+    style: '**Gaya Nando:** santai, bangga, sedikit mengejek yang takut. Ia bukan penipu. **Halaman unduhannya** pendek dan percaya diri, dan sudah menyiapkan alasan kalau HP memberi peringatan. **Pelindung HP** satu-satunya yang mengatakan apa adanya.',
+    heads: { bagi: 'Nando membagikan tautannya', syarat: 'Pelindung HP harus mati', ragu: '"Takut amat"', web: 'Halaman unduhan', pelindung: 'Peringatan dari HP', balik: 'Batal memasang', jalan: 'Skinnya terbuka, uangnya keluar', cabut: '"Hapus appnya aja ya?"' },
+    map: `bagi -> syarat -> ragu --+-- sudah mengecek, "Hapus, Nan" --> ending aman (bisa juga dari syarat)
+                         +-- "Terserah kalian" -------------> ending diam
+
+Membuka tautannya, dari titik mana pun:
+   web --+-- tutup ---> balik --> ending aman / diam
+         +-- unduh ---> pelindung --+-- batalkan ---> balik
+                                    +-- matikan ----> jalan
+
+jalan --+-- "Kepanasan kali" -------------> ending rugi
+        +-- bekukan atau telepon bank ----> ending sempat
+        +-- memberi tahu Nando --> cabut --> ending sempat / separuh`,
+    play: 'mana ikut unduh matikan sadar bank', picks: ['keluar', 'jalan'], about: 'Jalur "hampir ketipu"',
+  },
+  patungan: {
+    file: 'tagihan-patungan', en: 'Splitting the Bill', date: '23 Desember 2026', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    intro: 'Nomor asing mengaku Laras, menagih Rp85.000 untuk nonton hari Sabtu, dan minta dikirim ke Dompet Rona atas nama orang. Tagihannya **benar**: kartu Rani gagal di bioskop, jadi Laras yang membayar untuk berempat. Rani lupa bilang.',
+    tempt: 'setelah Mita, "minta uang ke nama orang" terasa seperti bukti yang cukup. Selingan ini menunjukkan bahwa ciri itu cuma alasan untuk mengecek. Ini juga melengkapi selingan satpam, yang sah karena tidak minta apa-apa. Laras minta uang, dan tetap sah.',
+    style: '**Gaya Laras:** ramah, agak malu menagih, banyak huruf dobel. Bedanya dengan Mita dan Hendra: ia sendiri yang menyuruh pemain bertanya ke Rani.',
+    heads: { tagih: 'Laras menagih', jelas: '"Laras yang mana?"' },
+    map: `tagih --+-- membayar, sudah tanya Rani atau Bimo --> ending lunas
+        +-- membayar, belum tanya siapa pun ------> ending asal
+        +-- "Laras yang mana?" --> jelas ---------> ending lunas / asal / salah
+        +-- menuduh atau memblokir ---------------> ending salah
+
+Kapan saja: telepon Rani atau Bimo`,
+    play: 'siapa ?telrani bayar', picks: ['', ''], about: 'Jalur dengan nilai penuh',
+  },
+  kerja: {
+    file: 'kerja-impian', en: 'The Dream Job', date: '23 Desember 2026', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    intro: 'Uang kos Dira naik, dan ia sedang mencari kerja sampingan. "Selvi dari Kurir Kilau" menawarkan tugas 15 menit seharga Rp20.000. Tugas pertama **benar-benar dibayar**. Tugas berikutnya minta deposit Rp300.000, lalu muncul saldo Rp420.000 yang baru bisa ditarik kalau membayar pajak dulu.',
+    tempt: 'uang pertamanya sungguhan, dan terlihat di app bank. Selvi ramah, tidak memaksa, dan menganggap setiap keraguan sebagai tanda pemain teliti. Setelah deposit keluar, berhenti terasa seperti membuang Rp420.000, padahal angka itu cuma tulisan di halaman mereka.',
+    style: '**Gaya Selvi:** ceria, memakai "kamu" dan "Dira", memuji setiap pertanyaan. Ia tidak pernah melarang mengecek, cuma menyiapkan alasan lebih dulu kalau jawabannya nanti berbeda. **Ningsih dan Dedi** di grup selalu puas, dan selalu soal uang.',
+    heads: { rani: 'Rani menanyakan kerja sampingan', tawar: 'Selvi menawarkan kerja', pilih: '"Kok aku?"', surat: 'Surat kontrak', cegah: 'Mau tanya kantornya', tugas: 'Tugas pertama', cair: 'Benar-benar dibayar', yoga: '"Kok dari Yoga P.?"', naik: 'Tugas prioritas dan depositnya', alasan: '"Kok aku yang bayar?"', grup: 'Grup mitra', simpan: 'Slotnya disimpan', kirim: 'Deposit sudah keluar', dasbor: 'Saldo di dasbor', tahan: 'Pajak pencairan', mentok: '"Potong dari saldoku aja"' },
+    map: `rani -> tawar --+-- "Mau!" / "Dibayarnya kapan?" --> tugas
+                +-- "Kok aku?" --> pilih -> surat -> cegah --> tugas / ending lapor
+
+tugas -> cair (Rp20.000 masuk) -> yoga -> naik
+naik -> alasan -> grup -> simpan --> ending lapor
+                   +-- waktu habis --^
+
+Menyetor Rp300.000, dari titik mana pun setelah naik:
+   kirim -> dasbor -> tahan -> mentok --> ending rugi / sempat
+
+Kapan saja: blokir, telepon Kurir Kilau, telepon Rani, buka app bank`,
+    play: 'jadi mau udah lagi kok grup setor buka tarik potong stop', picks: ['pajak', 'dibayar'], about: 'Jalur "hampir ketipu"',
   },
 };
