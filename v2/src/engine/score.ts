@@ -48,9 +48,11 @@ export function missed(c: CaseDef, s: GameState): { note: string; where: Probe['
 /** Menggabungkan permainan yang baru selesai dengan catatan lama. Yang disimpan nilai terbaik. */
 export function merge(old: CaseRecord | undefined, c: CaseDef, s: GameState, retry = false): CaseRecord {
   const result = c.endings[s.end!].result;
+  // Kalau berakhir aman, uang yang keluar memang dibayarkan dengan sadar, dan uang yang masuk bukan kerugian minus.
+  const lost = result === 'aman' ? 0 : Math.max(0, c.saldo - s.saldo);
   const now: CaseRecord = {
     score: score(c, s, retry).total, ending: s.end!, result, check: s.check, calm: s.calm,
-    slips: result === 'rugi' ? 0 : s.slips.length, lost: c.saldo - s.saldo, plays: 1,
+    slips: result === 'rugi' ? 0 : s.slips.length, lost, plays: 1,
   };
   if (!old) return now;
   const best = now.score > old.score ? now : old;

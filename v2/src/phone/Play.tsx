@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { play, ring } from '../audio.ts';
-import { actionsAt, blocked, isPage, pressureSeconds, probeAt, replies, shuffled, talkingTo } from '../engine/engine.ts';
+import { actionsAt, isPage, pressureSeconds, probeAt, replies, shuffled, talkingTo } from '../engine/engine.ts';
 import type { Action, Entry } from '../engine/engine.ts';
 import { Icon } from '../Icon.tsx';
 import { ui } from '../i18n.ts';
@@ -16,7 +16,7 @@ import { Page, Peek } from './Page.tsx';
 import { Bar, Frame } from './parts.tsx';
 import type { Menu } from './parts.tsx';
 import { Call, Chat } from './Talk.tsx';
-import { foundNotes, preview, threads } from './view.ts';
+import { canBlock, foundNotes, preview, threads } from './view.ts';
 
 type View =
   | { app: 'inbox' } | { app: 'chat'; id: string } | { app: 'profile'; id: string } | { app: 'call' } | { app: 'page' } | { app: 'peek'; id: string }
@@ -97,8 +97,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
 
   const title = useFocusOn<HTMLHeadingElement>(`${viewKey}${answered}${s.end ?? ''}${asking}`);
   const pick = (id: string) => { hideAlerts(); setNoted([]); play('kirim'); go({ t: 'choose', id }); };
-  const target = node.block && !s.end ? blocked(def, s) : undefined; // siapa yang bisa diblokir, atau email siapa yang bisa dihapus
-  const blockOn = (id: string) => (id === target ? () => { go({ t: 'block' }); if (isMail) setView({ app: 'chat', id: talker }); } : undefined);
+  const blockOn = (id: string) => (canBlock(def, s, id) ? () => { go({ t: 'block' }); if (isMail) setView({ app: 'chat', id: talker }); } : undefined);
   const choices = !done || ringing ? [] : onPage ? replies(def, s) : shuffled(replies(def, s), run.seed, s.node); // tombol di halaman punya tempat tetap
   const notes = foundNotes(def, s).map(id => def.notes[id]);
   const mood = node.pressure && !ringing ? 'press' : 'calm';

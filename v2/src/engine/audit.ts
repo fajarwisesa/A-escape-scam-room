@@ -104,7 +104,7 @@ export function audit(c: CaseDef): Report {
   const errors = new Set(checkData(c)), endings: Report['endings'] = {};
   if ([...errors].some(e => /tidak ada|harus ada|tidak bisa dicek/.test(e))) return { errors: [...errors], states: 0, endings };
 
-  const seen = new Set<string>(), nodes = new Set<string>(), queue: GameState[] = [start(c)];
+  const seen = new Set<string>(), nodes = new Set<string>(), blockable = new Set<string>(), queue: GameState[] = [start(c)];
   while (queue.length) {
     const s = queue.pop()!, key = JSON.stringify([s.node, s.end, s.check, [...s.notes].sort(), [...s.probes].sort()]);
     if (seen.has(key)) continue;
@@ -125,12 +125,15 @@ export function audit(c: CaseDef): Report {
     ];
     for (const a of actions) {
       const next = step(c, s, a);
-      if (next) queue.push(next);
+      if (!next) continue;
+      queue.push(next);
+      if (a.t === 'block') blockable.add(s.node);
     }
     if (!replies(c, s).length) errors.add(`${s.node}: pemain tidak punya balasan`);
   }
 
   for (const k in c.nodes) if (!nodes.has(k)) errors.add(`titik ${k} tidak pernah tercapai`);
+  for (const k of nodes) if (c.nodes[k].block && !blockable.has(k)) errors.add(`${k}: blokir tidak pernah bisa ditekan`);
   for (const k in c.endings) if (!endings[k]) errors.add(`ending ${k} tidak pernah tercapai`);
   const top = Math.max(0, ...Object.values(endings).map(e => e.max));
   if (top < 100) errors.add(`nilai penuh mustahil, tertinggi ${top}`);

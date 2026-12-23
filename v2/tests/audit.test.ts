@@ -22,6 +22,7 @@ const breakIt: [string, RegExp, (c: any) => void][] = [
   ['tujuan tidak ada', /tujuan tidak ada/, c => { c.nodes.a.choices[0].go = { node: 'zzz' }; }],
   ['ending yatim', /ending x tidak pernah tercapai/, c => { c.endings.x = structuredClone(c.endings.aman); }],
   ['percakapan yatim', /titik x tidak pernah tercapai/, c => { c.nodes.x = structuredClone(c.nodes.a); }],
+  ['blokir yang tidak pernah bisa ditekan', /blokir tidak pernah bisa ditekan/, c => { for (const p of Object.values<any>(c.people)) p.saved = true; }],
   ['panjang pilihan timpang', /panjang pilihan id timpang/, c => { c.nodes.a.choices[1].text.id = 'Aku mau cek dulu ke kantor kurir resminya ya kak, soalnya ini aneh banget'; }],
   ['panjang membocorkan jawaban', /membocorkan jawaban/, c => { for (const n of Object.values<any>(c.nodes)) for (const x of n.choices) if (!x.slip && !x.at) x.text.id += ' ya kak'; }],
   ['waktu habis merugikan', /waktu habis tidak boleh merugikan/, c => { c.nodes.b.pressure.go = { end: 'rugi' }; }],

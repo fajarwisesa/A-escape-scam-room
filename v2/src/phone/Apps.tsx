@@ -45,8 +45,8 @@ export function Profile({ person, facts, onBack, onBlock, focus }: Focus & { per
         <Avatar name={name} logo={person.logo} size={96} />
         <h3>{name}</h3>
         <p className="muted">{person.handle}</p>
-        {facts.length > 0 ? facts.map((f, i) => <p key={i} className="fact">{t(f.text)}</p>) : <p className="fact">{t(person.saved ? ui.inContacts : ui.strangers)}</p>}
-        {onBlock && <Confirm className="btn" icon={<Icon name="block" size={18} />} label={t(ui.block)} ask={t(ui.blockAsk, { who: name })} yes={t(ui.yesBlock)} onYes={onBlock} />}
+        {facts.length > 0 ? facts.map((f, i) => <p key={i} className="fact">{t(f.text)}</p>) : <p className="fact">{t(person.saved ? ui.inContacts : person.group ? ui.strangeGroup : ui.strangers)}</p>}
+        {onBlock && <Confirm className="btn" icon={<Icon name="block" size={18} />} label={t(person.group ? ui.leave : ui.block)} ask={t(person.group ? ui.leaveAsk : ui.blockAsk, { who: name })} yes={t(person.group ? ui.yesLeave : ui.yesBlock)} onYes={onBlock} />}
       </div>
     </div>
   );

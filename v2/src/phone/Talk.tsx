@@ -73,9 +73,9 @@ export function Chat({ def, id, entries, typist, choices, onPick, onBlock, onSki
       </Bar>
       {!person.saved && (
         <div className="stranger">
-          <p>{t(ui.strangers)}</p>
+          <p>{t(person.group ? ui.strangeGroup : ui.strangers)}</p>
           <button className="btn small" onClick={onProfile}>{t(ui.profile)}</button>
-          {onBlock && <Confirm className="btn small" label={t(ui.blockShort)} ask={t(ui.blockAsk, { who: name })} yes={t(ui.yesBlock)} onYes={onBlock} />}
+          {onBlock && <Confirm className="btn small" label={t(person.group ? ui.leaveShort : ui.blockShort)} ask={t(person.group ? ui.leaveAsk : ui.blockAsk, { who: name })} yes={t(person.group ? ui.yesLeave : ui.yesBlock)} onYes={onBlock} />}
         </div>
       )}
       <div className="log" ref={log} role="log" aria-live="polite" aria-label={t(ui.chatWith, { who: name })} tabIndex={0} onClick={onSkip}>
