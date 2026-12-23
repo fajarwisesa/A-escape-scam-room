@@ -2,7 +2,7 @@ export type Txt = { id: string; en: string };
 export type Go = { node: string } | { end: string } | { when: string; then: Go; else: Go }; // when: catatan yang sudah dimiliki
 export type Trail = 'rekening' | 'skrip' | 'situs' | 'data';
 
-export type Logo = 'arunika' | 'kilau' | 'senja' | 'rona';
+export type Logo = 'arunika' | 'kilau' | 'senja' | 'rona' | 'lirih';
 export interface Person { name: Txt; handle: string; saved: boolean; logo?: Logo; group?: true }
 
 export interface CaseDef {
@@ -16,6 +16,7 @@ export interface CaseDef {
   start: string;
   saldo: number;                    // saldo awal di tempat uang yang dipertaruhkan
   purse?: 'rona';                   // tempatnya. Kosong: Bank Arunika
+  clock?: number;                   // jam mulai di HP, dalam menit sejak tengah malam. Kosong: 19.42
   people: Record<string, Person>;
   notes: Record<string, Note>;
   probes: Probe[];
@@ -46,6 +47,7 @@ export interface Node {
   block?: { go: Go; slip?: Txt; fx?: { saldo: number } }; // blokir, tutup, atau hapus emailnya. Wajib, kecuali pengirimnya kontak tersimpan
   pressure?: { sec: number; go: Go };
   nudge?: { afterSec: number; msg: Msg };
+  offline?: true;                   // internet HP sedang mati: app resmi tidak bisa dibuka, telepon tetap bisa
 }
 export interface Choice {
   id: string;
@@ -67,6 +69,7 @@ export interface Probe {
   notes: string[];
   check: 'sendiri' | 'resmi';       // resmi: lewat jalur yang tidak dikendalikan pengirimnya
   from?: string[];                  // kosong: tersedia sepanjang kasus
+  locked?: true;                    // app resmi: baru layar masuknya, jadi saldo dan tombol biasanya tidak tampil
 }
 export interface Ending {
   result: 'aman' | 'nyaris' | 'salahTuduh' | 'rugi';

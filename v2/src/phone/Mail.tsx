@@ -27,7 +27,7 @@ export function Mail({ def, id, entries, onPeek, onSender, onDelete, onBack, els
             <h3>{t(e.text)}</h3>
             <div className="mail-from">
               <Avatar name={name} logo={person.logo} />
-              <p><b>{name}</b><span>{t(ui.toMe)}, <time>{clock(e.turn, lang)}</time></span></p>
+              <p><b>{name}</b><span>{t(ui.toMe)}, <time>{clock(e.turn, lang, def.clock)}</time></span></p>
               <button className="btn small" onClick={onSender}>{t(ui.sender)}</button>
             </div>
             <div className={`mail-paper official ${person.logo ?? ''}`}>

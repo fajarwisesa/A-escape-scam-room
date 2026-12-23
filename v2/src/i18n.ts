@@ -6,8 +6,8 @@ const t = (id: string, en: string): Txt => ({ id, en });
 export const rupiah = (n: number, lang: Lang): string => 'Rp' + n.toLocaleString(lang === 'id' ? 'id-ID' : 'en-US');
 
 /** Jam di HP Dira. Bertambah semenit tiap kali pemain melakukan sesuatu. */
-export function clock(turn: number, lang: Lang): string {
-  const m = 19 * 60 + 42 + turn;
+export function clock(turn: number, lang: Lang, start = 19 * 60 + 42): string {
+  const m = start + turn;
   return [Math.floor(m / 60) % 24, m % 60].map(n => String(n).padStart(2, '0')).join(lang === 'id' ? '.' : ':');
 }
 
@@ -50,6 +50,7 @@ export const ui = {
   dismiss: t('Tutup notifikasi', 'Dismiss notification'),
   unread: t('belum dibaca', 'unread'),
   strangers: t('Nomor ini tidak ada di kontakmu.', 'This number is not in your contacts.'),
+  strangeAccount: t('Akun ini tidak ada di kontakmu.', 'This account is not in your contacts.'),
   strangeGroup: t('Tidak ada anggotanya yang ada di kontakmu.', 'Nobody in this group is in your contacts.'),
   leave: t('Keluar dan laporkan', 'Leave and report'),
   leaveShort: t('Keluar grup', 'Leave group'),
@@ -80,7 +81,7 @@ export const ui = {
   autofill: t('Terisi otomatis dari HP Dira', 'Filled in from Dira’s phone'),
   hiddenText: t('tersembunyi', 'hidden'),
   pageWaits: t('Halaman tadi masih terbuka', 'That page is still open'),
-  askWaits: t('Permintaan izin tadi masih menunggu', 'The permission request is still waiting'),
+  askWaits: t('Layar tadi masih menunggu', 'That screen is still waiting'),
   backThere: t('Kembali ke sana', 'Go back to it'),
   // Telepon
   incoming: t('Panggilan masuk', 'Incoming call'),
@@ -94,6 +95,8 @@ export const ui = {
   timeSoon: t('Tinggal {n} detik.', '{n} seconds left.'),
   // App resmi
   balance: t('Saldo', 'Balance'),
+  noNet: t('Tanpa internet', 'No internet'),
+  appOffline: t('App ini butuh internet, dan internet HP-mu sedang mati.', 'This app needs the internet, and yours is off right now.'),
   officialSite: t('Alamat resmi kami: {site}', 'Our official address: {site}'),
   balanceRona: t('Saldo Dompet Rona', 'Dompet Rona balance'),
   playerId: t('ID pemain', 'Player ID'),

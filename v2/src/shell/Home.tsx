@@ -14,6 +14,7 @@ export function Home({ now, onStart, onResume, onProgress }: { now: Current | nu
   const alerts = running
     ? [{ def: running.def, last: running.state.log.filter(e => e.who !== 'aku' && !isPage(e.channel)).at(-1)!, open: onResume }]
     : waiting.map(def => ({ def, last: asEntry(def.nodes[def.start].say[0]), open: () => onStart(def.id) }));
+  const first = (running?.def ?? waiting[0])?.clock;
   const [label, go] = running ? [ui.resume, onResume] : !waiting.length ? [ui.replay, onProgress] : [Object.keys(save.cases).length ? ui.next : ui.start, () => onStart(waiting[0].id)];
   return (
     <main className="home">
@@ -25,8 +26,8 @@ export function Home({ now, onStart, onResume, onProgress }: { now: Current | nu
         {!canSave && <p className="muted" role="status">{t(ui.noSave)}</p>}
       </div>
       <div className={`home-phone ${alerts.length > 1 ? 'many' : ''}`}>
-        <Frame turn={running?.state.turn ?? 0} className="locked">
-          <p className="lock-clock" aria-hidden="true">{clock(running?.state.turn ?? 0, lang)}</p>
+        <Frame turn={running?.state.turn ?? 0} start={first} className="locked">
+          <p className="lock-clock" aria-hidden="true">{clock(running?.state.turn ?? 0, lang, first)}</p>
           {alerts.map(a => (
             <div className="alert" key={a.def.id}>
               <button className="alert-open" onClick={a.open}><b>{t(a.def.people[a.last.thread].name)}</b><span>{t(preview(a.def, a.last))}</span></button>

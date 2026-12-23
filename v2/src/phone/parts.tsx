@@ -8,13 +8,13 @@ import { useGame } from '../store/useGame.tsx';
 export interface Menu { exit: () => void; settings: () => void }
 
 /** Badan HP. `mood` mengatur warna cahaya di tepinya. */
-export function Frame({ turn, mood = 'calm', className = '', menu, children }: { turn: number; mood?: 'calm' | 'press'; className?: string; menu?: Menu; children: ReactNode }) {
+export function Frame({ turn, start, offline, mood = 'calm', className = '', menu, children }: { turn: number; start?: number; offline?: boolean; mood?: 'calm' | 'press'; className?: string; menu?: Menu; children: ReactNode }) {
   const { t, lang } = useGame();
   return (
     <section className={`phone ${className}`} data-mood={mood} aria-label={t(ui.phone)}>
       <div className="phone-status">
         {menu && <button className="only-small" onClick={menu.exit}>{t(ui.exit)}</button>}
-        <span>{clock(turn, lang)}</span><span className="owner">Dira</span>
+        <span>{clock(turn, lang, start)}{offline && <b className="offline">{t(ui.noNet)}</b>}</span><span className="owner">Dira</span>
         {menu && <button className="only-small" onClick={menu.settings}>{t(ui.settings)}</button>}
       </div>
       {children}

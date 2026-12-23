@@ -2,12 +2,19 @@
 import { blocked, isPage, talkingTo } from '../engine/engine.ts';
 import type { Entry, GameState } from '../engine/engine.ts';
 import type { CaseDef, Msg, Txt } from '../engine/schema.ts';
+import { ui } from '../i18n.ts';
 import type { Settings } from '../store/save.ts';
 
 /** Isi Catatan: hanya yang ditemukan pemain dengan mengecek sendiri. Tanda lain baru muncul saat Rani bertanya. */
 export function foundNotes(c: CaseDef, s: GameState): string[] {
   return [...new Set(s.probes.flatMap(id => c.probes.find(p => p.id === id)!.notes))];
 }
+
+/** Di kasus sah dan pemulihan tidak ada penipu yang memancing, jadi kesalahannya disebut kesalahan. */
+export const slipTitle = (c: Pick<CaseDef, 'truth'>): Txt => (c.truth === 'sah' || c.truth === 'pemulihan' ? ui.accused : ui.slipped);
+
+/** Akun media sosial bukan nomor, jadi kalimat peringatannya dibedakan. */
+export const strangerText = (p: { handle: string; group?: true }): Txt => (p.group ? ui.strangeGroup : p.handle.startsWith('@') ? ui.strangeAccount : ui.strangers);
 
 export interface Thread { id: string; last: Entry; index: number }
 

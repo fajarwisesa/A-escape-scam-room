@@ -40,7 +40,7 @@ export function After({ now, onAsk, onReport, focus }: { now: Current; onAsk: ()
   const head = end.after.find(m => m.kind === 'judul'), rows = end.after.map((m, i) => ({ m, i })).filter(({ m, i }) => m.kind !== 'judul' && i < n);
   return (
     <div className="screen after">
-      <p className="after-clock" aria-hidden="true">{clock(s.turn, lang)}</p>
+      <p className="after-clock" aria-hidden="true">{clock(s.turn, lang, def.clock)}</p>
       <h2 ref={focus} tabIndex={-1} className="after-balance"><span>{t(def.purse ? ui.balanceRona : ui.balance)}</span>{rupiah(saldo, lang)}</h2>
       <div className="after-list" role="log" aria-live="polite">
         {head && n > 0 && <p className="after-time">{t(head.text)}</p>}

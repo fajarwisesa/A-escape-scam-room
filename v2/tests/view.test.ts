@@ -3,7 +3,7 @@ import { otp } from '../src/cases/otp.ts';
 import { replay } from '../src/engine/engine.ts';
 import type { Action } from '../src/engine/engine.ts';
 import { clock, rupiah } from '../src/i18n.ts';
-import { foundNotes, threads, waitBefore } from '../src/phone/view.ts';
+import { foundNotes, threads, waitBefore, strangerText } from '../src/phone/view.ts';
 
 const run = (...ids: string[]) => replay(otp, ids.map((id): Action => ({ t: 'choose', id })))!;
 
@@ -45,4 +45,12 @@ test('angka dan jam ditulis sesuai bahasa', () => {
   expect(rupiah(1250000, 'en')).toBe('Rp1,250,000');
   expect(clock(0, 'id')).toBe('19.42');
   expect(clock(20, 'en')).toBe('20:02');
+  expect(clock(3, 'id', 23 * 60 + 8)).toBe('23.11');
+  expect(clock(60, 'en', 23 * 60 + 8)).toBe('00:08');
+});
+
+test('peringatan orang asing menyebut nomor, akun, atau grup sesuai pengirimnya', () => {
+  expect(strangerText({ handle: '+62 838-555-12' }).id).toBe('Nomor ini tidak ada di kontakmu.');
+  expect(strangerText({ handle: '@sahabatlirih' }).id).toBe('Akun ini tidak ada di kontakmu.');
+  expect(strangerText({ handle: '', group: true }).id).toBe('Tidak ada anggotanya yang ada di kontakmu.');
 });

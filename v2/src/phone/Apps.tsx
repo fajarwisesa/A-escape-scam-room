@@ -7,7 +7,7 @@ import { useGame } from '../store/useGame.tsx';
 import { apps } from './apps.ts';
 import { contacts } from './contacts.ts';
 import { Bar, Confirm } from './parts.tsx';
-import { preview, splitUrl } from './view.ts';
+import { preview, splitUrl, strangerText } from './view.ts';
 import type { Thread } from './view.ts';
 
 const PLAYER = 'dira.k34';
@@ -26,7 +26,7 @@ export function Inbox({ def, list, unread, onOpen, focus }: Focus & { def: CaseD
               <button className={`row ${fresh ? 'fresh' : ''}`} onClick={() => onOpen(x.id)}>
                 <Avatar name={name} logo={p.logo} size={44} />
                 <span className="row-text"><b>{name}</b><span>{x.last.channel === 'email' && <><Icon name="mail" size={16} /><span className="sr">{t(ui.mail)}: </span></>}{x.last.who === 'aku' ? `${t(ui.you)}: ` : ''}{t(preview(def, x.last))}</span></span>
-                <span className="row-end"><time>{clock(x.last.turn, lang)}</time>{fresh && <i className="dot"><span className="sr">{t(ui.unread)}</span></i>}</span>
+                <span className="row-end"><time>{clock(x.last.turn, lang, def.clock)}</time>{fresh && <i className="dot"><span className="sr">{t(ui.unread)}</span></i>}</span>
               </button>
             </li>
           );
@@ -45,7 +45,7 @@ export function Profile({ person, facts, onBack, onBlock, focus }: Focus & { per
         <Avatar name={name} logo={person.logo} size={96} />
         <h3>{name}</h3>
         <p className="muted">{person.handle}</p>
-        {facts.length > 0 ? facts.map((f, i) => <p key={i} className="fact">{t(f.text)}</p>) : <p className="fact">{t(person.saved ? ui.inContacts : person.group ? ui.strangeGroup : ui.strangers)}</p>}
+        {facts.length > 0 ? facts.map((f, i) => <p key={i} className="fact">{t(f.text)}</p>) : <p className="fact">{t(person.saved ? ui.inContacts : strangerText(person))}</p>}
         {onBlock && <Confirm className="btn" icon={<Icon name="block" size={18} />} label={t(person.group ? ui.leave : ui.block)} ask={t(person.group ? ui.leaveAsk : ui.blockAsk, { who: name })} yes={t(person.group ? ui.yesLeave : ui.yesBlock)} onYes={onBlock} />}
       </div>
     </div>
@@ -88,8 +88,8 @@ export function AppList({ onOpen, focus }: Focus & { onOpen: (id: string) => voi
   );
 }
 
-/** Satu tampilan untuk semua app resmi. `choice` ada kalau tombolnya memang mengubah cerita sekarang, `saldo` kalau uang di kasus ini ada di app itu. */
-export function OfficialApp({ id, saldo, rows, choice, onAct, onBack, focus }: Focus & { id: string; saldo?: number; rows: Msg[]; choice?: Choice; onAct: (id: string) => void; onBack: () => void }) {
+/** Satu tampilan untuk semua app resmi. `choice` ada kalau tombolnya memang mengubah cerita sekarang, `saldo` kalau uang di kasus ini ada di app itu. `locked`: baru layar masuknya, atau internetnya mati. */
+export function OfficialApp({ id, saldo, rows, choice, locked, onAct, onBack, focus }: Focus & { id: string; saldo?: number; rows: Txt[]; choice?: Choice; locked?: boolean; onAct: (id: string) => void; onBack: () => void }) {
   const { t, lang } = useGame(), a = apps.find(x => x.id === id)!, [refused, setRefused] = useState(false);
   return (
     <div className={`screen official ${a.logo}`}>
@@ -97,15 +97,22 @@ export function OfficialApp({ id, saldo, rows, choice, onAct, onBack, focus }: F
         <button className="icon-btn" onClick={onBack} aria-label={t(ui.back)}><Icon name="back" /></button>
         <Logo name={a.logo} size={34} /><h2 ref={focus} tabIndex={-1}>{a.name}</h2>
       </header>
-      <div className="official-body">
+      {locked && (
+        <div className="official-body">
+          {rows.map((r, i) => <p key={i} className="official-lock">{t(r)}</p>)}
+          {choice && <button className="btn official-btn" onClick={() => onAct(choice.id)}>{t(choice.text)}</button>}
+          <p className="official-site">{t(ui.officialSite, { site: a.site })}</p>
+        </div>
+      )}
+      {!locked && <div className="official-body">
         <p className="official-label">{t(a.idle ? ui.balance : ui.playerId)}</p>
         <p className="official-main">{a.idle ? rupiah(saldo ?? a.idle, lang) : PLAYER}</p>
         <h3>{t(a.news)}</h3>
-        {rows.length ? <ul className="official-rows">{rows.map((r, i) => <li key={i}>{t(r.text)}</li>)}</ul> : <p className="official-empty">{t(a.empty)}</p>}
+        {rows.length ? <ul className="official-rows">{rows.map((r, i) => <li key={i}>{t(r)}</li>)}</ul> : <p className="official-empty">{t(a.empty)}</p>}
         <div role="status">{refused && <p className="official-note">{t(a.no)}</p>}</div>
         {!refused && <Confirm className="btn official-btn" label={t(choice?.text ?? a.act)} ask={t(choice?.ask ?? a.ask)} yes={t(a.yes)} onYes={() => (choice ? onAct(choice.id) : setRefused(true))} />}
         <p className="official-site">{t(ui.officialSite, { site: a.site })}</p>
-      </div>
+      </div>}
     </div>
   );
 }

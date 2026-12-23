@@ -104,7 +104,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
 
   if (s.end) {
     return (
-      <Frame turn={s.turn} className="solo" menu={menu}>
+      <Frame turn={s.turn} start={def.clock} className="solo" menu={menu}>
         {asking ? <AskRani now={now} focus={title} onReport={onReport} /> : <After now={now} focus={title} onAsk={() => setAsking(true)} onReport={onReport} />}
       </Frame>
     );
@@ -127,7 +127,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
 
   return (
     <div className="desk">
-      <Frame turn={s.turn} mood={mood} menu={menu}>
+      <Frame turn={s.turn} start={def.clock} offline={node.offline} mood={mood} menu={menu}>
         <div className="alerts" role="status">
           {onCall && view.app !== 'call' && (
             <button className="on-hold" onClick={() => setView({ app: 'call' })}>
@@ -171,7 +171,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
         {view.app === 'contacts' && <Contacts focus={title} onCall={dial} />}
         {view.app === 'dial' && <Dial id={view.id} lines={here?.shows.map(m => m.text) ?? contacts.find(c => c.id === view.id)!.lines} focus={title} onEnd={() => setView({ app: 'contacts' })} />}
         {view.app === 'apps' && <AppList focus={title} onOpen={id => setView({ app: 'official', id })} />}
-        {view.app === 'official' && <OfficialApp key={view.id} id={view.id} saldo={view.id === (def.purse ?? 'bank') ? s.saldo : undefined} rows={here?.shows ?? []} choice={actionsAt(def, s, `app:${view.id}`)[0]} focus={title} onAct={id => go({ t: 'choose', id })} onBack={() => setView({ app: 'apps' })} />}
+        {view.app === 'official' && <OfficialApp key={view.id} id={view.id} saldo={view.id === (def.purse ?? 'bank') ? s.saldo : undefined} locked={node.offline ?? here?.locked} rows={node.offline ? [ui.appOffline] : here?.shows.map(m => m.text) ?? []} choice={actionsAt(def, s, `app:${view.id}`)[0]} focus={title} onAct={id => go({ t: 'choose', id })} onBack={() => setView({ app: 'apps' })} />}
         {linked && <Peek item={linked} facts={here?.shows ?? []} open={actionsAt(def, s, `buka:${linked.link}`)[0]} focus={title} onBack={() => setView({ app: 'chat', id: linked.thread })} onOpen={id => { setView({ app: 'chat', id: linked.thread }); pick(id); }} />}
         {view.app === 'page' && onPage && <Page def={def} node={node} choices={choices} focus={title} onPick={pick} />}
         {view.app === 'notes' && <div className="screen"><Bar title={t(ui.notes)} focus={title} /><NoteList notes={notes} /></div>}

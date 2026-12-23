@@ -6,7 +6,7 @@ import { Avatar, Icon } from '../Icon.tsx';
 import { clock, ui } from '../i18n.ts';
 import { useGame } from '../store/useGame.tsx';
 import { Bar, Confirm, FileName } from './parts.tsx';
-import { members } from './view.ts';
+import { members, strangerText } from './view.ts';
 
 export function Replies({ choices, onPick, deadline }: { choices: Choice[]; onPick: (id: string) => void; deadline?: string }) {
   const { t } = useGame();
@@ -73,7 +73,7 @@ export function Chat({ def, id, entries, typist, choices, onPick, onBlock, onSki
       </Bar>
       {!person.saved && (
         <div className="stranger">
-          <p>{t(person.group ? ui.strangeGroup : ui.strangers)}</p>
+          <p>{t(strangerText(person))}</p>
           <button className="btn small" onClick={onProfile}>{t(ui.profile)}</button>
           {onBlock && <Confirm className="btn small" label={t(person.group ? ui.leaveShort : ui.blockShort)} ask={t(person.group ? ui.leaveAsk : ui.blockAsk, { who: name })} yes={t(person.group ? ui.yesLeave : ui.yesBlock)} onYes={onBlock} />}
         </div>
@@ -92,7 +92,7 @@ export function Chat({ def, id, entries, typist, choices, onPick, onBlock, onSki
                   <span><b><FileName name={t(e.text)} /></b>{e.full && <span>{t(e.full)}</span>}</span>
                 </button>
               ) : t(e.full ?? e.text)}
-              {last && <time>{clock(e.turn, lang)}</time>}
+              {last && <time>{clock(e.turn, lang, def.clock)}</time>}
             </p>
           );
         })}

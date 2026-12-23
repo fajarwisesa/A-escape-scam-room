@@ -3,6 +3,7 @@ import { available, catalog } from '../cases/index.ts';
 import { average, chapterDone, missed, RANK_MIN, RANKS, score } from '../engine/score.ts';
 import { CHECKED, PLACE, RESULT, ui } from '../i18n.ts';
 import type { Current } from '../store/play.ts';
+import { slipTitle } from './view.ts';
 import { useGame } from '../store/useGame.tsx';
 
 export function Report({ now, onRetry, onPlay, onHome, onProgress }: { now: Current; onRetry: (at: number) => void; onPlay: (id: string) => void; onHome: () => void; onProgress: () => void }) {
@@ -39,7 +40,7 @@ export function Report({ now, onRetry, onPlay, onHome, onProgress }: { now: Curr
         <section className="lesson"><h2>{t(ui.lesson)}</h2><p>{t(end.lesson)}</p></section>
         {s.slips.length > 0 && (
           <section>
-            <h2>{t(def.truth === 'sah' ? ui.accused : ui.slipped)}</h2>
+            <h2>{t(slipTitle(def))}</h2>
             {s.slips.map(x => (
               <div className="slip" key={x.at}>
                 {x.said && (x.tap ? <p className="tapped">{t(ui.tapped, { what: t(x.said) })}</p> : <p className="bubble mine last">{t(x.said)}</p>)}
