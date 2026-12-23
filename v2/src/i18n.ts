@@ -1,4 +1,4 @@
-import type { Txt } from './engine/schema.ts';
+import type { Trail, Txt } from './engine/schema.ts';
 import type { Lang } from './store/save.ts';
 
 const t = (id: string, en: string): Txt => ({ id, en });
@@ -14,6 +14,9 @@ export function clock(turn: number, lang: Lang, start = 19 * 60 + 42): string {
 export const fill = (text: string, values: Record<string, string | number>): string =>
   text.replace(/\{(\w+)\}/g, (all, k: string) => String(values[k] ?? all));
 
+/** "A, B, dan C" */
+export const listing = (items: string[], lang: Lang): string => new Intl.ListFormat(lang, { type: 'conjunction' }).format(items);
+
 export const ui = {
   // Beranda
   headline: t('Satu HP. Banyak pesan. Tidak semuanya jujur.', 'One phone. A lot of messages. Not all of them honest.'),
@@ -21,7 +24,7 @@ export const ui = {
   start: t('Mulai', 'Start'),
   resume: t('Lanjutkan', 'Continue'),
   again: t('Main lagi', 'Play again'),
-  more: t('Pesan berikutnya masih disiapkan.', 'The next message is still being written.'),
+  allDone: t('Semua pesan sudah selesai. Kasus yang nilainya rendah masih bisa diulang.', 'You have finished every message. You can still replay the cases with low scores.'),
   next: t('Pesan berikutnya', 'Next message'),
   replay: t('Ulang satu kasus', 'Replay a case'),
   home: t('Beranda', 'Home'),
@@ -90,6 +93,7 @@ export const ui = {
   answer: t('Angkat', 'Answer'),
   backToCall: t('Kembali ke telepon', 'Back to the call'),
   timeLeft: t('"Waktunya tinggal {s}, ya."', '"You have {s} left."'),
+  timeHang: t('{who} akan menutup telepon dalam {s}', '{who} will hang up in {s}'),
   timeChat: t('Dia menunggu {s} lagi', 'They will wait {s} more'),
   timeStart: t('{who} memberi waktu {n} detik.', '{who} gives you {n} seconds.'),
   timeSoon: t('Tinggal {n} detik.', '{n} seconds left.'),
@@ -98,6 +102,7 @@ export const ui = {
   noNet: t('Tanpa internet', 'No internet'),
   appOffline: t('App ini butuh internet, dan internet HP-mu sedang mati.', 'This app needs the internet, and yours is off right now.'),
   officialSite: t('Alamat resmi kami: {site}', 'Our official address: {site}'),
+  balanceMum: t('Tabungan Ibu', 'Mum’s savings'),
   balanceRona: t('Saldo Dompet Rona', 'Dompet Rona balance'),
   playerId: t('ID pemain', 'Player ID'),
   // Kontak
@@ -106,6 +111,7 @@ export const ui = {
   endCall: t('Tutup telepon', 'Hang up'),
   // Catatan
   notesEmpty: t('Yang kamu temukan saat mengecek sendiri akan tercatat di sini.', 'What you find by checking for yourself is written down here.'),
+  fromBefore: t('Dari kasus sebelumnya', 'From earlier cases'),
   noted: t('Dicatat: {note}', 'Noted: {note}'),
   // Rani
   pick2: t('Pilih 2 alasan yang paling meyakinkan', 'Pick the 2 most convincing reasons'),
@@ -128,6 +134,12 @@ export const ui = {
   tapped: t('Kamu menekan "{what}"', 'You tapped "{what}"'),
   rose: t('Bab {n} tuntas. Sekarang kamu {rank}.', 'Chapter {n} finished. You are now a {rank}.'),
   notYetRank: t('Bab {n} tuntas dengan rata-rata {avg}. Untuk jadi {rank} butuh {need}. Kasus yang nilainya rendah bisa diulang.', 'Chapter {n} finished with an average of {avg}. {rank} needs {need}. You can replay the cases with low scores.'),
+  lastOne: t('Bab 3 tuntas. Tinggal satu pesan lagi.', 'Chapter 3 finished. One message left.'),
+  haveTrails: t('Jejak yang kamu simpan: {list}. Semuanya berguna di pesan terakhir.', 'Trails you have kept: {list}. Every one of them helps in the last message.'),
+  noTrails: t('Kamu belum menyimpan satu jejak pun. Pesan terakhir tetap bisa diselesaikan, hanya lebih sulit.', 'You have not kept a single trail. You can still finish the last message, but it will be harder.'),
+  finaleRose: t('Semua pesan selesai. Sekarang kamu {rank}.', 'Every message is finished. You are now a {rank}.'),
+  finaleShort: t('Semua pesan selesai dengan rata-rata {avg}. Untuk jadi {rank} butuh {need}. Kasus yang nilainya rendah bisa diulang.', 'Every message is finished, with an average of {avg}. {rank} needs {need}. You can replay the cases with low scores.'),
+  finaleDone: t('Semua pesan selesai, dan kamu tetap {rank}.', 'Every message is finished, and you are still a {rank}.'),
   allCases: t('Lihat semua kasus', 'See all cases'),
   retryHere: t('Ulang dari sini', 'Replay from here'),
   notProof: t('Belum membuktikan apa-apa', 'Not proof of anything'),
@@ -141,8 +153,14 @@ export const ui = {
   lost: t('Uang yang sempat hilang', 'Money lost along the way'),
   cases: t('Kasus', 'Cases'),
   noCases: t('Belum ada kasus yang selesai.', 'No finished cases yet.'),
-  moreLeft: t('{n} pesan lain masih disiapkan.', '{n} more messages are being written.'),
+  moreLeft: t('{n} pesan belum dibuka.', '{n} messages still unopened.'),
   habits: t('Kebiasaan', 'Habits'),
+  trails: t('Jejak', 'Trails'),
+  trailsWhy: t('Penipunya berganti-ganti, tapi ada yang selalu sama. Ini berguna di pesan terakhir.', 'The scammers keep changing, but some things stay the same. These help in the last message.'),
+  found: t('Ketemu', 'Found'),
+  notFound: t('Belum ketemu', 'Not found yet'),
+  foundIn: t('Ketemu di {list}.', 'Found in {list}.'),
+  lookIn: t('Bisa dicari di {list}.', 'Look for it in {list}.'),
   // Setelan
   language: t('Bahasa', 'Language'),
   sound: t('Suara', 'Sound'),
@@ -177,6 +195,13 @@ export const PLACE = {
   pengirim: t('ada di alamat pengirim', 'in the sender’s address'),
   app: t('ada di app resminya', 'in the official app'),
   kontak: t('bisa ditanyakan lewat telepon', 'one phone call away'),
+};
+/** Hal yang selalu sama di balik penipu yang berbeda-beda. */
+export const TRAIL: Record<Trail, { name: Txt; text: Txt }> = {
+  skrip: { name: t('Skrip', 'Script'), text: t('Selalu disuruh jangan cerita ke siapa-siapa.', 'You are always told not to tell anyone.') },
+  rekening: { name: t('Rekening', 'Account'), text: t('Uangnya selalu ke Yoga P.', 'The money always goes to Yoga P.') },
+  situs: { name: t('Situs', 'Website'), text: t('Alamatnya selalu milik com-hadiah.site.', 'The address always belongs to com-hadiah.site.') },
+  data: { name: t('Data', 'Details'), text: t('Data pribadimu sudah ada di tangan mereka.', 'They already have your personal details.') },
 };
 export const HABITS = {
   resmi: { name: t('Jalur Resmi', 'Official Channel'), how: t('Mengecek lewat jalur resmi di 5 kasus', 'Check through an official channel in 5 cases') },

@@ -15,7 +15,7 @@ export interface CaseDef {
   title: Txt;                       // baru tampil setelah kasus selesai
   start: string;
   saldo: number;                    // saldo awal di tempat uang yang dipertaruhkan
-  purse?: 'rona';                   // tempatnya. Kosong: Bank Arunika
+  purse?: 'rona' | 'ibu';           // tempatnya. Kosong: Bank Arunika. 'ibu': tabungan Ibu, jadi tidak tampil di app mana pun
   clock?: number;                   // jam mulai di HP, dalam menit sejak tengah malam. Kosong: 19.42
   people: Record<string, Person>;
   notes: Record<string, Note>;
@@ -47,6 +47,7 @@ export interface Node {
   block?: { go: Go; slip?: Txt; fx?: { saldo: number } }; // blokir, tutup, atau hapus emailnya. Wajib, kecuali pengirimnya kontak tersimpan
   pressure?: { sec: number; go: Go };
   nudge?: { afterSec: number; msg: Msg };
+  rings?: true;                     // orang ini yang menelepon balik, padahal pemain masih di telepon lain
   offline?: true;                   // internet HP sedang mati: app resmi tidak bisa dibuka, telepon tetap bisa
 }
 export interface Choice {
@@ -67,7 +68,7 @@ export interface Probe {
   target?: string;                  // app, kontak, atau pesan yang mana
   shows: Msg[];
   notes: string[];
-  check: 'sendiri' | 'resmi';       // resmi: lewat jalur yang tidak dikendalikan pengirimnya
+  check?: 'sendiri' | 'resmi';      // resmi: lewat jalur yang tidak dikendalikan pengirimnya. Kosong: tidak memeriksa apa-apa, misalnya telepon yang tidak diangkat
   from?: string[];                  // kosong: tersedia sepanjang kasus
   locked?: true;                    // app resmi: baru layar masuknya, jadi saldo dan tombol biasanya tidak tampil
 }

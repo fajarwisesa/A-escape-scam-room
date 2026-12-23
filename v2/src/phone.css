@@ -120,9 +120,11 @@
 .notes{padding:6px 18px 18px}
 .notes li{padding:13px 0;border-bottom:1px solid var(--border);font-size:0.9688rem}
 .notes-empty{padding:18px;color:var(--muted)}
+.notes-head{padding:16px 18px 0;font-size:0.875rem;font-weight:600;color:var(--muted)}
 .side{align-self:center;width:min(300px,100%)}
 .side h2{font-size:1.25rem;padding:0 0 4px}
-.side .notes,.side .notes-empty{padding:0}
+.side .notes,.side .notes-empty,.side .notes-head{padding:0}
+.side .notes-head{padding-top:12px}
 .noted{flex:none;display:grid;padding:0 10px}
 .noted p{background:var(--warn);color:#231800;padding:9px 16px;font-weight:600;font-size:0.875rem;line-height:1.35}
 .noted p:first-child{border-radius:16px 16px 0 0;padding-top:11px}.noted p:last-child{border-radius:0 0 16px 16px;margin-bottom:8px;padding-bottom:11px}.noted p:only-child{border-radius:16px}

@@ -12,10 +12,11 @@ import { patungan } from './patungan.ts';
 import { premium } from './premium.ts';
 import { resi } from './resi.ts';
 import { satpam } from './satpam.ts';
+import { teleponIbu } from './telepon-ibu.ts';
 import { verifikasi } from './verifikasi.ts';
 
 /** Kasus yang sudah bisa dimainkan. Menambah kasus cukup menambah satu file data dan mendaftarkannya di sini. */
-export const cases: CaseDef[] = [otp, resi, diamond, satpam, verifikasi, login, beku, premium, patungan, kerja, ai, ibu, lemot];
+export const cases: CaseDef[] = [otp, resi, diamond, satpam, verifikasi, login, beku, premium, patungan, kerja, ai, ibu, lemot, teleponIbu];
 
 const info = (id: string, chapter: CaseInfo['chapter'], size: CaseInfo['size'], sah = false): CaseInfo => ({ id, chapter, size, sah });
 

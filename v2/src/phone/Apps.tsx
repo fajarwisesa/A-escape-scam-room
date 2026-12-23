@@ -1,8 +1,8 @@
 // Layar lain di HP Dira: daftar pesan, profil, app resmi, kontak, dan catatan.
 import { useEffect, useState } from 'react';
-import type { CaseDef, Choice, Msg, Note, Txt } from '../engine/schema.ts';
+import type { CaseDef, Choice, Msg, Note, Trail, Txt } from '../engine/schema.ts';
 import { Avatar, Icon, Logo } from '../Icon.tsx';
-import { clock, rupiah, ui } from '../i18n.ts';
+import { clock, rupiah, TRAIL, ui } from '../i18n.ts';
 import { useGame } from '../store/useGame.tsx';
 import { apps } from './apps.ts';
 import { contacts } from './contacts.ts';
@@ -158,7 +158,14 @@ export function Dial({ id, lines, onEnd, focus }: Focus & { id: string; lines: T
   );
 }
 
-export function NoteList({ notes }: { notes: Note[] }) {
+/** `trails`: jejak yang dibawa dari kasus sebelumnya. Hanya ada di kasus akhir. */
+export function NoteList({ notes, trails }: { notes: Note[]; trails: Trail[] }) {
   const { t } = useGame();
-  return notes.length ? <ul className="notes">{notes.map(n => <li key={n.text.id}>{t(n.text)}</li>)}</ul> : <p className="notes-empty">{t(ui.notesEmpty)}</p>;
+  return (
+    <>
+      {trails.length > 0 && <><h3 className="notes-head">{t(ui.fromBefore)}</h3><ul className="notes">{trails.map(k => <li key={k}>{t(TRAIL[k].text)}</li>)}</ul></>}
+      {notes.length > 0 && <ul className="notes">{notes.map(n => <li key={n.text.id}>{t(n.text)}</li>)}</ul>}
+      {!notes.length && !trails.length && <p className="notes-empty">{t(ui.notesEmpty)}</p>}
+    </>
+  );
 }

@@ -39,14 +39,16 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
   const { shown, done, typing, skip } = usePlayback(s.log, resumed ? s.log.length : 1, save.settings.speed, ringing || Boolean(s.end));
   const go = useCallback((a: Action) => act(a, s.turn), [act, s.turn]);
 
-  // Setelah telepon atau halamannya selesai, kembali ke chat.
-  const was = useRef(stage);
+  // Telepon, halaman, dan lawan bicara baru langsung tampil. Setelah selesai, kembali ke chat.
+  const line = onCall ? talker : stage, was = useRef({ stage, line }), dialed = useRef(false); // dialed: pemain yang menelepon, jadi HP-nya tidak berdering
   useLayoutEffect(() => {
-    if (stage === was.current) return;
-    was.current = stage;
-    setAnswered(false);
+    const before = was.current, byMe = dialed.current;
+    was.current = { stage, line };
+    dialed.current = false;
+    if (line === before.line) return;
+    setAnswered(byMe || (stage === before.stage && !node.rings));
     setView(v => (stage !== 'chat' ? { app: stage } : v.app === 'call' || v.app === 'page' ? { app: 'chat', id: talker } : v));
-  }, [stage, talker]);
+  }, [line, s.turn]);
   useEffect(() => (ringing && !s.end ? ring() : undefined), [ringing, s.end]);
 
   // Pesan yang sudah dibaca, dan notifikasi yang sudah ditutup.
@@ -89,7 +91,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
   const total = node.pressure ? pressureSeconds(node.pressure.sec, save.settings.countdown) : null;
   const ticking = Boolean(node.pressure) && done && !ringing && !s.end && !paused;
   const left = useCountdown(total, ticking, s.node, () => go({ t: 'expire' }));
-  const deadline = ticking && left !== null ? t(onCall ? ui.timeLeft : ui.timeChat, { s: minutes(left) }) : undefined;
+  const deadline = ticking && left !== null ? t(!onCall ? ui.timeChat : def.people[talker].saved ? ui.timeHang : ui.timeLeft, { s: minutes(left), who: t(def.people[talker].name) }) : undefined;
   const spoken = !ticking || left === null || total === null ? '' : left <= 10 && left > 0 ? t(ui.timeSoon, { n: 10 }) : left > total - 5 ? t(ui.timeStart, { who: t(def.people[talker].name), n: total }) : '';
   // Rani menyenggol pemain yang lama diam.
   const quiet = node.nudge && done && !s.end && !paused && !s.nudged.includes(s.node) ? node.nudge.afterSec : null;
@@ -99,7 +101,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
   const pick = (id: string) => { hideAlerts(); setNoted([]); play('kirim'); go({ t: 'choose', id }); };
   const blockOn = (id: string) => (canBlock(def, s, id) ? () => { go({ t: 'block' }); if (isMail) setView({ app: 'chat', id: talker }); } : undefined);
   const choices = !done || ringing ? [] : onPage ? replies(def, s) : shuffled(replies(def, s), run.seed, s.node); // tombol di halaman punya tempat tetap
-  const notes = foundNotes(def, s).map(id => def.notes[id]);
+  const notes = foundNotes(def, s).map(id => def.notes[id]), trails = def.chapter === 4 ? s.trails : [];
   const mood = node.pressure && !ringing ? 'press' : 'calm';
 
   if (s.end) {
@@ -112,7 +114,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
 
   const dial = (id: string) => {
     const act = actionsAt(def, s, `kontak:${id}`)[0];
-    if (act) go({ t: 'choose', id: act.id });
+    if (act) { dialed.current = true; go({ t: 'choose', id: act.id }); }
     else setView({ app: 'dial', id });
   };
   const linked = view.app === 'peek' ? s.log.find(e => e.link === view.id)! : undefined;
@@ -121,7 +123,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
     { view: { app: 'inbox' }, label: t(ui.messages), icon: 'chat', badge: list.filter(x => incoming(x.last) && unread(x)).length },
     { view: { app: 'contacts' }, label: t(ui.contacts), icon: 'people' },
     { view: { app: 'apps' }, label: t(ui.apps), icon: 'apps' },
-    { view: { app: 'notes' }, label: t(ui.notes), icon: 'note', badge: notes.length },
+    { view: { app: 'notes' }, label: t(ui.notes), icon: 'note', badge: notes.length + trails.length },
   ];
   const active = { inbox: 'inbox', chat: 'inbox', profile: 'inbox', peek: 'inbox', call: '', page: '', contacts: 'contacts', dial: 'contacts', apps: 'apps', official: 'apps', notes: 'notes' }[view.app];
 
@@ -174,7 +176,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
         {view.app === 'official' && <OfficialApp key={view.id} id={view.id} saldo={view.id === (def.purse ?? 'bank') ? s.saldo : undefined} locked={node.offline ?? here?.locked} rows={node.offline ? [ui.appOffline] : here?.shows.map(m => m.text) ?? []} choice={actionsAt(def, s, `app:${view.id}`)[0]} focus={title} onAct={id => go({ t: 'choose', id })} onBack={() => setView({ app: 'apps' })} />}
         {linked && <Peek item={linked} facts={here?.shows ?? []} open={actionsAt(def, s, `buka:${linked.link}`)[0]} focus={title} onBack={() => setView({ app: 'chat', id: linked.thread })} onOpen={id => { setView({ app: 'chat', id: linked.thread }); pick(id); }} />}
         {view.app === 'page' && onPage && <Page def={def} node={node} choices={choices} focus={title} onPick={pick} />}
-        {view.app === 'notes' && <div className="screen"><Bar title={t(ui.notes)} focus={title} /><NoteList notes={notes} /></div>}
+        {view.app === 'notes' && <div className="screen"><Bar title={t(ui.notes)} focus={title} /><NoteList notes={notes} trails={trails} /></div>}
 
         <p className="sr" role="status">{spoken}</p>
         <nav className="dock" aria-label={t(ui.phone)}>
@@ -185,7 +187,7 @@ export function Play({ now, paused, menu, onReport }: { now: Current; paused: bo
           ))}
         </nav>
       </Frame>
-      <aside className="side" aria-labelledby="side-title"><h2 id="side-title">{t(ui.notes)}</h2><NoteList notes={notes} /></aside>
+      <aside className="side" aria-labelledby="side-title"><h2 id="side-title">{t(ui.notes)}</h2><NoteList notes={notes} trails={trails} /></aside>
     </div>
   );
 }

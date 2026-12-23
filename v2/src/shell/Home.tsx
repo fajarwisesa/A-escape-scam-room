@@ -22,7 +22,7 @@ export function Home({ now, onStart, onResume, onProgress }: { now: Current | nu
         <h1 tabIndex={-1}>{t(ui.headline).split(/(?<=\.)\s/).map(line => <span key={line}>{line} </span>)}</h1>
         <p>{t(ui.intro)}</p>
         <button className="btn primary big" onClick={go}>{t(label)}</button>
-        {!alerts.length && <p className="muted">{t(ui.more)}</p>}
+        {!alerts.length && <p className="muted">{t(ui.allDone)}</p>}
         {!canSave && <p className="muted" role="status">{t(ui.noSave)}</p>}
       </div>
       <div className={`home-phone ${alerts.length > 1 ? 'many' : ''}`}>

@@ -17,7 +17,7 @@ const rec = (score: number): CaseRecord => ({ score, ending: 'x', result: 'aman'
 const ids = (s: GameState, id: string) => replies(def(id), s).map(x => x.id);
 
 test('semua bab sebelum kasus akhir lengkap', () => {
-  expect(cases.map(c => c.id).sort()).toEqual(catalog.filter(c => c.chapter < 4).map(c => c.id).sort());
+  expect(cases.filter(c => c.chapter < 4).map(c => c.id).sort()).toEqual(catalog.filter(c => c.chapter < 4).map(c => c.id).sort());
 });
 
 test('tiap jenis jejak muncul di minimal dua kasus', () => {
@@ -152,7 +152,7 @@ test('Bab 3: Ibu ganti nomor baru muncul setelah kasus AI', () => {
   expect(next()).toEqual(['kerja', 'ai', 'lemot']);
   expect(next('kerja')).toEqual(['ai', 'lemot']);
   expect(next('kerja', 'ai')).toEqual(['ibu', 'lemot']);
-  expect(next('kerja', 'ai', 'ibu', 'lemot')).toEqual([]);
+  expect(next('kerja', 'ai', 'ibu', 'lemot')).toEqual(['telepon-ibu']);
 });
 
 test('jam di HP cocok dengan ceritanya: Lirih larut malam, Ibu masih sore di pasar', () => {

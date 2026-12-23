@@ -1,8 +1,11 @@
 // Bagian tampilan HP yang bisa dites tanpa browser.
+import { caseById, catalog } from '../cases/index.ts';
 import { blocked, isPage, talkingTo } from '../engine/engine.ts';
 import type { Entry, GameState } from '../engine/engine.ts';
-import type { CaseDef, Msg, Txt } from '../engine/schema.ts';
-import { ui } from '../i18n.ts';
+import type { CaseDef, Msg, Trail, Txt } from '../engine/schema.ts';
+import { average, chapterDone, RANK_MIN, RANKS, TRAILS, trailsOf } from '../engine/score.ts';
+import type { CaseRecord } from '../engine/score.ts';
+import { TRAIL, ui } from '../i18n.ts';
 import type { Settings } from '../store/save.ts';
 
 /** Isi Catatan: hanya yang ditemukan pemain dengan mengecek sendiri. Tanda lain baru muncul saat Rani bertanya. */
@@ -10,8 +13,8 @@ export function foundNotes(c: CaseDef, s: GameState): string[] {
   return [...new Set(s.probes.flatMap(id => c.probes.find(p => p.id === id)!.notes))];
 }
 
-/** Di kasus sah dan pemulihan tidak ada penipu yang memancing, jadi kesalahannya disebut kesalahan. */
-export const slipTitle = (c: Pick<CaseDef, 'truth'>): Txt => (c.truth === 'sah' || c.truth === 'pemulihan' ? ui.accused : ui.slipped);
+/** Kalau bukan penipu yang memancing pemain, kesalahannya disebut kesalahan. Di kasus akhir yang dibujuk Ibu, bukan pemain. */
+export const slipTitle = (c: Pick<CaseDef, 'truth'>): Txt => (c.truth === 'penipuan' ? ui.slipped : ui.accused);
 
 /** Akun media sosial bukan nomor, jadi kalimat peringatannya dibedakan. */
 export const strangerText = (p: { handle: string; group?: true }): Txt => (p.group ? ui.strangeGroup : p.handle.startsWith('@') ? ui.strangeAccount : ui.strangers);
@@ -56,4 +59,34 @@ export function waitBefore(e: Entry, speed: Settings['speed']): number {
   if (e.who === 'aku' || isPage(e.channel)) return 0;
   const typing = e.kind === 'notif' || e.kind === 'email' ? 900 : Math.min(2400, Math.max(700, 350 + e.text.id.length * 20));
   return Math.round(typing * PACE[speed]);
+}
+
+/** Dibulatkan ke bawah, supaya 79,6 tidak tertulis 80 padahal rank-nya belum didapat. */
+export const averageShown = (records: Record<string, CaseRecord>): number => Math.floor(average(records, catalog));
+
+export type Line = [Txt, Record<string, string | number | Txt[]>];
+
+/** Kabar setelah satu bab tuntas: naik rank, berapa yang masih kurang, atau apa yang menunggu di pesan terakhir. Kosong kalau belum ada kabar. */
+export function chapterNews(records: Record<string, CaseRecord>, chapter: CaseDef['chapter'], rank: number, rose?: number): Line[] {
+  const missing = (goal: number) => ({ avg: averageShown(records), rank: RANKS[goal], need: RANK_MIN[goal] });
+  if (chapterDone(records, catalog, 4)) {
+    if (rose) return [[ui.finaleRose, { rank: RANKS[rose] }]];
+    return rank < 3 ? [[ui.finaleShort, missing(rank + 1)]] : chapter === 4 ? [[ui.finaleDone, { rank: RANKS[rank] }]] : [];
+  }
+  const up: Line[] = rose ? [[ui.rose, { n: chapter, rank: RANKS[rose] }]] : [];
+  if (chapter === 3 && chapterDone(records, catalog, 3)) {
+    const kept = trailsOf(records);
+    return [up[0] ?? [ui.lastOne, {}], kept.length ? [ui.haveTrails, { list: kept.map(k => TRAIL[k].name) }] : [ui.noTrails, {}]];
+  }
+  if (up.length) return up;
+  return chapter < 3 && rank < chapter && chapterDone(records, catalog, chapter) ? [[ui.notYetRank, { n: chapter, ...missing(chapter) }]] : [];
+}
+
+/** Empat jenis jejak, dan kasus tempat ia ketemu. Yang belum ketemu cuma menunjuk kasus yang sudah dimainkan, supaya tidak membocorkan kasus lain. */
+export function trailRows(records: Record<string, CaseRecord>): { id: Trail; found: boolean; cases: string[] }[] {
+  const kept = trailsOf(records), played = Object.keys(records);
+  return TRAILS.map(id => {
+    const found = kept.includes(id);
+    return { id, found, cases: played.filter(k => (found ? records[k].trails?.includes(id) : Object.values(caseById(k)?.notes ?? {}).some(n => n.trail === id))) };
+  });
 }
