@@ -11,4 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { GameProvider } from './store/useGame.tsx';
 
+// Simpanan untuk dimainkan tanpa internet. Dipasang setelah halaman selesai dimuat, supaya tidak berebut jaringan.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+
 createRoot(document.getElementById('root')!).render(<StrictMode><GameProvider><App /></GameProvider></StrictMode>);

@@ -20,11 +20,11 @@ const plain = (e: React.MouseEvent) => !(e.ctrlKey || e.metaKey || e.shiftKey ||
 const read = (): Route => ROUTES.find(r => r === window.location.hash.slice(1)) ?? '';
 
 function Backdrop({ still }: { still: boolean }) {
-  // Video hanya dimuat di Beranda, dan tidak sama sekali kalau gerak dikurangi atau pemain sedang hemat data.
+  // Video hanya dimuat di Beranda, dan tidak sama sekali kalau gerak dikurangi, pemain sedang hemat data, atau tidak ada internet.
   const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
   return (
     <div className="backdrop" aria-hidden="true">
-      {!still && !saving && <video autoPlay muted loop playsInline poster="./media/kota.webp" src="./media/kota.mp4" />}
+      {!still && !saving && navigator.onLine && <video autoPlay muted loop playsInline poster="./media/kota.webp" src="./media/kota.mp4" />}
     </div>
   );
 }

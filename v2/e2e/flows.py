@@ -327,10 +327,82 @@ def axe_baru(b):
     src = open(os.path.join(os.path.dirname(__file__), '../node_modules/axe-core/axe.min.js'), encoding='utf-8').read()
     for size in ((1280, 800), (375, 667)):
         for where, g in tour(b, size, 'id'):
+            check(g.page.evaluate('document.getAnimations().length') == 0, f'{where}: masih ada gerak padahal gerak dikurangi')
+            check(g.page.locator('main,[role=main]').count() == 1 and g.page.locator('h1').count() <= 1, f'{where}: susunan halaman untuk pembaca layar salah')
             g.page.evaluate(src); r = g.page.evaluate("axe.run(document,{resultTypes:['violations']})")
             for v in r['violations']: errors.append(f"axe {size[0]} {where}: {v['id']} ({v['impact']}) {[n['target'][0] + ' ' + (n['any'][0]['message'][:110] if n['any'] else '') for n in v['nodes'][:3]]}")
 
-ALL = dict(akhir=akhir, email=email, pasang=pasang, kerja=kerja, lirih=lirih, lemot=lemot, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
+OLD = {1: ['otp', 'apk', 'diamonds'], 2: ['verifyemail', 'dana', 'loginalert', 'piracy']}
+def semua_kasus(b):
+    """Setelan untuk kelas: kasus apa pun bisa dibuka, giliran biasa dan rank tidak terganggu."""
+    for size in ((1280, 800), (375, 667)):
+        g = Game(b, size=size); p = g.page; check(g.btn('Pilih kasus').count() == 0, 'pilih kasus muncul sebelum dinyalakan')
+        g.tap('Setelan'); s = p.get_by_role('switch', name='Buka semua kasus'); check(not s.is_checked(), 'menyala dari awal'); s.click(); check(s.is_checked() and g.save()['settings']['all'], 'setelan tidak tersimpan')
+        if size[0] > 700: p.locator('dialog').screenshot(path=os.path.join(SHOTS, 'setelan-kelas.png'))
+        p.keyboard.press('Escape'); g.shot(f'beranda-kelas-{size[0]}'); g.tap('Pilih kasus'); rows = p.locator('.case-list.open li'); check(rows.count() == 14, f'jumlah kasus terbuka: {rows.count()}'); g.shot(f'rapor-kelas-{size[0]}', True)
+        check(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{size}: halaman bisa digeser ke samping')
+        g.btn('Main: Telepon Ibu').click(); settle(g); p.locator('.reply').first.click(); check(g.save()['current']['caseId'] == 'telepon-ibu', 'kasus akhir tidak terbuka'); p.goto(URL); check(g.btn('Lanjutkan').count() == 1, 'tidak bisa dilanjutkan'); check(not g.errors, g.errors); g.close()
+    g = Game(b, save=saved(all=True), path='#rapor'); p = g.page; g.btn('Main: Titipan di Satpam').click(); settle(g); walk(g, ['?telkilau', 'oke'], id='satpam'); tuntas(g); check(p.locator('.chapter').count() == 0, 'melompat dianggap menuntaskan bab'); g.tap('Pesan berikutnya'); settle(g)
+    check(g.save()['current']['caseId'] == 'otp' and g.save()['rank'] == 0, 'giliran biasa berubah setelah melompat'); g.close()
+
+def progress_lama(b):
+    """Pemain versi lama: setelan terbawa, bab yang sudah tuntas membuka bab berikutnya, dan datanya tidak diubah."""
+    old = json.dumps(dict(settings=dict(sound=False, music=False, dim=True, motion=True, speed='fast', lang='en'), cases={k: dict(cleared=True, score=100) for k in OLD[1] + OLD[2]}, achievements={}))
+    ctx = b.new_context(service_workers='block'); p = ctx.new_page(); bad = []; p.on('pageerror', lambda e: bad.append(str(e)))
+    p.add_init_script("if(!sessionStorage.t){sessionStorage.t=1;localStorage.setItem('cyberEscape_v1',%s)}" % json.dumps(old)); p.goto(URL + '#rapor')
+    check(p.locator('html').get_attribute('lang') == 'en' and 'contrast' in p.locator('html').get_attribute('class'), 'setelan lama tidak terbawa')
+    n = p.locator('.case-list.open li').count(); check(n == 13, f'Bab 1 sampai 3 seharusnya terbuka, ada {n}'); check(p.locator('.case-list.open', has_text="Mum’s Call").count() == 0, 'kasus akhir ikut terbuka')
+    check(p.evaluate("localStorage.getItem('cyberEscape_v1')") == old, 'data versi lama berubah'); check(not bad, bad); ctx.close()
+
+def offline(b):
+    """Server sungguhan dimatikan, diganti versi baru, lalu dikembalikan ke versi lama."""
+    import functools, http.server, re, shutil, tempfile, threading, time, urllib.request
+    home = tempfile.mkdtemp(prefix='ce-offline-')
+    def get(f): return urllib.request.urlopen(URL + f).read()
+    def put(f, data): os.makedirs(os.path.dirname(os.path.join(home, f)) or home, exist_ok=True); open(os.path.join(home, f), 'wb').write(data)
+    sw = get('sw.js').decode(); put('sw.js', sw.encode()); put('index.html', get(''))
+    for f in json.loads(re.search(r'FILES = (\[.*?\])', sw)[1]):
+        if f != './': put(f[2:], get(f[2:]))
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        hang = False
+        def log_message(self, *a): pass
+        def do_GET(self):
+            if Quiet.hang: time.sleep(9)
+            super().do_GET()
+        def handle(self):
+            try: super().handle()
+            except OSError: pass
+    def serve(port=0): s = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Quiet, directory=home)); threading.Thread(target=s.serve_forever, daemon=True).start(); return s
+    def stop(s): s.shutdown(); s.server_close()
+    keys = "caches.keys().then(k => k.filter(x => x.startsWith('cyber-escape-')))"
+    def wait_keys(want):
+        for _ in range(50):
+            if p.evaluate(keys) == want: return
+            p.wait_for_timeout(200)
+        errors.append(f'simpanan tidak menjadi {want}: {p.evaluate(keys)}')
+    s = serve(); port = s.server_address[1]; url = f'http://127.0.0.1:{port}/'
+    ctx = b.new_context(reduced_motion='reduce'); p = ctx.new_page(); p.set_default_timeout(10000); bad = []; p.on('console', lambda m: bad.append(m.text) if m.type == 'error' else None); p.on('pageerror', lambda e: bad.append(str(e)))
+    p.add_init_script("if(!localStorage.cyberEscape_v2)localStorage.setItem('cyberEscape_v2',%s)" % json.dumps(json.dumps(saved(cases={}, music=True))))
+    try:
+        p.goto(url); p.evaluate('navigator.serviceWorker.ready.then(() => 1)'); first = p.evaluate(keys); check(len(first) == 1, f'simpanan pertama: {first}')
+        stop(s); p.goto(url + '#tim'); p.reload(); p.locator('main').wait_for(); check(p.evaluate("[...document.images].every(i => i.complete && i.naturalWidth > 0)"), 'gambar halaman Tim tidak tampil saat offline')
+        check(p.evaluate("document.fonts.load('600 16px \"Space Grotesk\"').then(f => f.length > 0)"), 'huruf tidak tersimpan')
+        check(p.evaluate("fetch('./media/music.mp3').then(r => r.ok)"), 'musik tidak tersimpan')
+        p.goto(url); p.reload(); p.locator('.big').click(); p.locator('.reply').first.wait_for(); p.locator('.reply').first.click(); p.wait_for_function("JSON.parse(localStorage.cyberEscape_v2).current.actions.length > 0"); check(not bad, f'galat saat offline: {bad}')
+        # Versi baru dirilis: satu kali buka langsung memakai yang baru, simpanan lama dibuang.
+        put('index.html', get('').replace(b'</head>', b'<meta name="rilis" content="BARU"></head>')); put('sw.js', re.sub(r'cyber-escape-[0-9a-f]{12}', 'cyber-escape-aaaaaaaaaaaa', sw).encode()); s = serve(port)
+        p.goto('about:blank'); p.goto(url); check('BARU' in p.content(), 'versi lama masih tampil setelah rilis baru')
+        wait_keys(['cyber-escape-aaaaaaaaaaaa']); stop(s); p.goto('about:blank'); p.goto(url); check('BARU' in p.content(), 'versi baru tidak tersimpan')
+        # Wi-Fi yang nyaris mati: server menerima tapi lama menjawab. Simpanan dipakai setelah 4 detik.
+        s = serve(port); Quiet.hang = True; p.goto('about:blank'); t = time.time(); p.goto(url); p.locator('.big').wait_for(); t = time.time() - t; check(3 < t < 8, f'Wi-Fi lambat: baru terbuka setelah {t:.1f} detik'); Quiet.hang = False; stop(s)
+        # Rollback: halaman v1 kembali, dan tidak ada sisa simpanan v2.
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); os.remove(os.path.join(home, 'sw.js'))
+        for f in ('index.html', 'script.js', 'style.css'): shutil.copy(os.path.join(root, f), home)
+        s = serve(port); p.goto('about:blank'); p.goto(url); wait_keys([]); check(p.locator('#root').count() == 0 and p.evaluate('typeof CASES') == 'object', 'v1 tidak tampil setelah rollback')
+        check(p.evaluate('navigator.serviceWorker.getRegistrations().then(r => r.length)') == 0, 'pekerja offline v2 masih terpasang setelah rollback'); check(json.loads(p.evaluate('localStorage.cyberEscape_v2'))['current']['caseId'] == 'otp', 'progress v2 hilang saat rollback'); stop(s)
+    finally: ctx.close(); shutil.rmtree(home, ignore_errors=True)
+
+ALL = dict(akhir=akhir, email=email, pasang=pasang, kerja=kerja, lirih=lirih, lemot=lemot, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, semua_kasus=semua_kasus, progress_lama=progress_lama, offline=offline, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
 def run(b):
     ok = True
     for name in sys.argv[1:] or ALL:
