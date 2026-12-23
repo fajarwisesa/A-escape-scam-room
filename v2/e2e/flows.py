@@ -367,7 +367,7 @@ def offline(b):
         hang = False
         def log_message(self, *a): pass
         def do_GET(self):
-            if Quiet.hang: time.sleep(9)
+            while Quiet.hang: time.sleep(.1)
             super().do_GET()
         def handle(self):
             try: super().handle()
@@ -394,11 +394,11 @@ def offline(b):
         p.goto('about:blank'); p.goto(url); check('BARU' in p.content(), 'versi lama masih tampil setelah rilis baru')
         wait_keys(['cyber-escape-aaaaaaaaaaaa']); stop(s); p.goto('about:blank'); p.goto(url); check('BARU' in p.content(), 'versi baru tidak tersimpan')
         # Wi-Fi yang nyaris mati: server menerima tapi lama menjawab. Simpanan dipakai setelah 4 detik.
-        s = serve(port); Quiet.hang = True; p.goto('about:blank'); t = time.time(); p.goto(url); p.locator('.big').wait_for(); t = time.time() - t; check(3 < t < 8, f'Wi-Fi lambat: baru terbuka setelah {t:.1f} detik'); Quiet.hang = False; stop(s)
+        s = serve(port); Quiet.hang = True; p.goto('about:blank'); t = time.time(); p.goto(url); p.locator('.big').wait_for(); t = time.time() - t; check(3 < t < 8, f'Wi-Fi lambat: baru terbuka setelah {t:.1f} detik'); Quiet.hang = False; p.wait_for_timeout(500); stop(s)
         # Rollback: halaman v1 kembali, dan tidak ada sisa simpanan v2.
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); os.remove(os.path.join(home, 'sw.js'))
         for f in ('index.html', 'script.js', 'style.css'): shutil.copy(os.path.join(root, f), home)
-        s = serve(port); p.goto('about:blank'); p.goto(url); wait_keys([]); check(p.locator('#root').count() == 0 and p.evaluate('typeof CASES') == 'object', 'v1 tidak tampil setelah rollback')
+        s = serve(port); p.goto('about:blank'); p.goto(url); wait_keys([]); check(p.locator('#root').count() == 0 and p.evaluate('typeof CASES') == 'object', 'v1 tidak tampil setelah rollback'); p.goto('about:blank'); p.goto(url)
         check(p.evaluate('navigator.serviceWorker.getRegistrations().then(r => r.length)') == 0, 'pekerja offline v2 masih terpasang setelah rollback'); check(json.loads(p.evaluate('localStorage.cyberEscape_v2'))['current']['caseId'] == 'otp', 'progress v2 hilang saat rollback'); stop(s)
     finally: ctx.close(); shutil.rmtree(home, ignore_errors=True)
 
