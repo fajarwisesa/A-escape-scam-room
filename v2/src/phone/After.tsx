@@ -29,7 +29,7 @@ function useSlide(from: number, to: number, still: boolean): number {
 export function After({ now, onAsk, onReport, focus }: { now: Current; onAsk: () => void; onReport: () => void; focus: React.Ref<HTMLHeadingElement> }) {
   const { state: s, def, run } = now, { t, lang, save, calmMotion } = useGame();
   const end = def.endings[s.end!], total = end.after.length + 1, [n, setN] = useState(0);
-  const before = useRef(replay(def, run.actions.slice(0, -1))?.saldo ?? s.saldo).current;
+  const before = useRef(replay(def, run.actions.slice(0, -1), run.trails)?.saldo ?? s.saldo).current;
   const saldo = useSlide(before, s.saldo, calmMotion);
   const pace = { santai: 1.5, normal: 1, cepat: 0.4 }[save.settings.speed];
   useEffect(() => {

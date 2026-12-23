@@ -2,7 +2,7 @@ import { caseById, catalog } from '../cases/index.ts';
 import { replay, start, step } from '../engine/engine.ts';
 import type { Action, GameState } from '../engine/engine.ts';
 import type { CaseDef } from '../engine/schema.ts';
-import { merge, rankFor } from '../engine/score.ts';
+import { merge, rankFor, trailsOf } from '../engine/score.ts';
 import type { Run, Save } from './save.ts';
 
 export interface Current { run: Run; def: CaseDef; state: GameState }
@@ -11,15 +11,15 @@ export interface Current { run: Run; def: CaseDef; state: GameState }
 export function current(save: Save): Current | null {
   const run = save.current, def = run && caseById(run.caseId);
   if (!run || !def) return null;
-  const state = replay(def, run.actions);
-  return state ? { run, def, state } : { run: { ...run, actions: [] }, def, state: start(def) };
+  const state = replay(def, run.actions, run.trails);
+  return state ? { run, def, state } : { run: { ...run, actions: [] }, def, state: start(def, run.trails) };
 }
 
 /** Kasusnya benar-benar selesai: Rani sudah dijawab, atau memang tidak bertanya. */
 export const settled = (def: CaseDef, s: GameState): boolean => Boolean(s.end && (s.reasons || !def.endings[s.end].ask));
 
 export function begin(save: Save, caseId: string, seed: number): Save {
-  return { ...save, current: { caseId, seed, retry: Boolean(save.cases[caseId]), actions: [] } };
+  return { ...save, current: { caseId, seed, retry: Boolean(save.cases[caseId]), actions: [], trails: trailsOf(save.cases) } };
 }
 
 /** `turn` adalah giliran yang dilihat pemain saat mengeklik. Klik yang terlambat diabaikan, kecuali yang terjadi sejak itu cuma pengecekan atau senggolan Rani, karena ceritanya belum bergerak. */
@@ -38,7 +38,7 @@ export function act(save: Save, a: Action, turn: number): Save {
 /** Kembali ke keadaan sebelum aksi ke-`at`. */
 export function rewind(save: Save, at: number, seed: number): Save {
   const run = save.current;
-  return run ? { ...save, current: { caseId: run.caseId, seed, retry: true, actions: run.actions.slice(0, at) } } : save;
+  return run ? { ...save, current: { caseId: run.caseId, seed, retry: true, actions: run.actions.slice(0, at), trails: run.trails } } : save;
 }
 
 export function close(save: Save): Save {

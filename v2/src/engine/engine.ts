@@ -1,4 +1,4 @@
-import type { CaseDef, Choice, Go, Msg, Node, Probe, Txt } from './schema.ts';
+import type { CaseDef, Choice, Go, Msg, Node, Probe, Trail, Txt } from './schema.ts';
 
 export type Action =
   | { t: 'choose'; id: string }
@@ -35,6 +35,7 @@ export interface GameState {
   slips: Slip[];
   nudged: string[];
   gone: string[];                   // email yang sudah dihapus
+  trails: Trail[];                  // jejak dari kasus sebelumnya, tidak berubah selama kasus berjalan
   end?: string;
   reasons?: string[];
 }
@@ -79,10 +80,10 @@ function follow(c: CaseDef, s: GameState, go: Go): GameState {
 }
 
 const allowed = (s: GameState, x: Choice): boolean =>
-  !x.needs || ('note' in x.needs && [x.needs.note].flat().some(n => s.notes.includes(n))); // jejak antar kasus dibuka di Fase 6
+  !x.needs || ('note' in x.needs ? [x.needs.note].flat().some(n => s.notes.includes(n)) : s.trails.includes(x.needs.trail));
 
-export function start(c: CaseDef): GameState {
-  return enter(c, { node: c.start, turn: 0, saldo: c.saldo, notes: [], probes: [], path: [], check: 0, calm: 0, log: [], slips: [], nudged: [], gone: [] }, c.start);
+export function start(c: CaseDef, trails: Trail[] = []): GameState {
+  return enter(c, { node: c.start, turn: 0, saldo: c.saldo, notes: [], probes: [], path: [], check: 0, calm: 0, log: [], slips: [], nudged: [], gone: [], trails }, c.start);
 }
 
 /** Balasan yang bisa dikirim di percakapan sekarang. */
@@ -154,8 +155,8 @@ export function step(c: CaseDef, s: GameState, a: Action): GameState | null {
 }
 
 /** Menjalankan ulang daftar aksi dari awal. Null kalau daftarnya tidak cocok lagi dengan naskah. */
-export function replay(c: CaseDef, actions: Action[]): GameState | null {
-  let s: GameState | null = start(c);
+export function replay(c: CaseDef, actions: Action[], trails: Trail[] = []): GameState | null {
+  let s: GameState | null = start(c, trails);
   for (const a of actions) if (!(s = step(c, s, a))) return null;
   return s;
 }

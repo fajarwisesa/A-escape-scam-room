@@ -1,5 +1,5 @@
 import type { GameState } from './engine.ts';
-import type { CaseDef, Ending, Probe } from './schema.ts';
+import type { CaseDef, Ending, Probe, Trail } from './schema.ts';
 
 export interface CaseRecord {
   score: number;
@@ -10,12 +10,18 @@ export interface CaseRecord {
   slips: number;                    // berapa kali terpancing, di permainan yang akhirnya selamat
   lost: number;                     // uang terbanyak yang pernah hilang di kasus ini
   plays: number;
+  trails?: Trail[];                 // jejak pelaku yang pernah terlihat di kasus ini. Simpanan lama belum punya
 }
 export type CaseInfo = Pick<CaseDef, 'id' | 'chapter' | 'size'> & { sah?: boolean };
 
 const RESULT = { aman: 50, nyaris: 25, salahTuduh: 10, rugi: 0 };
 const CHECK = [0, 10, 30];
 const RETRY_MAX = 80;
+
+export const TRAILS: Trail[] = ['skrip', 'rekening', 'situs', 'data'];
+const ordered = (list: (Trail | undefined)[]): Trail[] => TRAILS.filter(k => list.includes(k));
+/** Semua jejak yang sudah disimpan pemain. Dipakai di kasus akhir. */
+export const trailsOf = (records: Record<string, CaseRecord>): Trail[] => ordered(Object.values(records).flatMap(r => r.trails ?? []));
 
 export function score(c: CaseDef, s: GameState, retry = false) {
   const e = c.endings[s.end!];
@@ -52,7 +58,7 @@ export function merge(old: CaseRecord | undefined, c: CaseDef, s: GameState, ret
   const lost = result === 'aman' ? 0 : Math.max(0, c.saldo - s.saldo);
   const now: CaseRecord = {
     score: score(c, s, retry).total, ending: s.end!, result, check: s.check, calm: s.calm,
-    slips: result === 'rugi' ? 0 : s.slips.length, lost, plays: 1,
+    slips: result === 'rugi' ? 0 : s.slips.length, lost, plays: 1, trails: ordered(s.notes.map(id => c.notes[id].trail)),
   };
   if (!old) return now;
   const best = now.score > old.score ? now : old;
@@ -60,6 +66,7 @@ export function merge(old: CaseRecord | undefined, c: CaseDef, s: GameState, ret
     ...best, plays: old.plays + 1,
     check: now.check > old.check ? now.check : old.check,
     calm: Math.max(now.calm, old.calm), slips: Math.max(now.slips, old.slips), lost: Math.max(now.lost, old.lost),
+    trails: ordered([...(old.trails ?? []), ...now.trails!]),
   };
 }
 

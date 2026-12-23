@@ -67,7 +67,7 @@ describe('menyimpan nilai terbaik', () => {
   const near = s(...pick('jadi', 'bukan', 'kasih', 'kok', 'beku'), why('mintakode', 'nama'));
   const lost = s(...pick('jadi', 'bukan', 'kasih', 'kasih2'), why('nama', 'smsasli'));
   test('main pertama', () => {
-    expect(merge(undefined, otp, near)).toEqual({ score: 65, ending: 'nyaris', result: 'nyaris', check: 2, calm: 0, slips: 1, lost: 450000, plays: 1 });
+    expect(merge(undefined, otp, near)).toEqual({ score: 65, ending: 'nyaris', result: 'nyaris', check: 2, calm: 0, slips: 1, lost: 450000, plays: 1, trails: [] });
   });
   test('ulangan lebih baik menggantikan nilai, tapi uang yang sempat hilang tetap tercatat', () => {
     const r = merge(merge(undefined, otp, lost), otp, good, true);

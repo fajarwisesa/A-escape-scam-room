@@ -2,7 +2,7 @@
 import { replies, start, step } from './engine.ts';
 import type { Action, GameState } from './engine.ts';
 import type { CaseDef, Choice, Go } from './schema.ts';
-import { reasonOptions, score } from './score.ts';
+import { reasonOptions, score, TRAILS } from './score.ts';
 
 const LANGS = ['id', 'en'] as const;
 const MAX_RATIO = 1.6, MAX_BIAS = 0.15;
@@ -104,9 +104,12 @@ export function audit(c: CaseDef): Report {
   const errors = new Set(checkData(c)), endings: Report['endings'] = {};
   if ([...errors].some(e => /tidak ada|harus ada|tidak bisa dicek/.test(e))) return { errors: [...errors], states: 0, endings };
 
-  const seen = new Set<string>(), nodes = new Set<string>(), blockable = new Set<string>(), queue: GameState[] = [start(c)];
+  const seen = new Set<string>(), nodes = new Set<string>(), blockable = new Set<string>();
+  const useTrails = Object.values(c.nodes).some(n => n.choices.some(x => x.needs && 'trail' in x.needs));
+  const queue: GameState[] = [start(c), ...(useTrails ? [start(c, TRAILS)] : [])]; // jejak cuma menambah balasan, jadi dua keadaan ini sudah mencakup semuanya
+  let bare = 0;                       // nilai tertinggi tanpa jejak sama sekali
   while (queue.length) {
-    const s = queue.pop()!, key = JSON.stringify([s.node, s.end, s.check, [...s.notes].sort(), [...s.probes].sort()]);
+    const s = queue.pop()!, key = JSON.stringify([s.node, s.end, s.check, [...s.notes].sort(), [...s.probes].sort(), s.trails.length]);
     if (seen.has(key)) continue;
     seen.add(key);
     nodes.add(s.node);
@@ -115,6 +118,7 @@ export function audit(c: CaseDef): Report {
       const options = reasonOptions(c, s), strong = options.filter(id => c.notes[id].proves);
       if (c.endings[s.end].ask && (!strong.length || options.length - strong.length < 2)) errors.add(`ending ${s.end}: pilihan alasan kurang (${options.join(', ')})`);
       const low = score(c, s).total, high = score(c, { ...s, reasons: strong }).total, r = endings[s.end];
+      if (!s.trails.length) bare = Math.max(bare, high);
       endings[s.end] = { min: Math.min(low, r?.min ?? 100), max: Math.max(high, r?.max ?? 0) };
       continue;
     }
@@ -137,5 +141,6 @@ export function audit(c: CaseDef): Report {
   for (const k in c.endings) if (!endings[k]) errors.add(`ending ${k} tidak pernah tercapai`);
   const top = Math.max(0, ...Object.values(endings).map(e => e.max));
   if (top < 100) errors.add(`nilai penuh mustahil, tertinggi ${top}`);
+  else if (bare < 100) errors.add(`nilai penuh mustahil tanpa jejak, tertinggi ${bare}`);
   return { errors: [...errors], states: seen.size, endings };
 }
