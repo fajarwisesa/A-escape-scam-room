@@ -1,6 +1,6 @@
 # Naskah: Telepon Ibu (Mum’s Call)
 
-Tanggal: 23 Desember 2026. Status: **menunggu persetujuan Fajar**, sudah bisa dimainkan di build lokal. Bab 4, kasus dalam. Jam di HP saat mulai: 19.05. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 23 Desember 2026. Status: **disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game. Bab 4, kasus dalam. Jam di HP saat mulai: 19.05. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/telepon-ibu.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 

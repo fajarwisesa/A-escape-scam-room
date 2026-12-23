@@ -234,7 +234,7 @@ Membuka app bank dari daftar App juga meminta PIN, di layar yang sama-sama direk
     play: 'bukan saldo tutup mati pinjam kena kabar', picks: ['bank', 'panas'], about: 'Jalur yang hampir mengetik PIN',
   },
   'telepon-ibu': {
-    file: 'telepon-ibu', en: 'Mum’s Call', date: '23 Desember 2026', status: '**menunggu persetujuan Fajar**, sudah bisa dimainkan di build lokal',
+    file: 'telepon-ibu', en: 'Mum’s Call', date: '23 Desember 2026', status: '**disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game',
     intro: 'Kasus akhir, dan perannya dibalik. Ada yang mengaku sebagai Dira ke Ibu: jatuh dari motor, harus dioperasi malam ini, butuh Rp4.500.000. Penipunya tahu tanggal lahir Dira dan isi paket Ibu, dan sudah berpesan supaya Ibu tidak percaya pada telepon dari nomor Dira yang asli. **Sekarang Dira yang dicurigai,** dan yang dipertaruhkan tabungan Ibu.',
     tempt: 'semua yang biasanya membuat orang percaya sudah dipakai penipunya: suara, tanggal lahir, isi paket. Refleks pertama pemain adalah membentak, memohon, atau menyebut hal yang ternyata sudah bocor. Yang berhasil justru memberi Ibu cara untuk memeriksa sendiri.',
     style: '**Gaya Ibu:** kalimat lengkap. Selama curiga ia memakai "saya" dan "anak saya". Begitu percaya, ia kembali ke "Ibu" dan "Nak". Penipunya tidak pernah bicara langsung, hanya terdengar dari cerita Ibu. Balasan yang terbuka lewat jejak sengaja tidak diberi tanda, supaya pemain mengenalinya sendiri.',
