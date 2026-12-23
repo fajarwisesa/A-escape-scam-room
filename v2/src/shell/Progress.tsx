@@ -1,4 +1,4 @@
-import { caseById, catalog } from '../cases/index.ts';
+import { caseById, catalog, unlocked } from '../cases/index.ts';
 import { habits, RANK_MIN, RANKS } from '../engine/score.ts';
 import { HABITS, listing, RESULT, rupiah, TRAIL, ui } from '../i18n.ts';
 import { averageShown, trailRows } from '../phone/view.ts';
@@ -7,7 +7,7 @@ import { useGame } from '../store/useGame.tsx';
 export function Progress({ onPlay }: { onPlay: (id: string) => void }) {
   const { t, lang, save } = useGame();
   const done = Object.keys(save.cases).filter(id => caseById(id)), next = save.rank + 1, h = habits(save.cases, catalog), honest = catalog.filter(c => c.sah).length;
-  const lost = Object.values(save.cases).reduce((n, r) => n + r.lost, 0), left = catalog.length - done.length;
+  const lost = Object.values(save.cases).reduce((n, r) => n + r.lost, 0), open = unlocked(save.settings.all, save.v1).filter(c => !save.cases[c.id]), left = catalog.length - done.length - open.length;
   const habit: [keyof typeof HABITS, boolean, string][] = [
     ['resmi', h.resmi >= 5, `${Math.min(h.resmi, 5)}/5`], ['tenang', h.tenang >= 3, `${Math.min(h.tenang, 3)}/3`], ['adil', h.adil === honest, `${h.adil}/${honest}`], ['sadar', h.sadar, h.sadar ? '1/1' : '0/1'],
   ];
@@ -26,11 +26,20 @@ export function Progress({ onPlay }: { onPlay: (id: string) => void }) {
             <li key={id}>
               <span><b>{t(c.title)}</b><span>{t(RESULT[r.result])}, {t(c.endings[r.ending]?.title ?? c.title)}</span></span>
               <b className="num">{r.score}</b>
-              <button className="btn small" onClick={() => onPlay(id)}>{t(ui.again)}</button>
+              <button className="btn small" aria-label={`${t(ui.again)}: ${t(c.title)}`} onClick={() => onPlay(id)}>{t(ui.again)}</button>
             </li>
           );
         })}
       </ul>
+      {open.length > 0 && (
+        <>
+          <h3>{t(ui.openCases)}</h3>
+          <p className="muted">{t(save.settings.all ? ui.openAll : ui.openOld)}</p>
+          <ul className="case-list open">
+            {open.map(c => <li key={c.id}><span><b>{t(c.title)}</b><span>{t(ui.chapter, { n: c.chapter })}</span></span><button className="btn small" aria-label={`${t(ui.play)}: ${t(c.title)}`} onClick={() => onPlay(c.id)}>{t(ui.play)}</button></li>)}
+          </ul>
+        </>
+      )}
       {left > 0 && <p className="muted">{t(ui.moreLeft, { n: left })}</p>}
       {lost > 0 && <p className="lost">{t(ui.lost)} <b>{rupiah(lost, lang)}</b></p>}
 

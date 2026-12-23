@@ -1,4 +1,4 @@
-import { available } from '../cases/index.ts';
+import { available, unlocked } from '../cases/index.ts';
 import { isPage } from '../engine/engine.ts';
 import { Frame } from '../phone/parts.tsx';
 import { asEntry, preview } from '../phone/view.ts';
@@ -15,13 +15,14 @@ export function Home({ now, onStart, onResume, onProgress }: { now: Current | nu
     ? [{ def: running.def, last: running.state.log.filter(e => e.who !== 'aku' && !isPage(e.channel)).at(-1)!, open: onResume }]
     : waiting.map(def => ({ def, last: asEntry(def.nodes[def.start].say[0]), open: () => onStart(def.id) }));
   const first = (running?.def ?? waiting[0])?.clock;
+  const picks = !running && waiting.length > 0 && unlocked(save.settings.all, save.v1).some(c => !save.cases[c.id] && !waiting.includes(c));
   const [label, go] = running ? [ui.resume, onResume] : !waiting.length ? [ui.replay, onProgress] : [Object.keys(save.cases).length ? ui.next : ui.start, () => onStart(waiting[0].id)];
   return (
     <main className="home">
       <div className="home-text">
-        <h1 tabIndex={-1}>{t(ui.headline).split(/(?<=\.)\s/).map(line => <span key={line}>{line} </span>)}</h1>
+        <h1 tabIndex={-1}>{t(ui.headline).match(/[^.]+\./g)!.map(line => <span key={line}>{line.trim()} </span>)}</h1>
         <p>{t(ui.intro)}</p>
-        <button className="btn primary big" onClick={go}>{t(label)}</button>
+        <div className="home-go"><button className="btn primary big" onClick={go}>{t(label)}</button>{picks && <button className="btn" onClick={onProgress}>{t(ui.choose)}</button>}</div>
         {!alerts.length && <p className="muted">{t(ui.allDone)}</p>}
         {!canSave && <p className="muted" role="status">{t(ui.noSave)}</p>}
       </div>

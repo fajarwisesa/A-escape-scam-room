@@ -15,6 +15,7 @@ export interface Settings {
   contrast: boolean;
   motion: boolean;                  // true: kurangi gerak
   countdown: Countdown;
+  all: boolean;                     // semua kasus bisa dipilih di Rapor, untuk dipakai di kelas
 }
 export interface Run { caseId: string; seed: number; retry: boolean; actions: Action[]; rose?: number; trails?: Trail[] } // rose: rank baru yang didapat dari permainan ini. trails: jejak yang dimiliki saat kasusnya dimulai
 export interface Save {
@@ -54,6 +55,7 @@ function settings(x: unknown, base: Settings): Settings {
     contrast: flag(s.contrast, base.contrast),
     motion: flag(s.motion, base.motion),
     countdown: one(s.countdown, ['normal', 'double', 'off'], base.countdown),
+    all: flag(s.all, base.all),
   };
 }
 
@@ -76,14 +78,14 @@ function fromV1(old: Bag, base: Settings): Pick<Save, 'settings' | 'v1'> {
   const s = bag(old.settings), speed = { slow: 'santai', fast: 'cepat' }[String(s.speed)] ?? 'normal';
   return {
     settings: settings({ lang: s.lang, sound: s.sound, music: s.music, contrast: s.dim, motion: s.motion, speed }, base),
-    v1: Object.keys(bag(old.cases)),
+    v1: Object.entries(bag(old.cases)).filter(([, r]) => bag(r).cleared === true).map(([id]) => id),
   };
 }
 
 export function loadSave(store: Store, browserLang: string): Save {
   const base: Settings = {
     lang: browserLang.toLowerCase().startsWith('en') ? 'en' : 'id',
-    sound: true, music: true, speed: 'normal', contrast: false, motion: false, countdown: 'normal',
+    sound: true, music: true, speed: 'normal', contrast: false, motion: false, countdown: 'normal', all: false,
   };
   const now = read(store, KEY);
   if (now?.v === 2) {

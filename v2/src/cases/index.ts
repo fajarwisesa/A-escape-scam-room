@@ -35,4 +35,14 @@ export function available(done: Record<string, CaseRecord>): CaseDef[] {
   return left.filter(c => c.chapter === chapter && (!c.after || done[c.after]));
 }
 
+/** Nama kasus di versi lama. */
+const V1: Record<string, string> = { otp: 'otp', resi: 'apk', diamond: 'diamonds', verifikasi: 'verifyemail', beku: 'dana', login: 'loginalert', premium: 'piracy', kerja: 'jobscam', ai: 'aifriend', lemot: 'malware' };
+
+/** Kasus yang boleh dipilih di luar giliran: semuanya kalau setelannya menyala, atau bab yang kasus sebelumnya sudah tuntas di versi lama. */
+export function unlocked(all: boolean, v1: string[]): CaseDef[] {
+  if (all) return cases;
+  const reached = Math.min(4, ...cases.filter(c => V1[c.id] && !v1.includes(V1[c.id])).map(c => c.chapter));
+  return reached > 1 ? cases.filter(c => c.chapter <= reached) : [];
+}
+
 export const caseById = (id: string): CaseDef | undefined => cases.find(c => c.id === id);

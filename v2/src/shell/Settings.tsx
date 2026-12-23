@@ -19,9 +19,9 @@ function Choice<K extends 'lang' | 'speed' | 'countdown'>({ k, label, options }:
   );
 }
 
-function Switch({ k, label }: { k: 'sound' | 'music' | 'contrast' | 'motion'; label: string }) {
+function Switch({ k, label, hint }: { k: 'sound' | 'music' | 'contrast' | 'motion' | 'all'; label: string; hint?: string }) {
   const { save, set } = useGame();
-  return <label className="set switch"><span>{label}</span><input type="checkbox" role="switch" checked={save.settings[k]} onChange={e => set({ [k]: e.target.checked })} /></label>;
+  return <label className="set switch"><span>{label}{hint && <small id={`hint-${k}`}>{hint}</small>}</span><input type="checkbox" role="switch" aria-label={label} aria-describedby={hint && `hint-${k}`} checked={save.settings[k]} onChange={e => set({ [k]: e.target.checked })} /></label>;
 }
 
 export function Settings({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -38,11 +38,13 @@ export function Settings({ open, onClose }: { open: boolean; onClose: () => void
         <header><h2 id="set-title">{t(ui.settings)}</h2><button className="icon-btn" onClick={onClose} aria-label={t(ui.done)}><Icon name="close" /></button></header>
         <Choice k="lang" label={t(ui.language)} options={[['id', 'Indonesia'], ['en', 'English']]} />
         <Choice k="speed" label={t(ui.speed)} options={[['santai', t(ui.slow)], ['normal', t(ui.normal)], ['cepat', t(ui.fast)]]} />
-        <Choice k="countdown" label={t(ui.countdown)} options={[['normal', t(ui.normal)], ['double', t(ui.double)], ['off', t(ui.off)]]} />
         <Switch k="sound" label={t(ui.sound)} />
         <Switch k="music" label={t(ui.music)} />
         <Switch k="contrast" label={t(ui.contrast)} />
         <Switch k="motion" label={t(ui.motion)} />
+        <h3>{t(ui.forClass)}</h3>
+        <Choice k="countdown" label={t(ui.countdown)} options={[['normal', t(ui.normal)], ['double', t(ui.double)], ['off', t(ui.off)]]} />
+        <Switch k="all" label={t(ui.all)} hint={t(ui.allHint)} />
         <div className="set erase" role="status">{erased ? <p tabIndex={-1} ref={el => el?.focus()}>{t(ui.erased)}</p> : <Confirm label={t(ui.erase)} ask={t(ui.eraseAsk)} yes={t(ui.eraseYes)} onYes={() => { erase(); setErased(true); }} />}</div>
       </div>
     </dialog>

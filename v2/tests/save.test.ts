@@ -43,7 +43,7 @@ describe('menyimpan', () => {
 });
 
 describe('progress v1', () => {
-  const v1 = JSON.stringify({ settings: { sound: false, music: true, dim: true, motion: true, speed: 'slow', lang: 'en' }, achievements: { otp_sentinel: 'x' }, cases: { otp: { score: 120 }, apk: { score: 90 }, diamonds: { score: 100 } } });
+  const v1 = JSON.stringify({ settings: { sound: false, music: true, dim: true, motion: true, speed: 'slow', lang: 'en' }, achievements: { otp_sentinel: 'x' }, cases: { otp: { score: 120, cleared: true }, apk: { score: 90, cleared: true }, diamonds: { score: 100, cleared: true } } });
   test('setelan dibawa, nilai tidak, data lama tidak diubah', () => {
     const m = mem({ [KEY_V1]: v1 }), a = loadSave(m, 'id');
     expect(a.settings).toMatchObject({ sound: false, contrast: true, motion: true, speed: 'santai', lang: 'en' });
