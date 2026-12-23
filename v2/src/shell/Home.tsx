@@ -15,7 +15,7 @@ export function Home({ now, onStart, onResume, onProgress }: { now: Current | nu
     ? [{ def: running.def, last: running.state.log.filter(e => e.who !== 'aku' && !isPage(e.channel)).at(-1)!, open: onResume }]
     : waiting.map(def => ({ def, last: asEntry(def.nodes[def.start].say[0]), open: () => onStart(def.id) }));
   const first = (running?.def ?? waiting[0])?.clock;
-  const picks = !running && waiting.length > 0 && unlocked(save.settings.all, save.v1).some(c => !save.cases[c.id] && !waiting.includes(c));
+  const picks = !running && waiting.length > 0 && unlocked(save.settings.all, save.v1, save.cases).some(c => !waiting.includes(c));
   const [label, go] = running ? [ui.resume, onResume] : !waiting.length ? [ui.replay, onProgress] : [Object.keys(save.cases).length ? ui.next : ui.start, () => onStart(waiting[0].id)];
   return (
     <main className="home">

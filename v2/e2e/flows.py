@@ -337,7 +337,7 @@ def semua_kasus(b):
     """Setelan untuk kelas: kasus apa pun bisa dibuka, giliran biasa dan rank tidak terganggu."""
     for size in ((1280, 800), (375, 667)):
         g = Game(b, size=size); p = g.page; check(g.btn('Pilih kasus').count() == 0, 'pilih kasus muncul sebelum dinyalakan')
-        g.tap('Setelan'); s = p.get_by_role('switch', name='Buka semua kasus'); check(not s.is_checked(), 'menyala dari awal'); s.click(); check(s.is_checked() and g.save()['settings']['all'], 'setelan tidak tersimpan')
+        g.tap('Setelan'); s = p.get_by_role('switch', name='Buka semua kasus'); check(not s.is_checked(), 'menyala dari awal'); s.focus(); p.keyboard.press('Space'); check(s.is_checked() and g.save()['settings']['all'], 'setelan tidak tersimpan')
         if size[0] > 700: p.locator('dialog').screenshot(path=os.path.join(SHOTS, 'setelan-kelas.png'))
         p.keyboard.press('Escape'); g.shot(f'beranda-kelas-{size[0]}'); g.tap('Pilih kasus'); rows = p.locator('.case-list.open li'); check(rows.count() == 14, f'jumlah kasus terbuka: {rows.count()}'); g.shot(f'rapor-kelas-{size[0]}', True)
         check(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{size}: halaman bisa digeser ke samping')
@@ -351,7 +351,7 @@ def progress_lama(b):
     ctx = b.new_context(service_workers='block'); p = ctx.new_page(); bad = []; p.on('pageerror', lambda e: bad.append(str(e)))
     p.add_init_script("if(!sessionStorage.t){sessionStorage.t=1;localStorage.setItem('cyberEscape_v1',%s)}" % json.dumps(old)); p.goto(URL + '#rapor')
     check(p.locator('html').get_attribute('lang') == 'en' and 'contrast' in p.locator('html').get_attribute('class'), 'setelan lama tidak terbawa')
-    n = p.locator('.case-list.open li').count(); check(n == 13, f'Bab 1 sampai 3 seharusnya terbuka, ada {n}'); check(p.locator('.case-list.open', has_text="Mum’s Call").count() == 0, 'kasus akhir ikut terbuka')
+    n = p.locator('.case-list.open li').count(); check(n == 8 and p.locator('.case-list.open', has_text='The Dream Job').count() == 1, f'Bab 1 sampai 3 seharusnya terbuka, kecuali yang ceritanya menyambung: {n}'); check(p.locator('.case-list.open', has_text="Mum’s Call").count() == 0, 'kasus akhir ikut terbuka')
     check(p.evaluate("localStorage.getItem('cyberEscape_v1')") == old, 'data versi lama berubah'); check(not bad, bad); ctx.close()
 
 def offline(b):
