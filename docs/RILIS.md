@@ -35,7 +35,9 @@ Semua di komputer ini, di tiga mesin browser: Chromium (Chrome, Edge, Android), 
 | Yang diperiksa | Hasil |
 |---|---|
 | Tes logika, skor, naskah, simpanan, dan hasil build | 270 dari 270 lulus |
-| Tes di browser | 66 dari 67 bagian lulus di kode final. Satu gagal karena angka di tesnya salah hitung, dibetulkan, lalu bagian itu lulus saat diulang |
+| Tes di Chromium | 67 dari 67 bagian lulus |
+| Tes di Firefox | 67 dari 67 bagian lulus |
+| Tes di WebKit | 61 dari 67 bagian lulus langsung, 6 sisanya lulus saat diulang. Lihat "klik yang tertahan" di bagian 3 |
 | Semua ending (63) dan semua tombol, 14 kasus, ID dan EN | Lulus |
 | Tata letak di 8 ukuran layar, dari HP kecil sampai laptop, ID dan EN | Lulus |
 | Keyboard dari Mulai sampai rapor, termasuk email, halaman web, dan setelan baru | Lulus |
@@ -58,6 +60,7 @@ Semua di komputer ini, di tiga mesin browser: Chromium (Chrome, Edge, Android), 
 |---|---|---|
 | **Playtest belum ada hasilnya** | Belum terbukti pemain merasa "hampir ketipu" atau bisa menyebut 2 tanda | Minta 3 sampai 5 orang main sebelum live diganti. Lembarnya di [docs/playtest](playtest/README.md) |
 | Belum dicoba di HP sungguhan | Tes memakai mesin Safari di Windows, bukan iPhone. Bisa ada tampilan yang meleset | Buka preview di satu iPhone dan satu Android |
+| Klik yang tertahan di WebKit untuk Windows | Kira-kira 1 dari 1.000 klik atau lebih jarang, layar berhenti merespons beberapa detik lalu pulih sendiri. Tampilannya tetap benar. Tidak pernah terjadi di Chromium dan Firefox pada kode final. Penyebabnya belum ketemu, dan belum diketahui apakah iPhone ikut kena | Mainkan 2 sampai 3 kasus di iPhone dan perhatikan apakah ada tombol yang lambat |
 | Suara dan musik di iPhone belum terbukti | Mesin Safari di Windows tidak punya fitur suara. Gamenya tetap jalan tanpa suara | Di iPhone, tekan Mulai dan dengarkan bunyi notifikasi. Lalu coba nyalakan Musik di Setelan |
 | Belum dicoba dengan pembaca layar sungguhan | Yang dicek baru struktur dan labelnya | Coba TalkBack sekali di kasus OTP |
 | Merek terdaftar (DJKI) belum dicek | Nama fiktif bisa saja mirip merek kecil | Cari 6 namanya di pdki-indonesia.dgip.go.id |

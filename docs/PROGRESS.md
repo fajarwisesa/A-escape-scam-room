@@ -91,6 +91,7 @@ Catatan dari Fase 7:
 - `tests/browser.test.ts` membuat build sungguhan dan menolak kode yang tidak dikenal iOS 15.4 dan Chrome 100. Kalau gagal, ubah kodenya, bukan tesnya.
 - Firefox dan WebKit untuk tes diunduh lewat `python -m playwright install firefox webkit` (sekitar 197 MB). Firefox di Playwright tidak punya mode HP, jadi ukuran HP di sana hanya layarnya yang kecil. Foto tesnya di `v2/e2e/shots/firefox` dan `v2/e2e/shots/webkit`.
 - Perangkat suara baru dibuka kalau suara atau musik menyala, karena membukanya bisa membekukan halaman sampai setengah detik. Di layar sentuh, suara baru diizinkan saat jari diangkat, jadi `audio.ts` mendengarkan `click` juga. Dijaga `flows.py suara`.
+- Klik di WebKit kadang tertahan beberapa detik (Playwright menunggu tombol "stable"). Yang sudah dicek: posisi tombol tidak bergerak, layar tetap 51 sampai 55 gambar per detik saat sehat, pulih sendiri, dan halaman polos tidak mengalaminya dalam 2.324 klik. Penyebabnya belum ketemu. Kalau tes WebKit gagal dengan pesan itu, ulangi bagiannya saja.
 - WebKit untuk Windows tidak punya `AudioContext` sama sekali. Port 4182 sampai 4281 di laptop ini dipesan Windows, pakai 4180 kalau butuh server kedua.
 - Jam di tes dimajukan lewat `clock.run_for` di `kit.py`, yang lebih dulu memberi halaman giliran. Tanpa itu, di WebKit hitungan mundurnya kadang belum terpasang saat jam dimajukan, lalu balasan berikutnya tidak muncul.
 - Tes browser memblokir simpanan offline, kecuali `flows.py offline` yang punya server sendiri.
