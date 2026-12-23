@@ -62,7 +62,7 @@ Semua di komputer ini, memakai Chromium.
 | Merek terdaftar (DJKI) belum dicek | Nama fiktif bisa saja mirip merek kecil | Cari 6 namanya di pdki-indonesia.dgip.go.id |
 | Alamat asli di cerita (`dompetrona.id`, `bankarunika.co.id`, `arenasenja.com`) tidak dimiliki siapa pun | Kalau suatu hari didaftarkan orang iseng, alamat di game jadi mengarah ke sana. Game sendiri tidak pernah membukanya | Cek ulang tiap rilis |
 | Safari bisa menghapus simpanan situs yang tidak dibuka 7 hari | Progress dan mode offline di iPhone bisa hilang | Buka lagi sekali sebelum kelas |
-| Branch `rebuild/v2` hanya ada di satu laptop | Kalau laptopnya rusak, v2 hilang | Push branch-nya (bukan `main`) |
+| Repo GitHub-nya publik | Naskah dan jawaban semua kasus bisa dibaca siapa saja, termasuk siswa | Kalau mengganggu, ubah repo jadi privat |
 
 ## 4. Cara merilis
 
@@ -76,6 +76,8 @@ Belum dijalankan. Setelan project Vercel-nya tidak bisa kulihat tanpa login dari
 6. Buka `edu-scam.vercel.app` dan ulangi daftar di bawah.
 
 **Jangan deploy dari `main`.** Isinya versi 21 Juli, tanpa halaman Tim.
+
+**Deploy otomatis dari GitHub dimatikan** lewat `vercel.json` di folder utama, karena Vercel tersambung ke repo ini dan membuat deployment tiap ada push. File itu ikut kalau branch ini digabung ke `main`, jadi `main` juga tidak akan deploy sendiri. Hapus filenya kalau suatu hari mau otomatis lagi. Perintah `vercel` di langkah 3 dan 5 seharusnya tidak terpengaruh, tapi dokumentasinya tidak menyebutkan itu.
 
 Daftar cek setelah deploy:
 
