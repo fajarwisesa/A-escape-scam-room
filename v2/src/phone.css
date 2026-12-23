@@ -4,9 +4,9 @@
 .play>.phone{margin:0 auto 24px}
 
 /* Badan HP */
-.phone{--glow:var(--cyan);position:relative;display:flex;flex-direction:column;width:404px;height:min(800px,calc(100dvh - 104px));min-height:520px;background:var(--screen);border-radius:40px;overflow:hidden;
-  border:1px solid color-mix(in srgb,var(--glow) 55%,transparent);box-shadow:0 0 0 7px #0b0e1c,0 0 0 8px color-mix(in srgb,var(--glow) 40%,transparent),0 0 90px -12px color-mix(in srgb,var(--glow) 55%,transparent);transition:box-shadow 1.2s,border-color 1.2s}
-.phone[data-mood=press]{--glow:var(--magenta)}
+.phone{--glow:51,230,242;position:relative;display:flex;flex-direction:column;width:404px;height:min(800px,calc(100vh - 104px));height:min(800px,calc(100dvh - 104px));min-height:520px;background:var(--screen);border-radius:40px;overflow:hidden;
+  border:1px solid rgba(var(--glow),.55);box-shadow:0 0 0 7px #0b0e1c,0 0 0 8px rgba(var(--glow),.4),0 0 90px -12px rgba(var(--glow),.55);transition:box-shadow 1.2s,border-color 1.2s}
+.phone[data-mood=press]{--glow:255,79,163}
 .phone-status{display:flex;justify-content:space-between;padding:12px 26px 4px;font-size:0.8438rem;font-weight:600;color:var(--muted);flex:none}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
 
@@ -14,7 +14,7 @@
 .phone-status .only-small{display:none}
 
 /* Layar terkunci di Beranda */
-.phone.locked{height:min(660px,calc(100dvh - 170px));width:350px;background:#0a0d1ef0}
+.phone.locked{height:min(660px,calc(100vh - 170px));height:min(660px,calc(100dvh - 170px));width:350px;background:#0a0d1ef0}
 .lock-clock{font-family:var(--display);font-size:5rem;font-weight:600;letter-spacing:-.04em;text-align:center;margin:44px 0 40px}
 .locked .alert{margin:0 14px 8px}
 
@@ -236,7 +236,7 @@
 @media (max-width:700px),(max-height:620px){
   .in-play .top{display:none}
   .desk{display:flex;padding:0}
-  .desk .phone,.play>.phone{width:100%;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none;margin:0}
+  .desk .phone,.play>.phone{width:100%;height:100vh;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none;margin:0}
   .phone-status{align-items:center;padding:4px 8px 0}
   .phone-status .only-small{display:block;min-height:40px;padding:0 10px;color:var(--muted);font-weight:600;border-radius:10px}
   .phone-status:has(.only-small) .owner{display:none}
