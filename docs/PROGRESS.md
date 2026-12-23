@@ -2,12 +2,12 @@
 
 Baca file ini dulu di awal tiap sesi.
 
-**Fase sekarang:** Fase 7, GERBANG rilis. QA selesai, laporannya di [docs/RILIS.md](RILIS.md). Menunggu keputusan Fajar. Belum di-push dan belum online.
+**Fase sekarang:** Fase 7, GERBANG rilis. QA selesai, laporannya di [docs/RILIS.md](RILIS.md). Menunggu keputusan Fajar. Branch sudah di-push ke GitHub sebagai cadangan, belum online.
 **Diperbarui:** 23 Desember 2026
 
 ## Ruang kerja
 
-- Folder: `C:\dev\cyber-escape`, branch `rebuild/v2` (lokal, belum di-push).
+- Folder: `C:\dev\cyber-escape`, branch `rebuild/v2`, cadangannya di GitHub dengan nama yang sama. Repo-nya publik.
 - Dua folder lama di OneDrive tidak dipakai lagi dan tidak disentuh.
 - `core.autocrlf` dimatikan khusus di clone ini supaya baseline tetap sama persis dengan live.
 
@@ -63,6 +63,7 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 | 23 Des 2026 | Hasil Fase 6 batch 3 |
 | 23 Des 2026 | Hasil Fase 6 batch 4, termasuk urutan baru Bab 3 |
 | 23 Des 2026 | Hasil Fase 6 kasus akhir. Lanjut ke Fase 7 tanpa deploy |
+| 23 Des 2026 | Push branch `rebuild/v2` sebagai cadangan, tanpa menyentuh `main` dan tanpa deploy |
 
 ## Tertunda
 
@@ -83,6 +84,7 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 
 Catatan dari Fase 7:
 
+- Vercel tersambung ke repo GitHub ini. `vercel.json` di folder utama mematikan deploy otomatisnya, dan setelah push pertama memang tidak ada deployment yang terbuat. Jangan dihapus tanpa izin Fajar.
 - `sw.js` dibuat saat build oleh `v2/scripts/offline.ts` dari `v2/src/sw.js`. Versinya dari isi semua file. Halaman selalu diminta ke server dulu, simpanan dipakai kalau server tidak menjawab dalam 4 detik.
 - Tanda `<meta name="cyber-escape" content="2">` di `v2/index.html` jangan dihapus. Kalau halaman dari server tidak membawanya, simpanan offline menganggap situsnya sudah di-rollback dan menghapus dirinya.
 - Mode offline hanya jalan di HTTPS atau localhost. HP yang membuka `npm run playtest` lewat alamat IP tidak mendapatkannya.
