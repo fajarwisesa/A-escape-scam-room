@@ -7,7 +7,7 @@ rp = lambda n: f'Rp{n:,}'.replace(',', '.' if lang == 'id' else ',')
 
 def play(b, i, plan):
     # Bergantian ukuran HP dan laptop, dimulai dari alamat #main dengan kasus ini terpilih.
-    save = dict(v=2, settings={**SETTINGS, 'lang': lang}, cases={}, rank=0, v1=[], current=dict(caseId=id, seed=i, retry=False, actions=[]))
+    save = dict(v=2, settings={**SETTINGS, 'lang': lang}, cases={}, rank=0, v1=[], current=dict(caseId=id, seed=i, retry=False, actions=[], trails=TRAILS))
     g = Game(b, size=(375, 667) if i % 2 else (1280, 800), save=save, path='#main'); p = g.page; bad = []
     try:
         settle(g)

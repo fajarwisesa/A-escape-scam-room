@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright
 URL = os.environ.get('CE_URL', 'http://127.0.0.1:4181/')
 SHOTS = os.environ.get('CE_SHOTS', os.path.join(os.path.dirname(__file__), 'shots'))
 SETTINGS = dict(lang='id', sound=False, music=False, speed='cepat', contrast=False, motion=True, countdown='normal')
+TRAILS = ['skrip', 'rekening', 'situs', 'data'] # jejak yang bisa dibawa ke kasus akhir
 os.makedirs(SHOTS, exist_ok=True)
 
 class Game:
@@ -131,7 +132,7 @@ def walk(g, path, lang='id', id='otp', after=()):
 def tour(b, size, lang):
     """Berhenti di setiap layar baru sejak Bab 1, untuk pemeriksaan tata letak dan aksesibilitas."""
     def new(id=None, cases={}, path=()):
-        now = {'current': dict(caseId=id, seed=1, retry=False, actions=[])} if id else {}
+        now = {'current': dict(caseId=id, seed=1, retry=False, actions=[], trails=TRAILS)} if id else {}
         g = Game(b, size=size, save=dict(v=2, settings={**SETTINGS, 'lang': lang}, cases=cases, rank=0, v1=[], **now), path='#main' if id else '')
         if id: settle(g); walk(g, path, lang, id)
         return g
@@ -189,3 +190,18 @@ def tour(b, size, lang):
     walk(g, ['mati'], lang, 'lemot', after=[*awal, 'tutup', 'hapus']); yield 'rani tanpa internet', g
     p.locator('.dock-apps').click(); p.locator('.app-bank').click(); p.locator('.official-lock').wait_for(); yield 'app bank tanpa internet', g
     walk(g, ['pinjam'], lang, 'lemot', after=[*awal, 'tutup', 'hapus', 'mati']); yield 'bank dari hp rani', g; g.close()
+    semua = {k: {**rec(60), 'trails': TRAILS[i % 4:i % 4 + 1]} for i, k in enumerate(('otp', 'resi', 'diamond', 'satpam', 'verifikasi', 'login', 'beku', 'premium', 'patungan', 'kerja', 'ai', 'ibu', 'lemot'))}
+    g = new('telepon-ibu', semua, ['kos']); p = g.page
+    p.locator('.answer').wait_for(); yield 'ibu menelepon', g
+    p.locator('.answer').click(); settle(g); yield 'ibu tidak percaya', g
+    if p.locator('.dock-notes').is_visible(): p.locator('.dock-notes').click(); yield 'catatan dengan jejak', g # di layar lebar Catatan sudah tampil di samping
+    p.locator('.dock-contacts').click(); p.locator('.on-hold').click(); awal = ['kos', 'tenang', 'joko', 'kabar']
+    walk(g, awal[1:3], lang, 'telepon-ibu', after=awal[:1]); yield 'pak joko', g
+    walk(g, ['kabar', 'terima', 'situs'], lang, 'telepon-ibu', after=awal[:3])
+    for _ in range(8): p.clock.run_for(1000)
+    yield 'akibat akhir', g
+    p.locator('.after-next, .after .alert-open').last.click()
+    for k in (0, 1): p.locator('.reasons label').nth(k).click()
+    p.locator('.reasons .primary').click(); p.clock.run_for(3000); p.locator('.replies .primary').click(); p.locator('.report h1').wait_for(); yield 'rapor akhir', g
+    p.locator('.chapter .btn').click(); yield 'rapor umum lengkap', g
+    p.locator('.brand').click(); yield 'beranda selesai', g; g.close()

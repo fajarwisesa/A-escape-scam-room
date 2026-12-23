@@ -2,9 +2,9 @@
 import concurrent.futures as cf, os, subprocess, sys, time
 
 here = os.path.dirname(os.path.abspath(__file__))
-flows = ['waktu', 'axe', 'axe_baru', 'urutan', 'halaman', 'lanjut tanpa_simpan', 'keyboard keyboard_baru', 'email', 'pasang kerja', 'lirih lemot', 'dorongan setelan ulang', 'waktu_chat ganda jaringan', 'huruf_besar rapor_dimuat_ulang mulai_ganda']
+flows = ['waktu', 'axe', 'axe_baru', 'urutan', 'halaman', 'lanjut tanpa_simpan', 'keyboard keyboard_baru', 'email', 'pasang kerja', 'lirih lemot', 'dorongan setelan ulang', 'akhir', 'waktu_chat ganda jaringan', 'huruf_besar rapor_dimuat_ulang mulai_ganda']
 # Bagian yang paling lama didahulukan, supaya tidak ada satu proses yang tertinggal sendirian di akhir.
-jobs = [f'cover.py kerja {l} {i} 3' for l in ('id', 'en') for i in range(3)] + [f'layout.py {i} 8' for i in range(8)] + [f'cover.py {c} {l} {i} 2' for c in ('otp', 'resi', 'beku', 'ai', 'lemot') for l in ('id', 'en') for i in (0, 1)] + [f'cover.py {c} {l}' for c in ('diamond', 'satpam', 'verifikasi', 'login', 'premium', 'patungan', 'ibu') for l in ('id', 'en')] + ['flows.py ' + f for f in flows]
+jobs = [f'cover.py kerja {l} {i} 3' for l in ('id', 'en') for i in range(3)] + [f'layout.py {i} 8' for i in range(8)] + [f'cover.py {c} {l} {i} 2' for c in ('otp', 'resi', 'beku', 'ai', 'lemot', 'telepon-ibu') for l in ('id', 'en') for i in (0, 1)] + [f'cover.py {c} {l}' for c in ('diamond', 'satpam', 'verifikasi', 'login', 'premium', 'patungan', 'ibu') for l in ('id', 'en')] + ['flows.py ' + f for f in flows]
 
 def run(job):
     t = time.time(); r = subprocess.run([sys.executable, *job.split()], cwd=here, capture_output=True, text=True, encoding='utf-8', env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})

@@ -175,7 +175,47 @@ def urutan(b):
     g = Game(b, save=saved({k: REC(70) for k in done if k in ('otp', 'resi', 'diamond', 'satpam', 'verifikasi', 'login', 'beku', 'premium')}, 'patungan', rank=1), path='#main'); p = g.page; settle(g); walk(g, ['?telrani', 'bayar'], id='patungan'); check('Rp535.000' in p.locator('.after-balance').inner_text(), 'saldo setelah patungan'); tuntas(g)
     check('Cyber Defender' in p.locator('.chapter').inner_text() and g.save()['rank'] == 2, 'rank tidak naik setelah bab 2'); check(g.save()['cases']['patungan']['lost'] == 0, 'membayar Laras tercatat sebagai uang hilang'); p.goto(URL + '#rapor'); check(p.locator('.lost').count() == 0, 'rapor menyebut uang hilang padahal utang yang dibayar')
     p.goto(URL); g.tap('Pesan berikutnya'); settle(g); check(g.save()['current']['caseId'] == 'kerja', 'setelah bab 2 tidak ke Dream Job'); check(not g.errors, g.errors); g.close()
-    g = Game(b, save=saved({k: REC(70) for k in done}, rank=1)); g.tap('Ulang satu kasus'); check('#rapor' in g.page.url, 'Ulang satu kasus tidak ke rapor'); g.close()
+    g = Game(b, save=saved({k: REC(70) for k in (*done, 'telepon-ibu')}, rank=1)); g.tap('Ulang satu kasus'); check('#rapor' in g.page.url, 'Ulang satu kasus tidak ke rapor'); g.close()
+
+def akhir(b):
+    """Kasus akhir: jejak dari kasus lain terbawa, telepon berpindah orang dengan benar, dan permainannya punya penutup."""
+    TIGA = ('otp', 'resi', 'diamond', 'satpam', 'verifikasi', 'login', 'beku', 'premium', 'patungan', 'kerja', 'ai', 'ibu', 'lemot')
+    kept = lambda n, trails: {k: {**REC(n), 'trails': trails if k == 'otp' else []} for k in TIGA}
+    # Tanpa jejak: tidak ada balasan ketiga dan tidak ada bagian jejak di Catatan.
+    g = Game(b, save=saved(kept(70, []), rank=2)); p = g.page; check(p.locator('.home .alert b').all_inner_texts() == ['Rani'], 'kasus akhir tidak menunggu di Beranda')
+    p.locator('.home .alert-open').first.click(); settle(g); check(g.save()['current']['caseId'] == 'telepon-ibu' and g.save()['current']['trails'] == [], 'kasus akhir tidak terbuka')
+    walk(g, ['kos'], id='telepon-ibu'); p.locator('.answer').wait_for(); check('Panggilan masuk' in p.locator('.call').inner_text(), 'Ibu menelepon tapi tidak berdering')
+    p.locator('.answer').click(); settle(g); check(p.locator('.reply').count() == 2, 'tanpa jejak ada balasan ketiga'); check('Dari kasus sebelumnya' not in p.locator('.side').inner_text(), 'jejak muncul padahal tidak punya')
+    g.close()
+    # Dengan dua jejak, di HP: menelepon sendiri tidak berdering, orang lain yang menelepon balik berdering.
+    g = Game(b, size=(375, 667), save=saved(kept(70, ['skrip', 'situs']), rank=2)); p = g.page; g.tap('Pesan berikutnya'); settle(g)
+    check(g.save()['current']['trails'] == ['skrip', 'situs'], f'jejak tidak terbawa: {g.save()["current"].get("trails")}')
+    p.locator('.dock-notes').click(); notes = p.locator('.screen').inner_text(); check('Dari kasus sebelumnya' in notes and p.locator('.screen .notes li').count() == 2 and 'com-hadiah.site' in notes, f'jejak di Catatan: {notes!r}')
+    p.locator('.dock-apps').click(); p.locator('.app-bank').click(); check('6.200.000' not in p.locator('.screen').inner_text(), 'app bank Dira menampilkan tabungan Ibu')
+    p.locator('.dock-contacts').click(); p.locator('.rows .row', has=p.get_by_text('Ibu', exact=True)).locator('.btn').click(); p.locator('.call').wait_for()
+    check(p.locator('.answer').count() == 0, 'menelepon Ibu malah berdering seperti panggilan masuk'); settle(g); check(p.locator('.reply').count() == 3, 'jejak skrip tidak membuka balasan')
+    p.reload(); settle(g); check(p.locator('.reply').count() == 3, 'balasan dari jejak hilang setelah dimuat ulang')
+    p.locator('.reply', has_text='Aku sehat').click(); settle(g); check('Ibu akan menutup telepon dalam' in p.locator('.deadline').inner_text(), f'hitungan mundur: {p.locator(".deadline").inner_text()!r}')
+    p.locator('.dock-contacts').click(); p.locator('.rows .row', has=p.get_by_text('Pos Satpam Kos', exact=True)).locator('.btn').click(); settle(g)
+    check(p.locator('.call h2').count() == 1 and p.locator('.call h2').inner_text() == 'Pos Satpam Kos' and p.locator('.answer').count() == 0, 'menelepon Pak Joko di tengah telepon tidak membuka layarnya')
+    p.locator('.reply').first.click(); p.locator('.answer').wait_for(); check(p.locator('.call h2').inner_text() == 'Ibu', 'yang menelepon balik bukan Ibu')
+    p.locator('.answer').click(); settle(g); p.locator('.reply', has_text='Makasih').click(); settle(g); check(p.locator('.reply').count() == 3, 'jejak situs tidak membuka balasan')
+    p.locator('.reply', has_text='com-hadiah.site').click(); check('Tabungan Ibu' in p.locator('.after-balance').inner_text() and '6.200.000' in p.locator('.after-balance').inner_text(), 'saldo yang tampil bukan tabungan Ibu'); finish(g, 'id')
+    rec = g.save()['cases']['telepon-ibu']; check(rec['ending'] == 'tuntas', f'ending {rec}'); news = p.locator('.chapter').inner_text(); check('Semua pesan selesai' in news and 'butuh 80' in news, f'penutup: {news!r}')
+    check('Pesan berikutnya' not in p.locator('.report').inner_text() and 'sudah selesai' in p.locator('.report').inner_text(), 'rapor masih menjanjikan pesan berikutnya')
+    p.locator('.chapter .btn').click(); page = p.locator('.progress').inner_text(); check(p.locator('.trails li.got').count() == 2 and p.locator('.trails li').count() == 4, 'daftar jejak di rapor'); check('belum dibuka' not in page and 'Ketemu di Panggilan OTP' in page, f'rapor umum: {page[:300]!r}')
+    p.goto(URL); check('Semua pesan sudah selesai' in p.locator('.home').inner_text() and g.btn('Pesan berikutnya').count() == 0, 'Beranda tidak tahu semuanya selesai'); check(not g.errors, g.errors); g.close()
+    # Rata-rata cukup: rank terakhir naik.
+    g = Game(b, save=saved(kept(95, ['skrip']), 'telepon-ibu', rank=2), path='#main'); p = g.page; settle(g); walk(g, ['kos', 'joko', 'kabar', 'terima', 'bank'], id='telepon-ibu'); finish(g, 'id')
+    check('Sekarang kamu Scam Investigator' in p.locator('.chapter').inner_text() and g.save()['rank'] == 3, f'rank terakhir: {p.locator(".chapter").inner_text()!r} {g.save()["rank"]}'); check(not g.errors, g.errors); g.close()
+    # Menutup Bab 3: diberi tahu tinggal satu pesan, dan jejak apa yang sudah dipegang.
+    done = kept(70, ['skrip', 'rekening']); done.pop('lemot'); g = Game(b, save=saved(done, 'lemot', rank=2), path='#main'); p = g.page; settle(g); walk(g, ['bukan', 'saldo', 'tutup', 'mati', 'pinjam', 'kena', 'kabar'], id='lemot'); finish(g, 'id')
+    news = p.locator('.chapter').inner_text(); check('Tinggal satu pesan lagi' in news and 'Skrip' in news and 'Rekening' in news, f'Bab 3 tuntas: {news!r}'); g.tap('Pesan berikutnya'); settle(g); check(g.save()['current']['caseId'] == 'telepon-ibu', 'setelah Bab 3 tidak ke kasus akhir'); check(not g.errors, g.errors); g.close()
+    # Mengulang dari titik keputusan tetap membawa jejaknya.
+    g = Game(b, save=saved(kept(70, ['skrip']), rank=2)); p = g.page; g.tap('Pesan berikutnya'); settle(g); walk(g, ['kos', 'marah', 'angkat'], id='telepon-ibu'); check('1.700.000' in p.locator('.after-balance').inner_text(), 'uang Ibu tidak berkurang'); finish(g, 'id')
+    check('Di sini kamu keliru' in p.locator('.report').inner_text(), 'judul kesalahan di kasus akhir'); p.locator('.slip .btn').first.click(); settle(g)
+    if p.locator('.answer').count(): p.locator('.answer').click(); settle(g)
+    check(g.save()['current']['trails'] == ['skrip'] and p.locator('.reply').count() == 3, f'ulang dari titik keputusan: {g.save()["current"]}'); check(not g.errors, g.errors); g.close()
 
 def halaman(b):
     """Halaman web dan dialog izin: bisa ditinggal, dimuat ulang, dan berganti bahasa tanpa hilang."""
@@ -290,7 +330,7 @@ def axe_baru(b):
             g.page.evaluate(src); r = g.page.evaluate("axe.run(document,{resultTypes:['violations']})")
             for v in r['violations']: errors.append(f"axe {size[0]} {where}: {v['id']} ({v['impact']}) {[n['target'][0] + ' ' + (n['any'][0]['message'][:110] if n['any'] else '') for n in v['nodes'][:3]]}")
 
-ALL = dict(email=email, pasang=pasang, kerja=kerja, lirih=lirih, lemot=lemot, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
+ALL = dict(akhir=akhir, email=email, pasang=pasang, kerja=kerja, lirih=lirih, lemot=lemot, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
 def run(b):
     ok = True
     for name in sys.argv[1:] or ALL:

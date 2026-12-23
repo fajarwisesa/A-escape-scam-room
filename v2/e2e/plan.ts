@@ -4,9 +4,11 @@
 import { caseById } from '../src/cases/index.ts';
 import { blocked, probeAt, start, step, talkingTo } from '../src/engine/engine.ts';
 import type { Action, GameState } from '../src/engine/engine.ts';
+import { TRAILS } from '../src/engine/score.ts';
 
 const c = caseById(process.argv[2])!, name = (id: string) => c.people[id].name;
 const sender = (link: string) => { const m = Object.values(c.nodes).flatMap(n => n.say).find(x => x.link === link)!; return name(m.in ?? m.from); };
+const begin = () => start(c, c.chapter === 4 ? TRAILS : []); // kasus akhir diuji dengan semua jejak, supaya balasan yang dibukanya ikut ditekan
 const action = (x: string): Action => (x === '#' ? { t: 'block' } : x === '!' ? { t: 'expire' } : x[0] === '?' ? { t: 'probe', id: x.slice(1) } : { t: 'choose', id: x });
 
 /** Tombol di app, kontak, dan tautan cuma bisa ditekan setelah layarnya terbuka, dan layar itu sendiri sudah dihitung mengecek. */
@@ -26,7 +28,7 @@ function look(s: GameState, x: string) {
 }
 
 function plan(path: string[]) {
-  let s = start(c);
+  let s = begin();
   const steps = path.map(x => { const out = look(s, x), next = press(s, x); if (!next) throw new Error(`${c.id}: ${x} tidak sah di ${s.node}`); s = next; return out; });
   return { path, steps, end: s.end, saldo: s.saldo, slips: s.slips.length, ask: Boolean(s.end && c.endings[s.end].ask), title: s.end && c.endings[s.end].title };
 }
@@ -35,7 +37,7 @@ function every() {
   let seed = 7;
   const rnd = (n: number) => { seed = Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x6d2b79f5 | 0; return (seed >>> 0) % n; };
   const plays = Array.from({ length: 20000 }, () => {
-    let s = start(c);
+    let s = begin();
     const path: string[] = [], hit: string[] = [];
     while (!s.end) {
       const can = [...c.nodes[s.node].choices.map(x => x.id), ...c.probes.map(p => `?${p.id}`), '#', '!'].filter(x => press(s, x));
