@@ -2,8 +2,8 @@
 
 Baca file ini dulu di awal tiap sesi.
 
-**Fase sekarang:** Fase 6, GERBANG batch 2. Bab 1 disetujui. Tiga kasus pertama Bab 2 (verifikasi, login, beku) selesai dibuat dan menunggu persetujuan Fajar. Belum online.
-**Diperbarui:** 22 Desember 2026
+**Fase sekarang:** Fase 6, GERBANG batch 3. Batch 1 dan 2 disetujui. Batch 3 (premium, patungan, kerja) selesai dibuat dan menunggu persetujuan Fajar. Bab 2 lengkap, Bab 3 baru terisi satu kasus. Belum online.
+**Diperbarui:** 23 Desember 2026
 
 ## Ruang kerja
 
@@ -21,8 +21,9 @@ Baca file ini dulu di awal tiap sesi.
 - [x] Fase 4: engine baru dan OTP Call di `v2/`, disetujui. File v1 di folder utama tidak disentuh.
 - [ ] Fase 5: **ditunda, bukan lulus.** Lembar playtest sudah jadi, hasil dan revisi belum ada.
 - [x] Fase 6 batch 1: `resi`, `diamond`, `satpam`, disetujui.
-- [ ] Fase 6 batch 2: `verifikasi`, `login` (sah), `beku`. Naskahnya di [docs/naskah](naskah/), menunggu persetujuan.
-- [ ] Sisa Fase 6: `premium` dan selingan `patungan` di Bab 2, Bab 3, lalu kasus akhir.
+- [x] Fase 6 batch 2: `verifikasi`, `login` (sah), `beku`, disetujui.
+- [ ] Fase 6 batch 3: `premium`, selingan `patungan` (sah), `kerja`. Naskahnya di [docs/naskah](naskah/), menunggu persetujuan.
+- [ ] Sisa Fase 6: `ai`, `lemot`, dan selingan `ibu` di Bab 3, lalu kasus akhir `telepon-ibu`.
 
 ## Cara menjalankan v2
 
@@ -36,7 +37,7 @@ Dari folder `v2/`:
 | `npm run playtest` | membuat versi jadi dan membukanya di port 4174, juga untuk HP di Wi-Fi yang sama |
 | `npm test` | tes engine, skor, pemeriksa naskah, simpanan, dan data tim |
 | `python e2e/serve.py <folder build>` | menyajikan build di port 4181 untuk tes, terpisah dari playtest |
-| `npm run test:layar` | semua tes di browser: tiap tombol di naskah, alur, keyboard, axe, dan 8 ukuran layar. Sekitar 2 menit |
+| `npm run test:layar` | semua tes di browser: tiap tombol di naskah, alur, keyboard, axe, dan 8 ukuran layar. Beberapa menit, tergantung kesibukan komputer. `python e2e/semua.py 4` memakai 4 proses saja |
 | `python e2e/cover.py <kasus> <id\|en>` | satu kasus saja, menekan semua tombolnya |
 | `npm run naskah` | membuat ulang semua `docs/naskah/*.md` dari data kasus |
 
@@ -56,6 +57,7 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 | 22 Des 2026 | Hasil Fase 4, termasuk perubahan Catatan dan satu balasan baru Rani |
 | 22 Des 2026 | Lanjut ke Fase 6 tanpa menunggu hasil playtest |
 | 22 Des 2026 | Hasil Fase 6 batch 1 |
+| 23 Des 2026 | Hasil Fase 6 batch 2 |
 
 ## Tertunda
 
@@ -70,10 +72,21 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 
 ## Langkah berikutnya
 
-1. Tunggu persetujuan batch 2. Kalau disetujui, ubah status naskahnya di `v2/scripts/cerita.ts`, lalu `npm run naskah`.
-2. Batch 3: Free Premium Game, selingan tagihan patungan, dan Dream Job. Dengan itu Bab 2 lengkap.
-3. Batch 4: AI Best Friend, Slow Phone, dan selingan Ibu ganti nomor. Setelah itu kasus akhir, yang butuh `needs: { trail }`. Tipenya sudah ada, isinya belum dibuat di engine.
+1. Tunggu persetujuan batch 3. Kalau disetujui, ubah status naskahnya di `v2/scripts/cerita.ts`, lalu `npm run naskah`.
+2. Batch 4: AI Best Friend, Slow Phone, dan selingan Ibu ganti nomor. Dengan itu Bab 3 lengkap.
+3. Kasus akhir, yang butuh `needs: { trail }`. Tipenya sudah ada, isinya belum dibuat di engine.
 4. Hasil playtest: isi bagian Hasil di `docs/playtest/README.md` begitu dikirim. Jangan mengarang reaksi pemain.
+
+Catatan dari batch 3:
+
+- Grup yang isinya orang asing semua punya tombol "Keluar grup", bukan "Blokir". Artinya di cerita sama. Selama grup itu aktif, penipunya sendiri juga tetap bisa diblokir (`canBlock` di `v2/src/phone/view.ts`).
+- Uang yang keluar di ending aman tidak dihitung hilang, dan untung kecil dari penipu tidak membuat angkanya minus (`merge` di `v2/src/engine/score.ts`).
+- `patungan` bernilai penuh hanya kalau pemain bertanya ke Rani atau Bimo. Cerita dan struk dari Laras sendiri sengaja tidak cukup.
+- Di `kerja`, uang Rp20.000 dari penipu sengaja dibuat sungguhan. Itu inti kasusnya.
+- Belum ditentukan: sesudah Dream Job, sisa Bab 3 belum ada, jadi pemain kembali ke Beranda tanpa pesan baru.
+- Kasus baru cukup didaftarkan di `v2/e2e/semua.py` supaya semua tombolnya ikut ditekan.
+- Pemeriksa naskah sekarang menolak tombol blokir yang tidak pernah bisa ditekan. Ini ketahuan di dasbor `kerja`.
+- Kalau tes browser gagal dengan `ERR_NETWORK_CHANGED`, jaringan komputernya yang berganti. Ulangi bagian itu saja.
 
 Catatan dari batch 2:
 

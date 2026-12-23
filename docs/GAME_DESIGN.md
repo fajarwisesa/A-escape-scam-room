@@ -39,7 +39,7 @@ Bab tuntas --> ringkasan bab --> bab berikutnya --> kasus akhir --> rapor akhir
 
 - Klik Mulai langsung membuka kasus 1. Pemain lama melihat tombol Lanjutkan.
 - Bab berikutnya terbuka setelah semua pesan di bab itu selesai, apa pun hasilnya. Kalah tidak membuat pemain terkunci.
-- Di dalam satu bab, urutannya bebas. Kecuali kasus 1, yang selalu pertama, dan kasus yang ceritanya menyambung, yang baru muncul setelah kasus sebelumnya selesai. Di Bab 2 urutannya Verification Email, Login Alert, lalu E-Money Freeze.
+- Di dalam satu bab, urutannya bebas. Kecuali kasus 1, yang selalu pertama, dan kasus yang ceritanya menyambung, yang baru muncul setelah kasus sebelumnya selesai. Di Bab 2, Verification Email selalu pertama. Setelah itu Login Alert dan Free Premium Game bebas dipilih, E-Money Freeze menyusul Login Alert, dan tagihan patungan menyusul E-Money Freeze.
 - Kalau tab tertutup di tengah kasus, pemain bisa melanjutkan dari titik terakhir.
 - Saldo dan akun kembali normal di tiap kasus. Total kerugian tetap dicatat di halaman Rapor.
 
@@ -56,9 +56,9 @@ Bab tuntas --> ringkasan bab --> bab berikutnya --> kasus akhir --> rapor akhir
 | **2. Akun Kamu** | Verification Email | Pendek | Datang tepat setelah kasus diamond | Buka app game | Situs |
 | | Login Alert | Pendek, **sah** | Terlihat sama palsunya dengan yang tadi | Buka app Dompet Rona | Data |
 | | E-Money Freeze | Dalam | Peringatan tadi asli, jadi ini juga? | Telepon Dompet Rona | Skrip, rekening |
-| | Free Premium Game | Pendek | Versi berbayar Arena Senja, katanya gratis | Buka app game, lihat harga aslinya | Situs |
+| | Free Premium Game | Pendek | Temannya memang asli, dan sudah memakainya sejak kemarin | Buka app game, lihat harga aslinya | Situs |
 | | *Selingan: tagihan patungan* | Sah | Orang minta uang lewat chat | Telepon Rani | – |
-| **3. Orang Baik** | Dream Job | Dalam | Mengaku dari Kurir Kilau, dan tugas pertama benar-benar dibayar | Telepon Kurir Kilau | Rekening |
+| **3. Orang Baik** | Dream Job | Dalam | Mengaku dari Kurir Kilau, dan tugas pertama benar-benar dibayar | Telepon Kurir Kilau | Rekening, situs |
 | | AI Best Friend | Dalam | Ia ingat cerita Dira dan selalu ada | Telepon Rani, yang pernah memakai app itu | Data |
 | | Slow Phone | Pendek, **pemulihan** | Ingin buru-buru membuka app bank | Pinjam HP Rani, telepon bank | Data |
 | | *Selingan: Ibu ganti nomor* | Sah | Persis pola "mama minta pulsa" | Telepon nomor lama Ibu | – |
@@ -76,7 +76,8 @@ Tiap jenis jejak muncul di minimal dua kasus, jadi terlewat satu tidak berarti h
 | Package Receipt | Singkat, banyak typo, memanggil "kak" |
 | Verification Email | Resmi dan tenang, malah memberi nasihat keamanan. Yang mendesak justru Bimo, teman yang panik |
 | E-Money Freeze | Lembut, menenangkan, memuji, membagi permintaannya jadi langkah kecil |
-| Dream Job | Ramah, sabar, banyak memuji |
+| Free Premium Game | Tidak ada penipu yang bicara. Nando jujur dan cuma meneruskan, halaman unduhannya yang sudah menyiapkan alasan |
+| Dream Job | Ramah, sabar, memuji setiap keraguan, dan menyiapkan alasan sebelum pemain sempat mengecek |
 | AI Best Friend | Hangat, bertanya terus, tidak pernah memaksa |
 
 ## 4. Wireframe
@@ -230,11 +231,12 @@ Hapus progress meminta konfirmasi dan menyebutkan apa saja yang hilang. Ringkasa
 ### Tekanan waktu
 - Hanya muncul saat penipunya memang mendesak, biasanya sekali per kasus.
 - Waktu habis tidak pernah merugikan pemain. Penipunya yang berganti cara: makin galak, membujuk, atau diam.
-- Lamanya mengikuti ucapan penipunya: 45 detik di kasus OTP dan diamond, 60 detik di kasus resi. Pilihan di Setelan: normal, 2x lebih lama, atau mati. Hitungan berhenti kalau tab tidak dilihat.
+- Lamanya mengikuti ucapan penipunya: 45 detik di kasus OTP dan diamond, 60 detik di kasus resi dan Dream Job. Pilihan di Setelan: normal, 2x lebih lama, atau mati. Hitungan berhenti kalau tab tidak dilihat.
 
 ### Pesan sah
 - Asal memblokir merugikan: akun Dompet Rona diambil orang, atau Ibu menunggu tanpa kabar.
 - Asal percaya aman untuk kali itu, tapi nilainya rendah karena tidak dicek.
+- Membayar utang yang memang benar tidak dihitung sebagai uang hilang di Rapor.
 
 ### Bantuan
 - Di dua kasus pertama, Rani memberi dorongan kalau pemain diam 40 detik, misalnya "coba buka profilnya deh". Setelah itu tidak ada bantuan.

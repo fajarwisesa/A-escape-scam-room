@@ -1,6 +1,6 @@
 # Naskah: Peringatan Login (The Login Alert)
 
-Tanggal: 22 Desember 2026. Status: sudah dipakai di game, **menunggu persetujuan Fajar**. Bab 2, kasus pendek. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 22 Desember 2026. Status: **disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game. Bab 2, kasus pendek. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/login.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 
@@ -143,7 +143,7 @@ Di luar percakapan: Buka tautan / Open link (Layar intip): `web`. Keluarkan HP d
 
 ### `web` Halaman Dompet Rona yang asli
 
-Halaman web tiruan. Isiannya sudah terisi, pemain tidak mengetik apa pun.
+Halaman web tiruan.
 
 | | Indonesia | English |
 |---|---|---|
