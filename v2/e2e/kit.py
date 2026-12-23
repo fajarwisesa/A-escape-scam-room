@@ -33,7 +33,7 @@ class Game:
     def btn(self, name, exact=False): return self.page.get_by_role('button', name=name, exact=exact)
     def tap(self, name, exact=False): self.btn(name, exact).first.click()
     def reply(self, text): self.page.locator('.reply', has_text=text).click()
-    def shot(self, name, full=False): self.page.screenshot(path=os.path.join(SHOTS, name + '.png'), full_page=full)
+    def shot(self, name, full=False): self.page.screenshot(path=os.path.join(SHOTS, name + '.png'), full_page=full, timeout=30000)
     def close(self): self.ctx.close()
 
 def main(run):
