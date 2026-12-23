@@ -74,7 +74,7 @@ Semua di komputer ini, di tiga mesin browser: Chromium (Chrome, Edge, Android), 
 
 **Belum pasti project mana yang memegang `edu-scam.vercel.app`.** Project Vercel yang tersambung ke repo ini, `a-escape-scam-room`, alamatnya mengalihkan ke `escape-scam-room.app`. Domain itu per 23 Desember 2026 tidak terdaftar, jadi siapa pun bisa membelinya dan menerima pengunjung dari alihan itu. Hapus alihannya di Project Settings, Domains.
 
-1. Buka preview di HP dan laptop, ikuti daftar di bawah.
+1. Buka [preview](https://a-escape-scam-room-git-rebuild-v2-fajarwisesa-makers-projects.vercel.app) di HP dan laptop, ikuti daftar di bawah. Alamatnya tetap, isinya selalu versi terbaru dari branch. Yang tidak login ke Vercel hanya bisa membukanya lewat [Shareable Link](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links): buka deployment-nya di Vercel, Share, "Anyone with the link". Di paket gratis hanya ada satu tautan seperti ini per akun.
 2. Cari project Vercel yang memegang `edu-scam.vercel.app`. Lihat di Domains pada project `a-escape-scam-room`. Kalau tidak ada di sana, tanya anggota tim yang dulu men-deploy.
 3. Dari akun itu, di folder `C:\dev\cyber-escape`: `vercel login`, lalu `vercel link` ke project yang memegang `edu-scam`. Jangan membuat project baru, karena [deployment pertama project baru selalu langsung production](https://vercel.com/docs/cli/deploy).
 4. Pastikan Root Directory project-nya kosong, karena `vercel.json` sudah mengarahkan ke `v2`.
