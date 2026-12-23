@@ -2,7 +2,7 @@
 
 Baca file ini dulu di awal tiap sesi.
 
-**Fase sekarang:** Fase 6, GERBANG terakhir. Batch 1 sampai 4 disetujui. Kasus akhir `telepon-ibu`, jejak antar kasus, dan penutup permainan selesai dibuat dan menunggu persetujuan Fajar. Semua 14 kasus sudah ada. Belum online.
+**Fase sekarang:** Fase 7, GERBANG rilis. QA selesai, laporannya di [docs/RILIS.md](RILIS.md). Menunggu keputusan Fajar. Belum di-push dan belum online.
 **Diperbarui:** 23 Desember 2026
 
 ## Ruang kerja
@@ -24,7 +24,8 @@ Baca file ini dulu di awal tiap sesi.
 - [x] Fase 6 batch 2: `verifikasi`, `login` (sah), `beku`, disetujui.
 - [x] Fase 6 batch 3: `premium`, selingan `patungan` (sah), `kerja`, disetujui.
 - [x] Fase 6 batch 4: `ai`, selingan `ibu` (sah), `lemot` (pemulihan), disetujui.
-- [ ] Fase 6 kasus akhir: `telepon-ibu`, jejak antar kasus, dan penutup permainan. Naskahnya di [docs/naskah/telepon-ibu.md](naskah/telepon-ibu.md), menunggu persetujuan.
+- [x] Fase 6 kasus akhir: `telepon-ibu`, jejak antar kasus, dan penutup permainan, disetujui.
+- [x] Fase 7 QA: "Buka semua kasus", progress v1 membuka bab, mode offline, HP lama, dan semua pemeriksaan. Rilisnya belum.
 
 ## Cara menjalankan v2
 
@@ -61,10 +62,11 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 | 23 Des 2026 | Hasil Fase 6 batch 2 |
 | 23 Des 2026 | Hasil Fase 6 batch 3 |
 | 23 Des 2026 | Hasil Fase 6 batch 4, termasuk urutan baru Bab 3 |
+| 23 Des 2026 | Hasil Fase 6 kasus akhir. Lanjut ke Fase 7 tanpa deploy |
 
 ## Tertunda
 
-- Nama fiktif: pakai daftar di GAME_DESIGN bagian 9, bukan usulan lama di AUDIT bagian 6. Belum dicek ke daftar OJK dan pangkalan data merek.
+- Nama fiktif: pakai daftar di GAME_DESIGN bagian 9, bukan usulan lama di AUDIT bagian 6. Sudah dicek ke daftar pindar berizin (Desember 2026) dan daftar bank umum, tidak ada yang sama. Pangkalan data merek belum.
 - Yang belum dicek: AUDIT bagian 8.
 - Vite menolak dua server preview untuk project yang sama. Hentikan yang lama sebelum `npm run playtest`.
 - Jangan deploy dari `main`: halaman Team di live akan hilang.
@@ -75,9 +77,18 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 
 ## Langkah berikutnya
 
-1. Tunggu persetujuan kasus akhir. Kalau disetujui, ubah status naskahnya di `v2/scripts/cerita.ts`, lalu `npm run naskah`.
-2. Fase 7: QA dan rilis. Deploy hanya setelah Fajar setuju.
+1. Tunggu keputusan Fajar soal rilis. Langkahnya di `docs/RILIS.md` bagian 4. Deploy hanya setelah Fajar setuju.
+2. Setelah rilis: centang daftar cek di RILIS, lalu catat hasilnya di sini.
 3. Hasil playtest: isi bagian Hasil di `docs/playtest/README.md` begitu dikirim. Jangan mengarang reaksi pemain.
+
+Catatan dari Fase 7:
+
+- `sw.js` dibuat saat build oleh `v2/scripts/offline.ts` dari `v2/src/sw.js`. Versinya dari isi semua file. Halaman selalu diminta ke server dulu, simpanan dipakai kalau server tidak menjawab dalam 4 detik.
+- Tanda `<meta name="cyber-escape" content="2">` di `v2/index.html` jangan dihapus. Kalau halaman dari server tidak membawanya, simpanan offline menganggap situsnya sudah di-rollback dan menghapus dirinya.
+- Mode offline hanya jalan di HTTPS atau localhost. HP yang membuka `npm run playtest` lewat alamat IP tidak mendapatkannya.
+- `tests/browser.test.ts` membuat build sungguhan dan menolak kode yang tidak dikenal iOS 15.4 dan Chrome 100. Kalau gagal, ubah kodenya, bukan tesnya.
+- Tes browser memblokir simpanan offline, kecuali `flows.py offline` yang punya server sendiri.
+- Kalau setelan "Buka semua kasus" menyala, kasusnya dipilih di Rapor. Beranda dan rank tetap mengikuti giliran biasa.
 
 Catatan dari kasus akhir:
 

@@ -424,7 +424,7 @@ Aku sengaja merusak contoh kasus dengan 10 cara, dan semuanya tertangkap. Panjan
 | J&J Express | **Kurir Kilau** | Tidak muncul di pencarian. `.co.id` dan `.com` belum terdaftar |
 | Free Fire | **Arena Senja** | Tidak muncul di pencarian. `.com` belum terdaftar |
 | App AI teman curhat | **Sahabat Lirih** | `.id` dan `.com` belum terdaftar. `lirih.id` milik orang lain, jadi tidak dipakai |
-| Pemberi pinjaman | **Talang Raya** | Belum dicek |
+| Pemberi pinjaman | **Talang Raya** | Tidak ada di daftar pindar berizin per Desember 2026. `.co.id`, `.id`, dan `.com` belum terdaftar |
 | WhatsApp, Telegram, Gmail, Chrome | Pesan, Email, Browser | Nama umum, tanpa merek |
 
 Usulan lamaku di audit, Kabarin dan SakuKita, batal. [Kabarin](https://apps.apple.com/mx/app/kabarin/id6749665208) aplikasi sungguhan, dan SakuKita terlalu dekat dengan Sakuku milik BCA. Daftar resmi OJK dan pangkalan data merek **belum dicek**.
