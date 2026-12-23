@@ -16,7 +16,7 @@ const leave = () => mine().then(all => Promise.all([self.registration.unregister
 
 /** Halamannya selalu diminta ke server dulu, supaya versi baru langsung terpakai. Simpanan dipakai kalau server tidak menjawab dalam 4 detik. */
 function page(e) {
-  const fresh = fetch(e.request).then(async r => { if (r.ok && !(await r.clone().text()).includes(MARK)) await leave(); return r; });
+  const fresh = fetch(e.request).then(r => { if (r.ok) e.waitUntil(r.clone().text().then(x => x.includes(MARK) || leave())); return r; });
   e.waitUntil(fresh.catch(() => {}));
   const slow = new Promise(done => setTimeout(done, 4000)).then(kept).then(k => k ?? fresh);
   return Promise.race([fresh.then(async r => (r.status < 500 ? r : (await kept()) ?? r)), slow]).catch(async () => (await kept()) ?? Response.error());
