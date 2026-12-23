@@ -80,8 +80,9 @@ export function setAudio(sound: boolean, music: boolean): void {
 }
 
 export function unlockAudio(): () => void {
-  const go = () => { const ac = context(); if (ac?.state === 'suspended') void ac.resume(); apply(); };
-  const hush = () => { if (ctx) void (document.hidden ? ctx.suspend() : ctx.resume()); };
+  const no = () => {};              // Firefox menolak kalau halamannya sedang ditinggalkan
+  const go = () => { const ac = context(); if (ac?.state === 'suspended') ac.resume().catch(no); apply(); };
+  const hush = () => { if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(no); };
   window.addEventListener('pointerdown', go, true);
   window.addEventListener('keydown', go, true);
   document.addEventListener('visibilitychange', hush);

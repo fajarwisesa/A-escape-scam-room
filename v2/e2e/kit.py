@@ -3,7 +3,8 @@ import functools, glob, hashlib, json, os, subprocess, sys, tempfile, traceback
 from playwright.sync_api import sync_playwright
 
 URL = os.environ.get('CE_URL', 'http://127.0.0.1:4181/')
-SHOTS = os.environ.get('CE_SHOTS', os.path.join(os.path.dirname(__file__), 'shots'))
+BROWSER = os.environ.get('CE_BROWSER', 'chromium') # atau firefox, atau webkit (mesin Safari)
+SHOTS = os.environ.get('CE_SHOTS', os.path.join(os.path.dirname(__file__), 'shots', *([BROWSER] if BROWSER != 'chromium' else [])))
 SETTINGS = dict(lang='id', sound=False, music=False, speed='cepat', contrast=False, motion=True, countdown='normal')
 TRAILS = ['skrip', 'rekening', 'situs', 'data'] # jejak yang bisa dibawa ke kasus akhir
 os.makedirs(SHOTS, exist_ok=True)
@@ -12,7 +13,8 @@ class Game:
     def __init__(self, browser, size=(1280, 800), save=None, path='', **settings):
         self.errors = []
         mobile = size[0] < 700
-        self.ctx = browser.new_context(viewport=dict(width=size[0], height=size[1]), has_touch=mobile, is_mobile=mobile, reduced_motion='reduce' if settings.pop('reduce', True) else 'no-preference', service_workers='block') # simpanan offline dites sendiri di flows.py offline
+        self.ctx = browser.new_context(viewport=dict(width=size[0], height=size[1]), has_touch=mobile, **(dict(is_mobile=mobile) if BROWSER != 'firefox' else {}), # Firefox tidak punya mode HP di Playwright
+            reduced_motion='reduce' if settings.pop('reduce', True) else 'no-preference', service_workers='block') # simpanan offline dites sendiri di flows.py offline
         self.page = p = self.ctx.new_page()
         p.set_default_timeout(5000); p.set_default_navigation_timeout(20000) # membuka halaman bisa lama kalau komputernya sedang sibuk
         p.on('console', lambda m: self.errors.append(m.text) if m.type in ('error', 'warning') and 'Service Worker registration blocked' not in m.text else None)
@@ -30,7 +32,7 @@ class Game:
 
 def main(run):
     with sync_playwright() as pw:
-        b = pw.chromium.launch()
+        b = getattr(pw, BROWSER).launch()
         try: ok = run(b)
         except Exception as e: print('GAGAL', str(e).split('Call log')[0][:300], [f'{f.name}:{f.lineno}' for f in traceback.extract_tb(e.__traceback__) if 'e2e' in f.filename]); ok = False
         finally: b.close()

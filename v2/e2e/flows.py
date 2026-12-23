@@ -341,7 +341,7 @@ def semua_kasus(b):
         if size[0] > 700: p.locator('dialog').screenshot(path=os.path.join(SHOTS, 'setelan-kelas.png'))
         p.keyboard.press('Escape'); g.shot(f'beranda-kelas-{size[0]}'); g.tap('Pilih kasus'); rows = p.locator('.case-list.open li'); check(rows.count() == 14, f'jumlah kasus terbuka: {rows.count()}'); g.shot(f'rapor-kelas-{size[0]}', True)
         check(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{size}: halaman bisa digeser ke samping')
-        g.btn('Main: Telepon Ibu').click(); settle(g); p.locator('.reply').first.click(); check(g.save()['current']['caseId'] == 'telepon-ibu', 'kasus akhir tidak terbuka'); p.goto(URL); check(g.btn('Lanjutkan').count() == 1, 'tidak bisa dilanjutkan'); check(not g.errors, g.errors); g.close()
+        g.btn('Main: Telepon Ibu').click(); settle(g); p.locator('.reply').first.click(); check(g.save()['current']['caseId'] == 'telepon-ibu', 'kasus akhir tidak terbuka'); p.goto(URL); p.locator('.home').wait_for(); check(g.btn('Lanjutkan').count() == 1, 'tidak bisa dilanjutkan'); check(not g.errors, g.errors); g.close()
     g = Game(b, save=saved(all=True), path='#rapor'); p = g.page; g.btn('Main: Titipan di Satpam').click(); settle(g); walk(g, ['?telkilau', 'oke'], id='satpam'); tuntas(g); check(p.locator('.chapter').count() == 0, 'melompat dianggap menuntaskan bab'); g.tap('Pesan berikutnya'); settle(g)
     check(g.save()['current']['caseId'] == 'otp' and g.save()['rank'] == 0, 'giliran biasa berubah setelah melompat'); g.close()
 
