@@ -54,12 +54,16 @@ Semua di komputer ini, di tiga mesin browser: Chromium (Chrome, Edge, Android), 
 | Nama fiktif | Tidak ada di [94 pindar berizin per Desember 2026](https://www.metrotvnews.com/read/kpLCvJmj-daftar-94-pinjol-resmi-berizin-ojk-per-desember-2026) dan tabel [bank umum](https://id.wikipedia.org/wiki/Daftar_bank_di_Indonesia) |
 | Domain di cerita | Semua belum terdaftar per 23 Desember 2026 |
 
+**Preview di Vercel, 23 Desember 2026:** semua file yang dibandingkan (halaman, kode, gaya, huruf, gambar, musik) sama dengan build yang dites. Vercel hanya menambah tombol komentarnya sendiri, yang memuat skrip dari `vercel.live`. Kasus OTP dimainkan sampai rapor, progress tetap ada setelah dimuat ulang, halaman Tim tampil, ganti bahasa jalan.
+
 ## 3. Sisa masalah
 
 | Masalah | Akibatnya | Saran |
 |---|---|---|
 | **Playtest belum ada hasilnya** | Belum terbukti pemain merasa "hampir ketipu" atau bisa menyebut 2 tanda | Minta 3 sampai 5 orang main sebelum live diganti. Lembarnya di [docs/playtest](playtest/README.md) |
 | Belum dicoba di HP sungguhan | Tes memakai mesin Safari di Windows, bukan iPhone. Bisa ada tampilan yang meleset | Buka preview di satu iPhone dan satu Android |
+| Jam di layar akhir | Ceritanya sudah "Besok paginya, 06.12", tapi jam besarnya masih 19.44. Tidak mengganggu permainan, tapi janggal | Ikutkan jamnya ke waktu di cerita |
+| Offline di alamat preview belum terbukti | Lulus di laptop ini. Di preview belum bisa dicek, karena browser bawaan aplikasi Claude menolak pemasangan mode offline, juga untuk build yang sama di laptop | Buka preview di HP, tunggu sebentar, nyalakan mode pesawat, buka lagi |
 | Klik yang tertahan di WebKit untuk Windows | Kira-kira 1 dari 1.000 klik atau lebih jarang, layar berhenti merespons beberapa detik lalu pulih sendiri. Tampilannya tetap benar. Tidak pernah terjadi di Chromium dan Firefox pada kode final. Penyebabnya belum ketemu, dan belum diketahui apakah iPhone ikut kena | Mainkan 2 sampai 3 kasus di iPhone dan perhatikan apakah ada tombol yang lambat |
 | Suara dan musik di iPhone belum terbukti | Mesin Safari di Windows tidak punya fitur suara. Gamenya tetap jalan tanpa suara | Di iPhone, tekan Mulai dan dengarkan bunyi notifikasi. Lalu coba nyalakan Musik di Setelan |
 | Belum dicoba dengan pembaca layar sungguhan | Yang dicek baru struktur dan labelnya | Coba TalkBack sekali di kasus OTP |
