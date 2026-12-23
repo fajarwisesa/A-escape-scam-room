@@ -35,7 +35,7 @@ Semua di komputer ini, memakai Chromium.
 | Yang diperiksa | Hasil |
 |---|---|
 | Tes logika, skor, naskah, simpanan, dan hasil build | 270 dari 270 lulus |
-| Tes di browser | 67 dari 67 bagian lulus sebelum perbaikan terakhir (urutan cerita di daftar kasus terbuka). Pengulangan di kode final belum selesai dibaca |
+| Tes di browser | 66 dari 67 bagian lulus di kode final. Satu gagal karena angka di tesnya salah hitung, dibetulkan, lalu bagian itu lulus saat diulang |
 | Semua ending (63) dan semua tombol, 14 kasus, ID dan EN | Lulus |
 | Tata letak di 8 ukuran layar, dari HP kecil sampai laptop, ID dan EN | Lulus |
 | Keyboard dari Mulai sampai rapor, termasuk email, halaman web, dan setelan baru | Lulus |

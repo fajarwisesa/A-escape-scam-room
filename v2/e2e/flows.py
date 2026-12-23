@@ -351,7 +351,7 @@ def progress_lama(b):
     ctx = b.new_context(service_workers='block'); p = ctx.new_page(); bad = []; p.on('pageerror', lambda e: bad.append(str(e)))
     p.add_init_script("if(!sessionStorage.t){sessionStorage.t=1;localStorage.setItem('cyberEscape_v1',%s)}" % json.dumps(old)); p.goto(URL + '#rapor')
     check(p.locator('html').get_attribute('lang') == 'en' and 'contrast' in p.locator('html').get_attribute('class'), 'setelan lama tidak terbawa')
-    n = p.locator('.case-list.open li').count(); check(n == 8 and p.locator('.case-list.open', has_text='The Dream Job').count() == 1, f'Bab 1 sampai 3 seharusnya terbuka, kecuali yang ceritanya menyambung: {n}'); check(p.locator('.case-list.open', has_text="Mum’s Call").count() == 0, 'kasus akhir ikut terbuka')
+    n = p.locator('.case-list.open li').count(); check(n == 7 and p.locator('.case-list.open', has_text='The Dream Job').count() == 1, f'Bab 1 sampai 3 seharusnya terbuka, kecuali yang ceritanya menyambung: {n}'); check(p.locator('.case-list.open', has_text="Mum’s Call").count() == 0, 'kasus akhir ikut terbuka')
     check(p.evaluate("localStorage.getItem('cyberEscape_v1')") == old, 'data versi lama berubah'); check(not bad, bad); ctx.close()
 
 def offline(b):
