@@ -1,6 +1,6 @@
 # Naskah: HP Lemot (The Slow Phone)
 
-Tanggal: 23 Desember 2026. Status: sudah dipakai di game, **menunggu persetujuan Fajar**. Bab 3, kasus pendek. Jam di HP saat mulai: 20.51. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 23 Desember 2026. Status: **disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game. Bab 3, kasus pendek. Jam di HP saat mulai: 20.51. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/lemot.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 

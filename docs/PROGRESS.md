@@ -2,7 +2,7 @@
 
 Baca file ini dulu di awal tiap sesi.
 
-**Fase sekarang:** Fase 6, GERBANG batch 4. Batch 1 sampai 3 disetujui. Batch 4 (ai, ibu, lemot) selesai dibuat dan menunggu persetujuan Fajar. Ketiga bab lengkap, tinggal kasus akhir. Belum online.
+**Fase sekarang:** Fase 6, GERBANG terakhir. Batch 1 sampai 4 disetujui. Kasus akhir `telepon-ibu`, jejak antar kasus, dan penutup permainan selesai dibuat dan menunggu persetujuan Fajar. Semua 14 kasus sudah ada. Belum online.
 **Diperbarui:** 23 Desember 2026
 
 ## Ruang kerja
@@ -23,8 +23,8 @@ Baca file ini dulu di awal tiap sesi.
 - [x] Fase 6 batch 1: `resi`, `diamond`, `satpam`, disetujui.
 - [x] Fase 6 batch 2: `verifikasi`, `login` (sah), `beku`, disetujui.
 - [x] Fase 6 batch 3: `premium`, selingan `patungan` (sah), `kerja`, disetujui.
-- [ ] Fase 6 batch 4: `ai`, selingan `ibu` (sah), `lemot` (pemulihan). Naskahnya di [docs/naskah](naskah/), menunggu persetujuan.
-- [ ] Sisa Fase 6: kasus akhir `telepon-ibu`.
+- [x] Fase 6 batch 4: `ai`, selingan `ibu` (sah), `lemot` (pemulihan), disetujui.
+- [ ] Fase 6 kasus akhir: `telepon-ibu`, jejak antar kasus, dan penutup permainan. Naskahnya di [docs/naskah/telepon-ibu.md](naskah/telepon-ibu.md), menunggu persetujuan.
 
 ## Cara menjalankan v2
 
@@ -60,6 +60,7 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 | 22 Des 2026 | Hasil Fase 6 batch 1 |
 | 23 Des 2026 | Hasil Fase 6 batch 2 |
 | 23 Des 2026 | Hasil Fase 6 batch 3 |
+| 23 Des 2026 | Hasil Fase 6 batch 4, termasuk urutan baru Bab 3 |
 
 ## Tertunda
 
@@ -74,10 +75,17 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 
 ## Langkah berikutnya
 
-1. Tunggu persetujuan batch 4. Kalau disetujui, ubah status naskahnya di `v2/scripts/cerita.ts`, lalu `npm run naskah`.
-2. Kasus akhir `telepon-ibu`, yang butuh `needs: { trail }`. Tipenya sudah ada, isinya belum dibuat di engine.
-3. Fase 7: QA dan rilis. Deploy hanya setelah Fajar setuju.
-4. Hasil playtest: isi bagian Hasil di `docs/playtest/README.md` begitu dikirim. Jangan mengarang reaksi pemain.
+1. Tunggu persetujuan kasus akhir. Kalau disetujui, ubah status naskahnya di `v2/scripts/cerita.ts`, lalu `npm run naskah`.
+2. Fase 7: QA dan rilis. Deploy hanya setelah Fajar setuju.
+3. Hasil playtest: isi bagian Hasil di `docs/playtest/README.md` begitu dikirim. Jangan mengarang reaksi pemain.
+
+Catatan dari kasus akhir:
+
+- Jejak dicatat di `trails` pada tiap catatan kasus, dan dibekukan di permainan yang sedang berjalan saat kasus dimulai (`begin` di `v2/src/store/play.ts`). Simpanan lama tanpa `trails` tetap terbaca.
+- `needs: { trail }` hanya boleh dipakai di Bab 4. Pemeriksa naskah menolak kasus yang nilai penuhnya mustahil tanpa jejak.
+- Menelepon kontak langsung tersambung, tidak lagi tampil sebagai panggilan masuk. Orang lain yang menelepon balik waktu pemain masih di telepon ditandai `rings` di data kasus.
+- Telepon ke Ibu yang tidak tersambung tidak dihitung mengecek, jadi `check` di `probes` sekarang boleh kosong.
+- Tes browser memainkan kasus akhir dengan keempat jejak, supaya semua balasannya ikut ditekan. Tanpa jejak diuji di `flows.py akhir` dan `tests/final.test.ts`.
 
 Catatan dari batch 4:
 

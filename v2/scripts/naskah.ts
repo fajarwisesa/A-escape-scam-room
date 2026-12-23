@@ -6,7 +6,7 @@ import { start, step } from '../src/engine/engine.ts';
 import type { Action } from '../src/engine/engine.ts';
 import type { CaseDef, Go, Msg, Probe } from '../src/engine/schema.ts';
 import { missed, score } from '../src/engine/score.ts';
-import { CHECKED, PLACE, RESULT, clock, fill, ui } from '../src/i18n.ts';
+import { CHECKED, PLACE, RESULT, TRAIL, clock, fill, ui } from '../src/i18n.ts';
 import { apps } from '../src/phone/apps.ts';
 import { contacts } from '../src/phone/contacts.ts';
 import { slipTitle } from '../src/phone/view.ts';
@@ -33,11 +33,11 @@ function write(c: CaseDef): void {
   const nodes = Object.entries(c.nodes).map(([k, n]) => {
     const hint = [{ telepon: 'Lewat telepon, tampil sebagai teks.', web: `Halaman web tiruan.${n.say.some(m => m.kind === 'kolom') ? ' Isiannya sudah terisi, pemain tidak mengetik apa pun.' : ''}`, app: 'Dialog dari HP.' }[n.channel as string], n.offline && 'Internet HP sedang mati, jadi tidak ada app yang bisa dibuka.', n.pressure && `Hitungan mundur ${n.pressure.sec} detik. Kalau habis: ${goal(n.pressure.go)}.`, n.block && `Kalau ${n.say.concat(c.nodes[c.start].say).some(m => m.kind === 'email') ? 'emailnya dihapus' : 'diblokir'}: ${goal(n.block.go)}${n.block.slip ? ', **terpancing**' : ''}.`].filter(Boolean).join(' ');
     const at = n.choices.filter(x => x.at).map(x => `${x.text.id} / ${x.text.en} (${place(x.at!.split(':')[0], x.at!.split(':')[1])}): ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}`).join('. ');
-    return `### \`${k}\` ${story.heads[k]}\n\n${hint ? hint + '\n\n' : ''}| | Indonesia | English |\n|---|---|---|\n${n.say.map(row).join('\n')}\n${n.nudge ? `| Rani, kalau diam ${n.nudge.afterSec} detik | ${e(n.nudge.msg.text.id)} | ${e(n.nudge.msg.text.en)} |\n` : ''}\n| Balasan | English | Lanjut ke |\n|---|---|---|\n${n.choices.filter(x => !x.at).map(x => `| ${e(x.text.id)} | ${e(x.text.en)} | ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}${x.needs && 'note' in x.needs ? `. Muncul kalau sudah tahu "${[x.needs.note].flat().map(k => c.notes[k].text.id).join('" atau "')}"` : ''} |`).join('\n')}\n${at ? `\nDi luar percakapan: ${at}.\n` : ''}`;
+    return `### \`${k}\` ${story.heads[k]}\n\n${hint ? hint + '\n\n' : ''}| | Indonesia | English |\n|---|---|---|\n${n.say.map(row).join('\n')}\n${n.nudge ? `| Rani, kalau diam ${n.nudge.afterSec} detik | ${e(n.nudge.msg.text.id)} | ${e(n.nudge.msg.text.en)} |\n` : ''}\n| Balasan | English | Lanjut ke |\n|---|---|---|\n${n.choices.filter(x => !x.at).map(x => `| ${e(x.text.id)} | ${e(x.text.en)} | ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}${x.needs && 'trail' in x.needs ? `. Muncul kalau punya jejak ${TRAIL[x.needs.trail].name.id.toLowerCase()} dari kasus lain` : ''}${x.needs && 'note' in x.needs ? `. Muncul kalau sudah tahu "${[x.needs.note].flat().map(k => c.notes[k].text.id).join('" atau "')}"` : ''} |`).join('\n')}\n${at ? `\nDi luar percakapan: ${at}.\n` : ''}`;
   }).join('\n');
 
   const shows = (p: Probe): Msg[] => p.shows.length ? p.shows : Object.values(c.nodes).flatMap(n => n.say).filter(m => m.from === p.target && m.full).slice(0, 1).map(m => ({ ...m, text: m.full! }));
-  const probes = c.probes.map(p => `**${place(p.where, p.target)}** (${p.check === 'resmi' ? 'jalur resmi' : 'cek sendiri'}${p.from && p.from.length < 5 ? `, selama ${p.from.map(n => `\`${n}\``).join(', ')}` : ''})\n\n| Indonesia | English |\n|---|---|\n${shows(p).map(m => `| ${e(m.text.id)} | ${e(m.text.en)} |`).join('\n')}`).join('\n\n');
+  const probes = c.probes.map(p => `**${place(p.where, p.target)}** (${p.check === 'resmi' ? 'jalur resmi' : p.check ? 'cek sendiri' : 'tidak dihitung mengecek'}${p.from && p.from.length < 5 ? `, selama ${p.from.map(n => `\`${n}\``).join(', ')}` : ''})\n\n| Indonesia | English |\n|---|---|\n${shows(p).map(m => `| ${e(m.text.id)} | ${e(m.text.en)} |`).join('\n')}`).join('\n\n');
   const source = (id: string) => { const n = Object.entries(c.nodes).find(([, y]) => y.say.some(m => m.notes?.includes(id))), p = c.probes.find(y => y.notes.includes(id)); return n ? `Percakapan, \`${n[0]}\`` : place(p!.where, p!.target); };
   const strong = Object.entries(c.notes).filter(([, n]) => n.proves).map(([k, n]) => `| ${e(n.text.id)}${n.trail ? ` **(jejak: ${n.trail})**` : ''} | ${e(n.text.en)} | ${source(k)} |`).join('\n');
   const weak = Object.values(c.notes).filter(n => !n.proves).map(n => `| ${e(n.text.id)}${n.trail ? ` **(jejak: ${n.trail})**` : ''} | ${e(n.text.en)} | ${e(n.why!.id)} | ${e(n.why!.en)} |`).join('\n');
@@ -46,7 +46,7 @@ function write(c: CaseDef): void {
   const slips = Object.entries(c.nodes).flatMap(([k, n]) => [...n.choices.map(x => x.slip), n.block?.slip].filter(x => x !== undefined).map(x => `| \`${k}\` | ${e(x.id)} | ${e(x.en)} |`)).filter((x, i, all) => all.indexOf(x) === i).join('\n');
 
   // Contoh main dan rapornya dijalankan lewat engine, jadi angkanya angka sungguhan.
-  let s = start(c), seen = 0;
+  let s = start(c, story.trails), seen = 0;
   const T: string[] = [], tell = () => { for (const m of s.log.slice(seen)) T.push(m.who === 'aku' ? `   Dira: ${m.text.id}` : `${c.people[m.who].name.id}${m.channel === 'email' ? ' (email)' : ''}: ${m.text.id}`, ...(m.channel === 'email' ? [...m.full!.id.split('\n'), `[ ${m.button!.id} ]`].map(x => `   | ${x}`) : [])); seen = s.log.length; };
   tell();
   for (const x of story.play.split(' ')) {
@@ -81,7 +81,7 @@ Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/${c.id}
 
 ${story.intro}
 
-**${c.size === 'selingan' ? 'Kenapa ada selingan ini' : c.truth === 'sah' ? 'Kenapa ada kasus ini' : 'Kenapa pemain bisa tergoda'}:** ${story.tempt}
+**${c.size === 'selingan' ? 'Kenapa ada selingan ini' : c.truth === 'sah' ? 'Kenapa ada kasus ini' : c.truth === 'campuran' ? 'Kenapa pemain bisa keliru' : 'Kenapa pemain bisa tergoda'}:** ${story.tempt}
 
 ${story.style}
 

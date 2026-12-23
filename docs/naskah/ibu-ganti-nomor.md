@@ -1,6 +1,6 @@
 # Naskah: Ibu Ganti Nomor (Mum’s New Number)
 
-Tanggal: 23 Desember 2026. Status: sudah dipakai di game, **menunggu persetujuan Fajar**. Bab 3, selingan. Jam di HP saat mulai: 16.24. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: 23 Desember 2026. Status: **disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game. Bab 3, selingan. Jam di HP saat mulai: 16.24. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/ibu.ts) dengan `npm run naskah`, jadi isinya selalu sama. Jangan diedit langsung.
 

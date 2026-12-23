@@ -62,9 +62,14 @@ Bab tuntas --> ringkasan bab --> bab berikutnya --> kasus akhir --> rapor akhir
 | | AI Best Friend | Dalam | Ia ingat cerita Dira dan selalu ada | Telepon Rani, yang pernah memakai app itu | Data, situs |
 | | *Selingan: Ibu ganti nomor* | Sah | Persis pola "mama minta pulsa" | Telepon nomor lama Ibu | – |
 | | Slow Phone | Pendek, **pemulihan** | Ingin buru-buru membuka app bank | Pinjam HP Rani, telepon bank | Data |
-| **Akhir** | Telepon Ibu | Dalam | Kamu panik karena waktunya sempit | Semua yang sudah dipelajari | Memakai semua jejak |
+| **Akhir** | Telepon Ibu | Dalam | Refleksnya membentak atau memohon, padahal Ibu butuh cara memeriksa | Pak Joko, atau pertanyaan yang tidak pernah ditulis | Memakai semua jejak |
 
-**Kasus akhir.** Seseorang memakai nama dan data Dira untuk meminta uang ke Ibu. Ibu sudah membuka app bank. Setiap jejak yang kamu simpan membuka satu kalimat yang bisa meyakinkannya, misalnya "Rekening itu juga yang nipu aku kemarin, Bu". Tanpa jejak, Ibu masih bisa diselamatkan, tapi lebih sulit.
+**Kasus akhir (dirinci 23 Desember 2026).** Seseorang memakai nama dan data Dira untuk meminta uang ke Ibu, dan sudah berpesan supaya Ibu tidak percaya pada telepon dari nomor Dira. Jadi perannya dibalik: kali ini Dira yang harus membuktikan diri. Suara, tanggal lahir, dan isi paket tidak menolong, karena penipunya juga punya. Yang berhasil adalah memberi Ibu cara memeriksa sendiri.
+
+- **Jejak:** tiap jenis membuka satu kalimat. Skrip melewati titik yang berhitungan mundur, rekening langsung meyakinkan Ibu, data memperkuat jawaban Dira, situs membuka ending yang membuat rekening pelakunya dibekukan. Balasannya tidak diberi tanda, supaya pemain mengenalinya sendiri.
+- **Tanpa jejak** nilai 100 tetap bisa dicapai. Pemeriksa naskah menolak kasus yang tidak memenuhi ini.
+- **Jejak dibekukan saat kasus dimulai** dan tidak hilang waktu mengulang. Mengulang kasus lama hanya bisa menambah jejak.
+- **Penutup.** Setelah Bab 3, rapor menyebut tinggal satu pesan dan jejak apa yang sudah disimpan. Setelah kasus akhir, rapor menyebut semua pesan selesai, rank yang didapat, atau berapa yang masih kurang.
 
 **Urutan Bab 3 (diubah 23 Desember 2026).** Selingan Ibu ganti nomor sekarang menunggu kasus Lirih, bukan muncul paling akhir. Di kasus Lirih pemain baru tahu orang bisa mengaku sebagai keluarga, jadi curiga berlebihan paling mungkin terjadi tepat sesudahnya.
 
@@ -317,7 +322,7 @@ export interface CaseDef {
   title: Txt;                       // baru tampil setelah kasus selesai
   start: string;
   saldo: number;                    // saldo awal di tempat uang yang dipertaruhkan
-  purse?: 'rona';                   // tempatnya. Kosong: Bank Arunika
+  purse?: 'rona' | 'ibu';           // tempatnya. Kosong: Bank Arunika. 'ibu': tabungan Ibu, tidak tampil di app mana pun
   clock?: number;                   // jam mulai di HP, dalam menit sejak tengah malam. Kosong: 19.42
   people: Record<string, { name: Txt; handle: string; saved: boolean; logo?: Logo; group?: true }>;
   notes: Record<string, Note>;
@@ -349,6 +354,7 @@ export interface Node {
   block?: { go: Go; slip?: Txt; fx?: { saldo: number } }; // blokir, tutup, atau hapus emailnya. Wajib, kecuali pengirimnya kontak tersimpan
   pressure?: { sec: number; go: Go };
   nudge?: { afterSec: number; msg: Msg };
+  rings?: true;                     // orang ini yang menelepon balik, padahal pemain masih di telepon lain
   offline?: true;                   // internet HP sedang mati: app resmi tidak bisa dibuka, telepon tetap bisa
 }
 export interface Choice {
@@ -369,7 +375,7 @@ export interface Probe {
   target?: string;                  // app, kontak, atau pesan yang mana
   shows: Msg[];
   notes: string[];
-  check: 'sendiri' | 'resmi';       // resmi: lewat jalur yang tidak dikendalikan pengirimnya
+  check?: 'sendiri' | 'resmi';      // resmi: lewat jalur yang tidak dikendalikan pengirimnya. Kosong: tidak memeriksa apa-apa
   from?: string[];                  // kosong: tersedia sepanjang kasus
   locked?: true;                    // app resmi: baru layar masuknya, jadi saldo dan tombol biasanya tidak tampil
 }

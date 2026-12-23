@@ -1,5 +1,7 @@
 // Bagian dokumen naskah yang ditulis tangan. Selebihnya diambil dari data kasus oleh naskah.ts.
-export interface Story { file: string; en: string; date?: string; status: string; intro: string; tempt: string; style: string; heads: Record<string, string>; map: string; play: string; picks: [string, string]; about: string }
+import type { Trail } from '../src/engine/schema.ts';
+
+export interface Story { file: string; en: string; date?: string; status: string; intro: string; tempt: string; style: string; heads: Record<string, string>; map: string; play: string; picks: [string, string]; about: string; trails?: Trail[] } // trails: jejak yang dipegang di contoh main, hanya untuk kasus akhir
 
 export const stories: Record<string, Story> = {
   otp: {
@@ -230,5 +232,32 @@ Kapan saja: blokir, telepon Rani, telepon bank, telepon Ibu`,
 
 Membuka app bank dari daftar App juga meminta PIN, di layar yang sama-sama direkam.`,
     play: 'bukan saldo tutup mati pinjam kena kabar', picks: ['bank', 'panas'], about: 'Jalur yang hampir mengetik PIN',
+  },
+  'telepon-ibu': {
+    file: 'telepon-ibu', en: 'Mum’s Call', date: '23 Desember 2026', status: '**menunggu persetujuan Fajar**, sudah bisa dimainkan di build lokal',
+    intro: 'Kasus akhir, dan perannya dibalik. Ada yang mengaku sebagai Dira ke Ibu: jatuh dari motor, harus dioperasi malam ini, butuh Rp4.500.000. Penipunya tahu tanggal lahir Dira dan isi paket Ibu, dan sudah berpesan supaya Ibu tidak percaya pada telepon dari nomor Dira yang asli. **Sekarang Dira yang dicurigai,** dan yang dipertaruhkan tabungan Ibu.',
+    tempt: 'semua yang biasanya membuat orang percaya sudah dipakai penipunya: suara, tanggal lahir, isi paket. Refleks pertama pemain adalah membentak, memohon, atau menyebut hal yang ternyata sudah bocor. Yang berhasil justru memberi Ibu cara untuk memeriksa sendiri.',
+    style: '**Gaya Ibu:** kalimat lengkap. Selama curiga ia memakai "saya" dan "anak saya". Begitu percaya, ia kembali ke "Ibu" dan "Nak". Penipunya tidak pernah bicara langsung, hanya terdengar dari cerita Ibu. Balasan yang terbuka lewat jejak sengaja tidak diberi tanda, supaya pemain mengenalinya sendiri.',
+    heads: { rani: 'Rani bertanya kamu di mana', maling: '"Kamu yang ambil HP anak saya?"', suara: '"Kamu punya bukti apa?"', kaget: '"Kok kamu tahu?"', sama: 'Penipunya menjawab hal yang sama', uji: 'Pertanyaan yang tidak pernah ditulis', tutup: 'Ibu menutup telepon', pos: 'Pak Joko', lihat: 'Ibu menelepon balik', percaya: 'Jawabannya cocok', yoga: 'Yoga P.', bocor: 'Yang tidak ada di data curian', tautan: 'Umpan kedua' },
+    map: `rani --> maling --+-- "Aku sehat, lagi di kos" --> suara (60 detik) --+
+                  +-- [jejak skrip] --> kaget -------------------------+
+                  +-- membentak --> tutup                              |
+                                                                       v
+  "Ini isi paketnya" --> sama --+--> uji --+-- jawab --> percaya / [jejak data] bocor
+                                |          +-- menghindar --> tutup
+                                +-- memohon --> tutup
+
+tutup --+-- "Telepon satpam kosku" --> lihat
+        +-- "Angkat teleponku" --> ending rugi
+
+Sebelum Ibu percaya, kapan saja: telepon Pak Joko --> pos --> lihat
+[jejak rekening] di suara, kaget, sama, tutup --> yoga
+
+lihat / percaya / yoga --+-- menyalahkan Ibu --> ending malu
+                         +-- berterima kasih --> tautan
+bocor --> tautan --+-- telepon bank --> ending bank
+                   +-- balas penipunya --> ending kabur
+                   +-- [jejak situs] simpan dan lapor --> ending tuntas`,
+    play: 'kos tenang paket uji kios terima situs', trails: ['situs'], picks: ['rekening', 'hindar'], about: 'Jalur dengan satu kekeliruan, dibantu satu jejak (situs)',
   },
 };
