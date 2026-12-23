@@ -39,7 +39,7 @@ Dari folder `v2/`:
 | `npm run playtest` | membuat versi jadi dan membukanya di port 4174, juga untuk HP di Wi-Fi yang sama |
 | `npm test` | tes engine, skor, pemeriksa naskah, simpanan, dan data tim |
 | `python e2e/serve.py <folder build>` | menyajikan build di port 4181 untuk tes, terpisah dari playtest |
-| `npm run test:layar` | semua tes di browser: tiap tombol di naskah, alur, keyboard, axe, dan 8 ukuran layar. Beberapa menit, tergantung kesibukan komputer. `python e2e/semua.py 4` memakai 4 proses saja |
+| `npm run test:layar` | semua tes di browser: tiap tombol di naskah, alur, keyboard, axe, dan 8 ukuran layar. Beberapa menit, tergantung kesibukan komputer. `python e2e/semua.py 4` memakai 4 proses saja. `CE_BROWSER=firefox` atau `CE_BROWSER=webkit` di depannya memakai mesin Firefox atau Safari, jauh lebih lama dari Chromium |
 | `python e2e/cover.py <kasus> <id\|en>` | satu kasus saja, menekan semua tombolnya |
 | `npm run naskah` | membuat ulang semua `docs/naskah/*.md` dari data kasus |
 
@@ -89,6 +89,7 @@ Catatan dari Fase 7:
 - Tanda `<meta name="cyber-escape" content="2">` di `v2/index.html` jangan dihapus. Kalau halaman dari server tidak membawanya, simpanan offline menganggap situsnya sudah di-rollback dan menghapus dirinya.
 - Mode offline hanya jalan di HTTPS atau localhost. HP yang membuka `npm run playtest` lewat alamat IP tidak mendapatkannya.
 - `tests/browser.test.ts` membuat build sungguhan dan menolak kode yang tidak dikenal iOS 15.4 dan Chrome 100. Kalau gagal, ubah kodenya, bukan tesnya.
+- Firefox dan WebKit untuk tes diunduh lewat `python -m playwright install firefox webkit` (sekitar 197 MB). Firefox di Playwright tidak punya mode HP, jadi ukuran HP di sana hanya layarnya yang kecil. Foto tesnya di `v2/e2e/shots/firefox` dan `v2/e2e/shots/webkit`.
 - Tes browser memblokir simpanan offline, kecuali `flows.py offline` yang punya server sendiri.
 - Kalau setelan "Buka semua kasus" menyala, kasusnya dipilih di Rapor. Beranda dan rank tetap mengikuti giliran biasa.
 

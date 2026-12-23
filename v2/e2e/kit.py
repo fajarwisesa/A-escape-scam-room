@@ -9,6 +9,10 @@ SETTINGS = dict(lang='id', sound=False, music=False, speed='cepat', contrast=Fal
 TRAILS = ['skrip', 'rekening', 'situs', 'data'] # jejak yang bisa dibawa ke kasus akhir
 os.makedirs(SHOTS, exist_ok=True)
 
+# Memberi halaman giliran menyelesaikan pekerjaannya. Di browser yang lambat, React baru memasang jam sesaat setelah
+# layarnya berubah. Kalau jam dimajukan di celah itu, hitungan mundurnya tidak ikut maju.
+TURN = "async () => { for (let i = 0; i < 8; i++) await new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = ok; c.port2.postMessage(0); }); }"
+
 class Game:
     def __init__(self, browser, size=(1280, 800), save=None, path='', **settings):
         self.errors = []
@@ -22,6 +26,8 @@ class Game:
         data = save or dict(v=2, settings={**SETTINGS, **settings}, cases={}, rank=0, v1=[])
         p.add_init_script("if(!sessionStorage.t){sessionStorage.t=1;localStorage.setItem('cyberEscape_v2',%s)}" % json.dumps(json.dumps(data)))
         p.clock.install() # waktu tetap berjalan sendiri, tapi bisa dipercepat dengan run_for
+        clock, forward = p.clock, p.clock.run_for
+        clock.run_for = lambda ms: (p.evaluate(TURN), forward(ms))
         p.goto(URL + path, wait_until='load')
     def save(self): return json.loads(self.page.evaluate("localStorage.getItem('cyberEscape_v2')"))
     def btn(self, name, exact=False): return self.page.get_by_role('button', name=name, exact=exact)

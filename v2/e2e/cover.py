@@ -30,7 +30,7 @@ def play(b, i, plan):
         if not (int(p.locator('.score b').inner_text()) == rec['score'] == sum(nums)): bad.append(f'nilai {p.locator(".score b").inner_text()}, tersimpan {rec["score"]}, rincian {nums}')
         if '{' in body or 'undefined' in body: bad.append('teks mentah di rapor')
         if i < 3: g.shot(f'cover-{id}-{plan["end"]}-{lang}', True)
-    except Exception as e: bad.append(f'berhenti di {at if isinstance(at, str) else at["step"]}: ' + str(e).split('Call log')[0].strip()[:160]); g.shot(f'gagal-{id}-{lang}-{i}')
+    except Exception as e: bad.append(f'berhenti di {at if isinstance(at, str) else at["step"]}: ' + ' '.join(str(e).split())[:700]); g.shot(f'gagal-{id}-{lang}-{i}')
     bad += g.errors; g.close()
     return bad
 
