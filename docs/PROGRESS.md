@@ -73,7 +73,7 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 - Jangan deploy dari `main`: halaman Team di live akan hilang.
 - Asumsi di DECISIONS (pemain, tenggat, siapa yang merawat) belum dikonfirmasi.
 - Preview online: Vercel CLI di komputer ini perlu `vercel login` dari Fajar. Jangan pernah pakai `--prod`. Hati-hati, deploy pertama di project baru bisa langsung dianggap production.
-- Belum dites: HP sungguhan, Safari, Firefox, dan pembaca layar sungguhan. Semua tes browser memakai Chromium.
+- Belum dites: HP sungguhan, suara di iPhone, dan pembaca layar sungguhan. Tes browser sudah memakai Chromium, WebKit, dan Firefox.
 - Belum diketahui sampai playtest: apakah 45 detik terasa pas, dan apakah satu kasus terlalu singkat (perkiraan 1 sampai 2 menit).
 
 ## Langkah berikutnya
@@ -90,6 +90,8 @@ Catatan dari Fase 7:
 - Mode offline hanya jalan di HTTPS atau localhost. HP yang membuka `npm run playtest` lewat alamat IP tidak mendapatkannya.
 - `tests/browser.test.ts` membuat build sungguhan dan menolak kode yang tidak dikenal iOS 15.4 dan Chrome 100. Kalau gagal, ubah kodenya, bukan tesnya.
 - Firefox dan WebKit untuk tes diunduh lewat `python -m playwright install firefox webkit` (sekitar 197 MB). Firefox di Playwright tidak punya mode HP, jadi ukuran HP di sana hanya layarnya yang kecil. Foto tesnya di `v2/e2e/shots/firefox` dan `v2/e2e/shots/webkit`.
+- Perangkat suara baru dibuka kalau suara atau musik menyala, karena membukanya bisa membekukan halaman sampai setengah detik. Di layar sentuh, suara baru diizinkan saat jari diangkat, jadi `audio.ts` mendengarkan `click` juga. Dijaga `flows.py suara`.
+- WebKit untuk Windows tidak punya `AudioContext` sama sekali. Port 4182 sampai 4281 di laptop ini dipesan Windows, pakai 4180 kalau butuh server kedua.
 - Jam di tes dimajukan lewat `clock.run_for` di `kit.py`, yang lebih dulu memberi halaman giliran. Tanpa itu, di WebKit hitungan mundurnya kadang belum terpasang saat jam dimajukan, lalu balasan berikutnya tidak muncul.
 - Tes browser memblokir simpanan offline, kecuali `flows.py offline` yang punya server sendiri.
 - Kalau setelan "Buka semua kasus" menyala, kasusnya dipilih di Rapor. Beranda dan rank tetap mengikuti giliran biasa.

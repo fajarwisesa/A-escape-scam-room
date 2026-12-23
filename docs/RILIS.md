@@ -30,7 +30,7 @@ Baru di Fase 7:
 
 ## 2. Hasil QA
 
-Semua di komputer ini, memakai Chromium.
+Semua di komputer ini, di tiga mesin browser: Chromium (Chrome, Edge, Android), WebKit (Safari), dan Firefox.
 
 | Yang diperiksa | Hasil |
 |---|---|
@@ -57,7 +57,8 @@ Semua di komputer ini, memakai Chromium.
 | Masalah | Akibatnya | Saran |
 |---|---|---|
 | **Playtest belum ada hasilnya** | Belum terbukti pemain merasa "hampir ketipu" atau bisa menyebut 2 tanda | Minta 3 sampai 5 orang main sebelum live diganti. Lembarnya di [docs/playtest](playtest/README.md) |
-| Belum dicoba di HP sungguhan, Safari, dan Firefox | Bisa ada tampilan yang meleset. Kodenya sudah dijaga tes, tapi itu bukan pengganti | Buka preview di satu iPhone dan satu Android |
+| Belum dicoba di HP sungguhan | Tes memakai mesin Safari di Windows, bukan iPhone. Bisa ada tampilan yang meleset | Buka preview di satu iPhone dan satu Android |
+| Suara dan musik di iPhone belum terbukti | Mesin Safari di Windows tidak punya fitur suara. Gamenya tetap jalan tanpa suara | Di iPhone, tekan Mulai dan dengarkan bunyi notifikasi. Lalu coba nyalakan Musik di Setelan |
 | Belum dicoba dengan pembaca layar sungguhan | Yang dicek baru struktur dan labelnya | Coba TalkBack sekali di kasus OTP |
 | Merek terdaftar (DJKI) belum dicek | Nama fiktif bisa saja mirip merek kecil | Cari 6 namanya di pdki-indonesia.dgip.go.id |
 | Alamat asli di cerita (`dompetrona.id`, `bankarunika.co.id`, `arenasenja.com`) tidak dimiliki siapa pun | Kalau suatu hari didaftarkan orang iseng, alamat di game jadi mengarah ke sana. Game sendiri tidak pernah membukanya | Cek ulang tiap rilis |

@@ -20,7 +20,8 @@ class Game:
         self.ctx = browser.new_context(viewport=dict(width=size[0], height=size[1]), has_touch=mobile, **(dict(is_mobile=mobile) if BROWSER != 'firefox' else {}), # Firefox tidak punya mode HP di Playwright
             reduced_motion='reduce' if settings.pop('reduce', True) else 'no-preference', service_workers='block') # simpanan offline dites sendiri di flows.py offline
         self.page = p = self.ctx.new_page()
-        p.set_default_timeout(5000); p.set_default_navigation_timeout(20000) # membuka halaman bisa lama kalau komputernya sedang sibuk
+        p.set_default_timeout(5000 if BROWSER == 'chromium' else 15000); # WebKit dan Firefox kadang kehabisan giliran saat banyak browser berjalan bersamaan
+        p.set_default_navigation_timeout(20000) # membuka halaman bisa lama kalau komputernya sedang sibuk
         p.on('console', lambda m: self.errors.append(m.text) if m.type in ('error', 'warning') and 'Service Worker registration blocked' not in m.text else None)
         p.on('pageerror', lambda e: self.errors.append('PAGE ' + str(e)))
         data = save or dict(v=2, settings={**SETTINGS, **settings}, cases={}, rank=0, v1=[])
