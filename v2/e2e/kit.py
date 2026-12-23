@@ -113,7 +113,9 @@ def do(g, s, lang='id'):
         if where == 'buka': open_chat(g, who); p.locator('.attach,.mail-open').first.click(); p.locator('.peek-row .btn').first.click()
         if where == 'kontak': p.locator('.dock-contacts').click(); p.locator('.rows .row', has=p.get_by_text(case_contact(s['target'])[lang], exact=True)).locator('.btn').click()
         if where == 'app': p.locator('.dock-apps').click(); p.locator('.app-' + s['target']).click()
-        if where == 'app' and s['do'] == 'app': p.locator('.official-btn').get_by_text(s['text'][lang], exact=True).click(); p.locator('.confirm .danger').click()
+        if where == 'app' and s['do'] == 'app':
+            p.locator('.official-btn').get_by_text(s['text'][lang], exact=True).click()
+            if s['sure']: p.locator('.confirm .danger').click() # layar masuk app langsung jalan, tombol lain minta dipastikan dulu
     settle(g)
     for line in s.get('shows', []): p.locator('.screen').get_by_text(line[lang], exact=True).first.wait_for()
 
@@ -176,3 +178,14 @@ def tour(b, size, lang):
     p.locator('.stranger .btn').last.click(); yield 'konfirmasi keluar grup', g
     p.locator('.confirm .btn').last.click(); p.locator('.stranger .btn').first.click(); yield 'profil grup', g
     walk(g, ['setor', 'buka'], lang, 'kerja', after=['jadi', 'mau', 'udah', 'lagi', 'kok', 'grup', '?profilgrup']); yield 'dasbor', g; g.close()
+    g = new('ai'); p = g.page; yield 'lirih', g
+    walk(g, ['paket', 'yakin', 'tidur'], lang, 'ai'); yield 'lirih minta verifikasi', g
+    p.locator('.attach').last.click(); g.page.wait_for_timeout(60); yield 'intip verifikasi', g
+    p.locator('.peek-row .btn').first.click(); p.locator('.web').wait_for(); yield 'halaman lirih', g; g.close()
+    g = new('ibu', path=['uji']); yield 'nomor baru ibu', g; g.close()
+    awal = ['bukan', 'saldo']; g = new('lemot', path=awal); p = g.page; yield 'minta pin', g
+    walk(g, ['tutup', 'hapus'], lang, 'lemot', after=awal); yield 'app tidak bisa dihapus', g
+    p.locator('.dock-apps').click(); p.locator('.app-bank').click(); p.locator('.official-lock').first.wait_for(); yield 'app bank direkam', g
+    walk(g, ['mati'], lang, 'lemot', after=[*awal, 'tutup', 'hapus']); yield 'rani tanpa internet', g
+    p.locator('.dock-apps').click(); p.locator('.app-bank').click(); p.locator('.official-lock').wait_for(); yield 'app bank tanpa internet', g
+    walk(g, ['pinjam'], lang, 'lemot', after=[*awal, 'tutup', 'hapus', 'mati']); yield 'bank dari hp rani', g; g.close()

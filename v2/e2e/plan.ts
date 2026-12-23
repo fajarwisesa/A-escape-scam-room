@@ -21,7 +21,7 @@ function look(s: GameState, x: string) {
   if (x === '#') { const who = blocked(c, s)!; return { ...base, do: 'block', who: name(who), mail: who !== talkingTo(c, s.node) }; }
   if (x === '!') return { ...base, do: 'expire', sec: n.pressure!.sec };
   const p = x[0] === '?' ? c.probes.find(y => y.id === x.slice(1))! : undefined, ch = n.choices.find(y => y.id === x);
-  if (!p) return ch!.at ? { ...base, do: ch!.at.split(':')[0], target: ch!.at.split(':')[1], text: ch!.text, ...(ch!.at.startsWith('buka') ? { who: sender(ch!.at.split(':')[1]) } : {}) } : { ...base, do: 'reply', text: ch!.text };
+  if (!p) return ch!.at ? { ...base, do: ch!.at.split(':')[0], sure: ch!.at.startsWith('app:') && !probeAt(c, s, 'app', ch!.at.split(':')[1])?.locked, target: ch!.at.split(':')[1], text: ch!.text, ...(ch!.at.startsWith('buka') ? { who: sender(ch!.at.split(':')[1]) } : {}) } : { ...base, do: 'reply', text: ch!.text };
   return { ...base, do: 'probe', where: p.where, target: p.target, shows: p.shows.map(m => m.text), ...(p.where === 'profil' ? { who: name(p.target ?? Object.keys(c.people).find(k => !c.people[k].saved)!) } : p.where === 'tautan' ? { who: sender(p.target!) } : p.where === 'pesan' || p.where === 'pengirim' ? { who: name(p.target!) } : {}) };
 }
 
