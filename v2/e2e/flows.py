@@ -427,7 +427,7 @@ def run(b):
     for name in sys.argv[1:] or ALL:
         errors.clear()
         try: ALL[name](b)
-        except Exception as e: errors.append('berhenti: ' + str(e).split('\n')[0][:200] + ' di ' + ', '.join(f'{f.name}:{f.lineno}' for f in traceback.extract_tb(e.__traceback__) if 'e2e' in f.filename))
+        except Exception as e: errors.append('berhenti: ' + ' '.join(str(e).split())[:700] + ' di ' + ', '.join(f'{f.name}:{f.lineno}' for f in traceback.extract_tb(e.__traceback__) if 'e2e' in f.filename))
         print(('LULUS ' if not errors else 'GAGAL ') + name, *errors, sep='\n   ' if errors else ' '); ok = ok and not errors
     return ok
 main(run)

@@ -29,7 +29,10 @@ class Game:
         p.clock.install() # waktu tetap berjalan sendiri, tapi bisa dipercepat dengan run_for
         clock, forward = p.clock, p.clock.run_for
         clock.run_for = lambda ms: (p.evaluate(TURN), forward(ms))
+        # Halaman bisa selesai dimuat sebelum React sempat menggambar, jadi tiap membuka halaman ditunggu dulu sampai ada isinya.
+        for name in ('goto', 'reload'): setattr(p, name, functools.partial(self.open, getattr(p, name)))
         p.goto(URL + path, wait_until='load')
+    def open(self, how, *a, **k): how(*a, **k); self.page.wait_for_selector('#root > *', state='attached')
     def save(self): return json.loads(self.page.evaluate("localStorage.getItem('cyberEscape_v2')"))
     def btn(self, name, exact=False): return self.page.get_by_role('button', name=name, exact=exact)
     def tap(self, name, exact=False): self.btn(name, exact).first.click()
