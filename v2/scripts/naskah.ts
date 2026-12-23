@@ -6,9 +6,10 @@ import { start, step } from '../src/engine/engine.ts';
 import type { Action } from '../src/engine/engine.ts';
 import type { CaseDef, Go, Msg, Probe } from '../src/engine/schema.ts';
 import { missed, score } from '../src/engine/score.ts';
-import { CHECKED, PLACE, RESULT, fill, ui } from '../src/i18n.ts';
+import { CHECKED, PLACE, RESULT, clock, fill, ui } from '../src/i18n.ts';
 import { apps } from '../src/phone/apps.ts';
 import { contacts } from '../src/phone/contacts.ts';
+import { slipTitle } from '../src/phone/view.ts';
 import { stories } from './cerita.ts';
 
 // Membuat docs/naskah dari data kasus, supaya dokumen dan game tidak pernah berbeda. Jalankan: npm run naskah
@@ -30,7 +31,7 @@ function write(c: CaseDef): void {
   const row = (m: Msg) => `| ${name(m)} | ${e(m.text.id)} | ${e(m.text.en)} |` + (m.full && (m.kind === 'notif' || m.kind === 'email') ? `\n| ... isi lengkapnya | ${br(m.full.id)} | ${br(m.full.en)} |` : '') + (m.button ? `\n| ... tombolnya | ${e(m.button.id)} | ${e(m.button.en)} |` : '');
 
   const nodes = Object.entries(c.nodes).map(([k, n]) => {
-    const hint = [{ telepon: 'Lewat telepon, tampil sebagai teks.', web: `Halaman web tiruan.${n.say.some(m => m.kind === 'kolom') ? ' Isiannya sudah terisi, pemain tidak mengetik apa pun.' : ''}`, app: 'Dialog dari HP.' }[n.channel as string], n.pressure && `Hitungan mundur ${n.pressure.sec} detik. Kalau habis: ${goal(n.pressure.go)}.`, n.block && `Kalau ${n.say.concat(c.nodes[c.start].say).some(m => m.kind === 'email') ? 'emailnya dihapus' : 'diblokir'}: ${goal(n.block.go)}${n.block.slip ? ', **terpancing**' : ''}.`].filter(Boolean).join(' ');
+    const hint = [{ telepon: 'Lewat telepon, tampil sebagai teks.', web: `Halaman web tiruan.${n.say.some(m => m.kind === 'kolom') ? ' Isiannya sudah terisi, pemain tidak mengetik apa pun.' : ''}`, app: 'Dialog dari HP.' }[n.channel as string], n.offline && 'Internet HP sedang mati, jadi tidak ada app yang bisa dibuka.', n.pressure && `Hitungan mundur ${n.pressure.sec} detik. Kalau habis: ${goal(n.pressure.go)}.`, n.block && `Kalau ${n.say.concat(c.nodes[c.start].say).some(m => m.kind === 'email') ? 'emailnya dihapus' : 'diblokir'}: ${goal(n.block.go)}${n.block.slip ? ', **terpancing**' : ''}.`].filter(Boolean).join(' ');
     const at = n.choices.filter(x => x.at).map(x => `${x.text.id} / ${x.text.en} (${place(x.at!.split(':')[0], x.at!.split(':')[1])}): ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}`).join('. ');
     return `### \`${k}\` ${story.heads[k]}\n\n${hint ? hint + '\n\n' : ''}| | Indonesia | English |\n|---|---|---|\n${n.say.map(row).join('\n')}\n${n.nudge ? `| Rani, kalau diam ${n.nudge.afterSec} detik | ${e(n.nudge.msg.text.id)} | ${e(n.nudge.msg.text.en)} |\n` : ''}\n| Balasan | English | Lanjut ke |\n|---|---|---|\n${n.choices.filter(x => !x.at).map(x => `| ${e(x.text.id)} | ${e(x.text.en)} | ${goal(x.go)}${x.slip ? ', **terpancing**' : ''}${x.needs && 'note' in x.needs ? `. Muncul kalau sudah tahu "${[x.needs.note].flat().map(k => c.notes[k].text.id).join('" atau "')}"` : ''} |`).join('\n')}\n${at ? `\nDi luar percakapan: ${at}.\n` : ''}`;
   }).join('\n');
@@ -65,14 +66,14 @@ function write(c: CaseDef): void {
   const report = [`${c.title.id.toUpperCase().padEnd(48)} ${r.total}`, end.title.id, '',
     line(ui.rowResult.id, RESULT[end.result].id, r.result), line(ui.rowCheck.id, CHECKED[s.check].id, r.check), ...(end.ask ? [line(ui.rowReasons.id, fill(ui.strongOf.id, { n: 2 - bad.length }), r.reasons)] : []),
     '', ui.lesson.id.toUpperCase(), end.lesson.id,
-    ...(s.slips.length ? ['', (c.truth === 'sah' ? ui.accused : ui.slipped).id.toUpperCase(), ...s.slips.flatMap(x => [x.tap ? fill(ui.tapped.id, { what: x.said!.id }) : `"${x.said!.id}"`, x.why.id, `[ ${ui.retryHere.id} ]`])] : []),
+    ...(s.slips.length ? ['', slipTitle(c).id.toUpperCase(), ...s.slips.flatMap(x => [x.tap ? fill(ui.tapped.id, { what: x.said!.id }) : `"${x.said!.id}"`, x.why.id, `[ ${ui.retryHere.id} ]`])] : []),
     ...(bad.length ? ['', ui.notProof.id.toUpperCase(), ...bad.flatMap(id => [c.notes[id].text.id, c.notes[id].why!.id])] : []),
     ...(gaps.length ? ['', ui.missed.id.toUpperCase(), ...gaps.map(g => `${c.notes[g.note].text.id} (${PLACE[g.where].id})`)] : [])].join('\n');
   const rani = ([ui.rani2, ui.rani1, ui.rani0] as const).map((x, i) => `| ${2 - i} | ${e(fill(x.id, { real: c.real?.id ?? '' }))} | ${e(fill(x.en, { real: c.real?.en ?? '' }))} |`).join('\n');
 
   const md = `# Naskah: ${c.title.id} (${story.en})
 
-Tanggal: ${story.date ?? '22 Desember 2026'}. Status: ${story.status}. Bab ${c.chapter}, ${{ dalam: 'kasus dalam', pendek: 'kasus pendek', selingan: 'selingan' }[c.size]}. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
+Tanggal: ${story.date ?? '22 Desember 2026'}. Status: ${story.status}. Bab ${c.chapter}, ${{ dalam: 'kasus dalam', pendek: 'kasus pendek', selingan: 'selingan' }[c.size]}. Jam di HP saat mulai: ${clock(0, 'id', c.clock)}. Desainnya di [GAME_DESIGN.md](../GAME_DESIGN.md).
 
 Dokumen ini dibuat otomatis dari [data kasus di game](../../v2/src/cases/${c.id}.ts) dengan \`npm run naskah\`, jadi isinya selalu sama. Jangan diedit langsung.
 
@@ -137,7 +138,7 @@ ${c.size === 'selingan' ? 'Selingan tidak memakai pertanyaan Rani.' : `## Balasa
 |---|---|---|
 ${rani}`}
 
-## Kalimat "${c.truth === 'sah' ? ui.accused.id : ui.slipped.id}"
+## Kalimat "${slipTitle(c).id}"
 
 | Titik | Indonesia | English |
 |---|---|---|

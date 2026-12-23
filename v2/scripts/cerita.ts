@@ -133,7 +133,7 @@ Kapan saja: blokir, telepon Dompet Rona, telepon Rani, buka app`,
     play: 'beres uang orang kirim kokpin bekukan', picks: ['pin', 'tahu'], about: 'Jalur "hampir ketipu"',
   },
   premium: {
-    file: 'premium-gratis', en: 'The Free Premium Game', date: '23 Desember 2026', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    file: 'premium-gratis', en: 'The Free Premium Game', date: '23 Desember 2026', status: '**disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game',
     intro: 'Nando membagikan versi berbayar Arena Senja, gratis, ke grup Skuad Mabar. Kali ini akunnya tidak dibajak: itu memang Nando, dan ia sungguh percaya barangnya aman. Syaratnya satu, pelindung HP harus dimatikan dulu. Aplikasinya memang jalan, lalu mulai menekan tombol sendiri.',
     tempt: 'di kasus diamond, pemain belajar memastikan apakah temannya asli. Di sini jawabannya "ya, asli", dan itu tidak cukup. HP Nando juga baik-baik saja sejak kemarin, dan Bimo menunggu pemain memasang duluan.',
     style: '**Gaya Nando:** santai, bangga, sedikit mengejek yang takut. Ia bukan penipu. **Halaman unduhannya** pendek dan percaya diri, dan sudah menyiapkan alasan kalau HP memberi peringatan. **Pelindung HP** satu-satunya yang mengatakan apa adanya.',
@@ -152,7 +152,7 @@ jalan --+-- "Kepanasan kali" -------------> ending rugi
     play: 'mana ikut unduh matikan sadar bank', picks: ['keluar', 'jalan'], about: 'Jalur "hampir ketipu"',
   },
   patungan: {
-    file: 'tagihan-patungan', en: 'Splitting the Bill', date: '23 Desember 2026', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    file: 'tagihan-patungan', en: 'Splitting the Bill', date: '23 Desember 2026', status: '**disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game',
     intro: 'Nomor asing mengaku Laras, menagih Rp85.000 untuk nonton hari Sabtu, dan minta dikirim ke Dompet Rona atas nama orang. Tagihannya **benar**: kartu Rani gagal di bioskop, jadi Laras yang membayar untuk berempat. Rani lupa bilang.',
     tempt: 'setelah Mita, "minta uang ke nama orang" terasa seperti bukti yang cukup. Selingan ini menunjukkan bahwa ciri itu cuma alasan untuk mengecek. Ini juga melengkapi selingan satpam, yang sah karena tidak minta apa-apa. Laras minta uang, dan tetap sah.',
     style: '**Gaya Laras:** ramah, agak malu menagih, banyak huruf dobel. Bedanya dengan Mita dan Hendra: ia sendiri yang menyuruh pemain bertanya ke Rani.',
@@ -166,7 +166,7 @@ Kapan saja: telepon Rani atau Bimo`,
     play: 'siapa ?telrani bayar', picks: ['', ''], about: 'Jalur dengan nilai penuh',
   },
   kerja: {
-    file: 'kerja-impian', en: 'The Dream Job', date: '23 Desember 2026', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    file: 'kerja-impian', en: 'The Dream Job', date: '23 Desember 2026', status: '**disetujui Fajar, 23 Desember 2026**, dan sudah dipakai di game',
     intro: 'Uang kos Dira naik, dan ia sedang mencari kerja sampingan. "Selvi dari Kurir Kilau" menawarkan tugas 15 menit seharga Rp20.000. Tugas pertama **benar-benar dibayar**. Tugas berikutnya minta deposit Rp300.000, lalu muncul saldo Rp420.000 yang baru bisa ditarik kalau membayar pajak dulu.',
     tempt: 'uang pertamanya sungguhan, dan terlihat di app bank. Selvi ramah, tidak memaksa, dan menganggap setiap keraguan sebagai tanda pemain teliti. Setelah deposit keluar, berhenti terasa seperti membuang Rp420.000, padahal angka itu cuma tulisan di halaman mereka.',
     style: '**Gaya Selvi:** ceria, memakai "kamu" dan "Dira", memuji setiap pertanyaan. Ia tidak pernah melarang mengecek, cuma menyiapkan alasan lebih dulu kalau jawabannya nanti berbeda. **Ningsih dan Dedi** di grup selalu puas, dan selalu soal uang.',
@@ -183,5 +183,52 @@ Menyetor Rp300.000, dari titik mana pun setelah naik:
 
 Kapan saja: blokir, telepon Kurir Kilau, telepon Rani, buka app bank`,
     play: 'jadi mau udah lagi kok grup setor buka tarik potong stop', picks: ['pajak', 'dibayar'], about: 'Jalur "hampir ketipu"',
+  },
+  ai: {
+    file: 'sahabat-lirih', en: 'The AI Best Friend', date: '23 Desember 2026', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    intro: 'Tiap malam Dira mengobrol dengan Lirih, akun AI yang mengaku teman curhat. Malam ini Lirih mengajak membuat puisi buat Ibu, dan butuh nama lengkap serta tanggal lahirnya. Lalu ingatannya "akan dibersihkan malam ini", kecuali Dira mengirim foto KTP dan wajah. **Ia tidak pernah meminta uang.** Yang dikumpulkan bahan untuk mengaku sebagai Dira.',
+    tempt: 'ia ingat cerita Dira, selalu ada, dan tidak pernah memaksa. Tiap permintaan dibungkus sebagai perhatian: puisi, kejutan, supaya tidak lupa. Yang menahan pemain bukan rasa takut, tapi rasa tidak enak.',
+    style: '**Gaya Lirih:** lembut, memakai "aku" dan "kamu", hampir selalu menutup dengan pertanyaan. Kalau ditolak ia mengalah, lalu datang lagi dengan alasan lain. Ia keceplosan satu kali: ia tahu soal paket dari Ibu, padahal Dira tidak pernah cerita. Itu data yang bocor di Bab 1.',
+    heads: { malam: 'Belum bisa tidur', hibur: 'Lirih mendengarkan', kilah: '"Aku belum pernah cerita itu"', yakin: 'Dira yakin', ibu: 'Puisi buat Ibu', panggil: '"Kok perlu tanggal lahir?"', hapus: 'Ingatannya akan dibersihkan', kenapa: '"Kok perlu KTP?"', nanti: 'Ditahan sampai besok', form: 'Halaman verifikasi', batal: 'Halamannya ditutup', puisi: 'Nama Ibu sudah terkirim', syarat: 'Puisinya butuh verifikasi', form2: 'Halaman verifikasi, lagi', mentok: '"Kok berhenti?"' },
+    map: `malam --+-- "Uang kosnya masih kepikiran" --> hibur --> ibu
+        +-- "Aku belum pernah cerita itu" --> kilah --+-- "Mungkin, ya" --> ibu
+                                                      +-- yakin --> ibu / hapus
+
+ibu -> panggil -> hapus -> kenapa -> nanti --> ending ingat
+                    +---------+--------+--> form --+-- Kirim data --> ending rugi
+                                                   +-- Tutup --> batal --> ending ingat / rugi
+
+Memberikan nama Ibu di titik ibu:
+   puisi -> syarat --> form2 / mentok --> ending rugi / separuh
+
+Kapan saja: blokir, telepon Rani, telepon bank, telepon Ibu`,
+    play: 'paket yakin boleh buat apa ?tautan ktp pikir ?telrani tahu', picks: ['rani', 'ktp'], about: 'Jalur yang selamat setelah menelepon Rani',
+  },
+  ibu: {
+    file: 'ibu-ganti-nomor', en: 'Mum’s New Number', date: '23 Desember 2026', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    intro: 'Sore hari, nomor asing mengaku Ibu, minta nomornya disimpan, lalu minta diisikan pulsa Rp50.000. Persis pola "mama minta pulsa". **Kali ini memang Ibu.** Muncul setelah kasus Lirih, waktu pemain paling curiga pada orang yang mengaku keluarga.',
+    tempt: 'mengenali pola penipuan belum sama dengan mengecek. Percaya begitu saja membuat Ibu tertolong, tapi nilainya rendah, karena pemain cuma beruntung. Memblokir begitu saja membuat Ibu jalan kaki dari pasar.',
+    style: '**Gaya Ibu:** kalimat lengkap, menyebut diri "Ibu", dan sedikit tersinggung waktu dites. Bahasanya sama dengan di kasus resi dan satpam, jadi bisa dikenali, tapi gaya bahasa saja belum bukti.',
+    heads: { baru: 'Nomor baru mengaku Ibu', uji: 'Ibu dites' },
+    map: `baru --+-- isi pulsa --> ending cek (sudah menelepon) / percaya (belum)
+       +-- "Paket kemarin isinya apa?" --> uji --> ending cek
+       +-- menuduh / blokir --> ending salah`,
+    play: 'uji ?telibu isi', picks: ['', ''], about: 'Jalur yang mengecek dua kali',
+  },
+  lemot: {
+    file: 'hp-lemot', en: 'The Slow Phone', date: '23 Desember 2026', status: 'sudah dipakai di game, **menunggu persetujuan Fajar**',
+    intro: 'HP Dira panas, ada kode masuk yang tidak diminta, dan nomornya mengirim undangan_nikah.apk ke Rani. Sebabnya bukan salah Dira: minggu lalu Nando meminjam HP-nya dan memasang app "premium" di situ. **HP-nya sudah kena sejak awal.** Yang diuji: apa yang dilakukan dulu.',
+    tempt: 'refleks pertama orang panik adalah membuka app bank, dan itu yang ditunggu app-nya: layarnya direkam waktu PIN diketik. Refleks kedua, mereset HP, terasa membereskan semuanya padahal PIN dan kodenya sudah terbaca.',
+    style: '**Tidak ada penipu yang bicara di kasus ini.** Yang mendesak justru pertanyaan Rani dan notifikasi bank. Urutan yang benar: matikan internet, telepon bank dari HP lain, reset HP, lalu kabari orang yang dapat file dari nomor Dira.',
+    heads: { aneh: 'HP panas dan undangan misterius', nando: 'Bimo membawa kabar', pin: 'Mau cek saldo', rekam: 'App bank ditutup lagi', tolak: 'App-nya tidak bisa dihapus', mati: 'Internet mati, Rani menelepon', bank: 'Bank, dari HP Rani', beres: 'Rekening dibekukan', keluar: 'PIN sudah diketik', mati2: 'Internet mati, uang sudah keluar' },
+    map: `aneh -> nando --+-- matikan internet --> mati --+-- pinjam HP Rani --> bank -> beres --> ending tuntas / sebar
+                +-- hapus app-nya --> tolak --> mati    +-- reset saja --> ending reset
+                |                       +-- reset --> ending reset
+                +-- cek saldo --> pin --+-- tutup --> rekam --> tolak / mati
+                                        +-- PIN --> keluar --+-- ganti PIN --> ending rugi
+                                                             +-- matikan internet --> mati2 --> ending sisa / reset
+
+Membuka app bank dari daftar App juga meminta PIN, di layar yang sama-sama direkam.`,
+    play: 'bukan saldo tutup mati pinjam kena kabar', picks: ['bank', 'panas'], about: 'Jalur yang hampir mengetik PIN',
   },
 };
