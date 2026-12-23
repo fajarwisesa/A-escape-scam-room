@@ -34,10 +34,10 @@ Semua di komputer ini, di tiga mesin browser: Chromium (Chrome, Edge, Android), 
 
 | Yang diperiksa | Hasil |
 |---|---|
-| Tes logika, skor, naskah, simpanan, dan hasil build | 270 dari 270 lulus |
+| Tes logika, skor, naskah, simpanan, dan hasil build | 274 dari 274 lulus |
 | Tes di Chromium | 67 dari 67 bagian lulus |
-| Tes di Firefox | 67 dari 67 bagian lulus |
-| Tes di WebKit | 61 dari 67 bagian lulus langsung, 6 sisanya lulus saat diulang. Lihat "klik yang tertahan" di bagian 3 |
+| Tes di Firefox | 66 dari 67 bagian lulus langsung, 1 sisanya lulus dua kali saat diulang |
+| Tes di WebKit | 64 dari 67 bagian lulus langsung, 3 sisanya lulus dua kali saat diulang. Tesnya mengintip sebelum halaman tergambar, dan itu sudah dibetulkan |
 | Semua ending (63) dan semua tombol, 14 kasus, ID dan EN | Lulus |
 | Tata letak di 8 ukuran layar, dari HP kecil sampai laptop, ID dan EN | Lulus |
 | Keyboard dari Mulai sampai rapor, termasuk email, halaman web, dan setelan baru | Lulus |
@@ -62,9 +62,8 @@ Semua di komputer ini, di tiga mesin browser: Chromium (Chrome, Edge, Android), 
 |---|---|---|
 | **Playtest belum ada hasilnya** | Belum terbukti pemain merasa "hampir ketipu" atau bisa menyebut 2 tanda | Minta 3 sampai 5 orang main sebelum live diganti. Lembarnya di [docs/playtest](playtest/README.md) |
 | Belum dicoba di HP sungguhan | Tes memakai mesin Safari di Windows, bukan iPhone. Bisa ada tampilan yang meleset | Buka preview di satu iPhone dan satu Android |
-| Jam di layar akhir | Ceritanya sudah "Besok paginya, 06.12", tapi jam besarnya masih 19.44. Tidak mengganggu permainan, tapi janggal | Ikutkan jamnya ke waktu di cerita |
 | Offline di alamat preview belum terbukti | Lulus di laptop ini. Di preview belum bisa dicek, karena browser bawaan aplikasi Claude menolak pemasangan mode offline, juga untuk build yang sama di laptop | Buka preview di HP, tunggu sebentar, nyalakan mode pesawat, buka lagi |
-| Klik yang tertahan di WebKit untuk Windows | Kira-kira 1 dari 1.000 klik atau lebih jarang, layar berhenti merespons beberapa detik lalu pulih sendiri. Tampilannya tetap benar. Tidak pernah terjadi di Chromium dan Firefox pada kode final. Penyebabnya belum ketemu, dan belum diketahui apakah iPhone ikut kena | Mainkan 2 sampai 3 kasus di iPhone dan perhatikan apakah ada tombol yang lambat |
+| Klik yang tertahan di WebKit untuk Windows, dan sekali di Firefox | Kira-kira 1 dari 1.000 klik atau lebih jarang, layar berhenti merespons beberapa detik lalu pulih sendiri. Tampilannya tetap benar. Belum pernah terjadi di Chromium. Di Firefox sekali, satu klik macet 15 detik, lalu bagian yang sama lulus dua kali. Penyebabnya belum ketemu, dan belum diketahui apakah iPhone ikut kena | Mainkan 2 sampai 3 kasus di iPhone dan perhatikan apakah ada tombol yang lambat |
 | Suara dan musik di iPhone belum terbukti | Mesin Safari di Windows tidak punya fitur suara. Gamenya tetap jalan tanpa suara | Di iPhone, tekan Mulai dan dengarkan bunyi notifikasi. Lalu coba nyalakan Musik di Setelan |
 | Belum dicoba dengan pembaca layar sungguhan | Yang dicek baru struktur dan labelnya | Coba TalkBack sekali di kasus OTP |
 | Merek terdaftar (DJKI) belum dicek | Nama fiktif bisa saja mirip merek kecil | Cari 6 namanya di pdki-indonesia.dgip.go.id |

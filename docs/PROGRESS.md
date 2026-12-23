@@ -65,6 +65,7 @@ Untuk tes, build ke folder lain (`npx vite build --outDir <folder>`), supaya `v2
 | 23 Des 2026 | Hasil Fase 6 kasus akhir. Lanjut ke Fase 7 tanpa deploy |
 | 23 Des 2026 | Push branch `rebuild/v2` sebagai cadangan, tanpa menyentuh `main` dan tanpa deploy |
 | 23 Des 2026 | Siapkan preview Vercel. Rilis ke situs live tetap menunggu persetujuan |
+| 23 Des 2026 | Betulkan jam di layar akhir, lalu perbarui preview |
 
 ## Tertunda
 
@@ -93,6 +94,8 @@ Catatan dari Fase 7:
 - Firefox dan WebKit untuk tes diunduh lewat `python -m playwright install firefox webkit` (sekitar 197 MB). Firefox di Playwright tidak punya mode HP, jadi ukuran HP di sana hanya layarnya yang kecil. Foto tesnya di `v2/e2e/shots/firefox` dan `v2/e2e/shots/webkit`.
 - Perangkat suara baru dibuka kalau suara atau musik menyala, karena membukanya bisa membekukan halaman sampai setengah detik. Di layar sentuh, suara baru diizinkan saat jari diangkat, jadi `audio.ts` mendengarkan `click` juga. Dijaga `flows.py suara`.
 - Klik di WebKit kadang tertahan beberapa detik (Playwright menunggu tombol "stable"). Yang sudah dicek: posisi tombol tidak bergerak, layar tetap 51 sampai 55 gambar per detik saat sehat, pulih sendiri, dan halaman polos tidak mengalaminya dalam 2.324 klik. Penyebabnya belum ketemu. Kalau tes WebKit gagal dengan pesan itu, ulangi bagiannya saja.
+- Jam HP di layar akhir (`phoneTime` di `src/phone/view.ts`) dibaca dari tulisan waktunya, misalnya "Besok paginya, 06.12". Kalau menambah ending yang lompat waktu, tulis jamnya di akhir kalimat dengan format `HH.MM`. Ada tes yang menjaganya.
+- Jangan jalankan tes tiga mesin browser sekaligus di laptop ini: memorinya tinggal 0,4 GB. Bergiliran dengan 6 proses malah lebih cepat (Chromium 6 menit, Firefox 10, WebKit 24).
 - WebKit untuk Windows tidak punya `AudioContext` sama sekali. Port 4182 sampai 4281 di laptop ini dipesan Windows, pakai 4180 kalau butuh server kedua.
 - Jam di tes dimajukan lewat `clock.run_for` di `kit.py`, yang lebih dulu memberi halaman giliran. Tanpa itu, di WebKit hitungan mundurnya kadang belum terpasang saat jam dimajukan, lalu balasan berikutnya tidak muncul.
 - Tes browser memblokir simpanan offline, kecuali `flows.py offline` yang punya server sendiri.
