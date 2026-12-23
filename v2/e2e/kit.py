@@ -1,5 +1,5 @@
 """Alat bantu tes di browser. Server dijalankan terpisah, alamatnya di CE_URL."""
-import functools, json, os, subprocess, sys, traceback
+import functools, glob, hashlib, json, os, subprocess, sys, tempfile, traceback
 from playwright.sync_api import sync_playwright
 
 URL = os.environ.get('CE_URL', 'http://127.0.0.1:4181/')
@@ -13,7 +13,7 @@ class Game:
         mobile = size[0] < 700
         self.ctx = browser.new_context(viewport=dict(width=size[0], height=size[1]), has_touch=mobile, is_mobile=mobile, reduced_motion='reduce' if settings.pop('reduce', True) else 'no-preference')
         self.page = p = self.ctx.new_page()
-        p.set_default_timeout(5000)
+        p.set_default_timeout(5000); p.set_default_navigation_timeout(20000) # membuka halaman bisa lama kalau komputernya sedang sibuk
         p.on('console', lambda m: self.errors.append(m.text) if m.type in ('error', 'warning') else None)
         p.on('pageerror', lambda e: self.errors.append('PAGE ' + str(e)))
         data = save or dict(v=2, settings={**SETTINGS, **settings}, cases={}, rank=0, v1=[])
@@ -36,11 +36,28 @@ def main(run):
     sys.exit(0 if ok is not False else 1)
 
 
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+
+@functools.cache
+def _version():
+    """Sidik jari semua kode dan naskah. Satu huruf saja berubah, simpanan jalurnya tidak terpakai lagi."""
+    h = hashlib.sha256()
+    for f in sorted([*glob.glob(ROOT + '/src/**/*.ts', recursive=True), ROOT + '/e2e/plan.ts']): h.update(f.encode() + open(f, 'rb').read())
+    return h.hexdigest()
+
 def node(*args):
-    """Data kasus asli, dibaca lewat Node, jadi tes tidak menyalin naskah."""
-    out = subprocess.run(['node', '--no-warnings', *args], capture_output=True, text=True, encoding='utf-8', cwd=os.path.join(os.path.dirname(__file__), '..'))
+    """Data kasus asli, dibaca lewat Node, jadi tes tidak menyalin naskah. Hasilnya disimpan sementara, karena puluhan proses tes menanyakan hal yang sama."""
+    box = os.path.join(tempfile.gettempdir(), 'cyber-escape-e2e'); os.makedirs(box, exist_ok=True)
+    kept = os.path.join(box, hashlib.sha256(json.dumps([_version(), args]).encode()).hexdigest()[:32] + '.json')
+    if os.path.exists(kept): return json.load(open(kept, encoding='utf-8'))
+    out = subprocess.run(['node', '--no-warnings', *args], capture_output=True, text=True, encoding='utf-8', cwd=ROOT)
     if out.returncode: raise RuntimeError(out.stderr[-400:])
-    return json.loads(out.stdout)
+    data = json.loads(out.stdout)
+    try:
+        with open(f'{kept}.{os.getpid()}', 'w', encoding='utf-8') as f: f.write(out.stdout)
+        os.replace(f'{kept}.{os.getpid()}', kept)
+    except OSError: pass # dua proses menyimpan bersamaan, isinya sama
+    return data
 
 @functools.cache
 def case(id='otp'): return node('-e', "import('./src/cases/index.ts').then(m=>console.log(JSON.stringify(m.caseById('%s'))))" % id)
@@ -150,3 +167,12 @@ def tour(b, size, lang):
     walk(g, ['bekukan'], lang, 'beku', after=['beres', 'uang', 'kirim'])
     for _ in range(8): g.page.clock.run_for(1000)
     yield 'akibat rona', g; g.close()
+    g = new('premium'); p = g.page; yield 'premium di grup', g
+    walk(g, ['buka'], lang, 'premium'); yield 'halaman unduhan', g
+    walk(g, ['unduh'], lang, 'premium', after=['buka']); yield 'peringatan pelindung', g; g.close()
+    g = new('patungan', path=['siapa']); yield 'tagihan', g; g.close()
+    g = new('kerja', path=['jadi', 'mau']); yield 'selvi', g
+    walk(g, ['udah', 'lagi', 'kok', 'grup'], lang, 'kerja', after=['jadi', 'mau']); p = g.page; open_chat(g, {'id': 'Mitra Prioritas 07', 'en': 'Priority Partners 07'}[lang]); settle(g); yield 'grup mitra', g
+    p.locator('.stranger .btn').last.click(); yield 'konfirmasi keluar grup', g
+    p.locator('.confirm .btn').last.click(); p.locator('.stranger .btn').first.click(); yield 'profil grup', g
+    walk(g, ['setor', 'buka'], lang, 'kerja', after=['jadi', 'mau', 'udah', 'lagi', 'kok', 'grup', '?profilgrup']); yield 'dasbor', g; g.close()

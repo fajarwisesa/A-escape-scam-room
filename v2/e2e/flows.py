@@ -168,9 +168,13 @@ def urutan(b):
     check('butuh 60' in g.page.locator('.chapter').inner_text() and g.save()['rank'] == 0, 'rata-rata kurang: tidak dijelaskan'); check('Di sini kamu keliru' in g.page.locator('.report').inner_text(), 'salah tuduh memakai judul terpancing'); g.close()
     # Bab 2 muncul satu per satu, karena ceritanya menyambung.
     done = ['otp', 'resi', 'diamond', 'satpam']
-    for id, name in (('verifikasi', 'Arena Senja'), ('login', 'Dompet Rona'), ('beku', 'Rani')):
-        g = Game(b, save=saved({k: REC(70) for k in done}, rank=1)); p = g.page; names = p.locator('.home .alert b').all_inner_texts(); check(names == [name], f'giliran {id}: {names}')
-        p.locator('.home .alert-open').click(); settle(g); check(g.save()['current']['caseId'] == id, f'notifikasi tidak membuka {id}'); check((p.locator('.mail').count() == 1) == (id != 'beku'), f'{id}: layar pertamanya salah'); g.close(); done.append(id)
+    for id, want in (('verifikasi', ['Arena Senja']), ('login', ['Dompet Rona', 'Skuad Mabar']), ('beku', ['Rani', 'Skuad Mabar']), ('premium', ['Skuad Mabar', '+62 813-555-10']), ('patungan', ['+62 813-555-10']), ('kerja', ['Rani'])):
+        g = Game(b, save=saved({k: REC(70) for k in done}, rank=1)); p = g.page; names = p.locator('.home .alert b').all_inner_texts(); check(names == want, f'giliran {id}: {names}')
+        p.locator('.home .alert-open').first.click(); settle(g); check(g.save()['current']['caseId'] == id, f'notifikasi tidak membuka {id}'); check((p.locator('.mail').count() == 1) == (id in ('verifikasi', 'login')), f'{id}: layar pertamanya salah'); g.close(); done.append(id)
+    # Menutup Bab 2 menaikkan rank, lalu Bab 3 langsung menyusul.
+    g = Game(b, save=saved({k: REC(70) for k in done if k not in ('patungan', 'kerja')}, 'patungan', rank=1), path='#main'); p = g.page; settle(g); walk(g, ['?telrani', 'bayar'], id='patungan'); check('Rp535.000' in p.locator('.after-balance').inner_text(), 'saldo setelah patungan'); tuntas(g)
+    check('Cyber Defender' in p.locator('.chapter').inner_text() and g.save()['rank'] == 2, 'rank tidak naik setelah bab 2'); check(g.save()['cases']['patungan']['lost'] == 0, 'membayar Laras tercatat sebagai uang hilang'); p.goto(URL + '#rapor'); check(p.locator('.lost').count() == 0, 'rapor menyebut uang hilang padahal utang yang dibayar')
+    p.goto(URL); g.tap('Pesan berikutnya'); settle(g); check(g.save()['current']['caseId'] == 'kerja', 'setelah bab 2 tidak ke Dream Job'); check(not g.errors, g.errors); g.close()
     g = Game(b, save=saved({k: REC(70) for k in done}, rank=1)); g.tap('Ulang satu kasus'); check('#rapor' in g.page.url, 'Ulang satu kasus tidak ke rapor'); g.close()
 
 def halaman(b):
@@ -199,6 +203,32 @@ def email(b):
         p.locator('.dock-apps').click(); p.locator('.app-rona').click(); p.locator('.official-btn').click(); p.locator('.confirm .danger').click(); p.locator('.after').wait_for(); check('Saldo Dompet Rona' in p.locator('.after-balance').inner_text(), 'saldo di layar akibat tidak menyebut Dompet Rona'); finish(g, 'id'); check('Di sini kamu keliru' in p.locator('.report').inner_text(), 'pesan sah memakai judul terpancing')
         p.locator('.slip .btn').first.click(); settle(g); p.locator('.dock-inbox').click(); check(p.locator('.row', has=p.get_by_text('Dompet Rona', exact=True)).count() == 1, 'emailnya tidak kembali setelah diulang dari titik itu'); check(not g.errors, g.errors); g.close()
     g = baru(b, 'verifikasi', lang='en'); p = g.page; check('Hello, Player.' in p.locator('.mail-paper').inner_text() and p.locator('.mail-open').inner_text() == 'Verify account', 'email tidak berbahasa Inggris'); check(p.evaluate("document.querySelectorAll('.mail a').length") == 0, 'email punya tautan sungguhan'); g.close()
+
+def pasang(b):
+    """Premium: halaman unduhan dan peringatan pelindung bisa ditinggal, dan uang di app bank ikut berkurang."""
+    for size in ((1280, 800), (375, 667)):
+        g = baru(b, 'premium', size=size); p = g.page; p.locator('.attach').click(); check(p.locator('.peek mark').inner_text() == 'com-hadiah.site', 'pemilik alamat unduhan yang disorot salah'); p.locator('.peek-row .btn').first.click(); p.locator('.web').wait_for(); check(p.locator('.web .autofill').count() == 0, 'halaman tanpa isian menyebut terisi otomatis')
+        p.locator('.page-unduh').click(); p.locator('.dialog').wait_for(); check(p.locator('.page-row .btn').first.inner_text() == 'Batalkan pemasangan', 'membatalkan bukan tombol pertama'); p.reload(); p.locator('.dialog').wait_for(); p.locator('.dock-inbox').click(); check(p.locator('.on-hold').count() == 1, 'peringatan pelindung hilang saat pindah layar'); p.locator('.on-hold').click(); p.locator('.page-matikan').click(); settle(g)
+        p.locator('.dock-apps').click(); p.locator('.app-bank').click(); check('Rp750.000' in p.locator('.official-main').inner_text() and 'Dikirim dari HP ini' in p.locator('.official-rows').inner_text(), 'app bank tidak menunjukkan transfernya')
+        p.locator('.official-btn').click(); p.locator('.confirm .danger').click(); p.locator('.after').wait_for(); finish(g, 'id'); check(g.save()['cases']['premium']['ending'] == 'sempat' and g.save()['cases']['premium']['lost'] == 500000, f"hasil: {g.save()['cases']['premium']}"); check(not g.errors, g.errors); g.close()
+
+def kerja(b):
+    """Dream Job: uang kecilnya masuk ke bank, grupnya bisa ditinggalkan, dan saldo dasbor tidak pernah ada di app bank."""
+    awal = ['jadi', 'mau', 'udah', 'lagi', 'kok', 'grup']
+    for size in ((1280, 800), (375, 667)):
+        g = baru(b, 'kerja', size=size); p = g.page; walk(g, awal[:3], id='kerja'); p.locator('.dock-apps').click(); p.locator('.app-bank').click(); check('Rp1.270.000' in p.locator('.official-main').inner_text(), 'komisi pertama tidak masuk ke saldo')
+        walk(g, awal[3:], id='kerja', after=[*awal[:3], '?app']); open_chat(g, 'Mitra Prioritas 07')
+        head = p.locator('.stranger').inner_text(); check('Tidak ada anggotanya' in head and 'Keluar grup' in head and 'Nomor ini' not in head, f'kepala grup salah: {head!r}'); check('Ningsih, Dedi, Selvi' in p.locator('.chat .bar').inner_text(), 'anggota grup tidak tampil'); check('Dia menunggu' in p.locator('.deadline').inner_text(), 'tenggat di grup tidak tampil')
+        p.locator('.stranger .btn').first.click(); check('Grup dibuat kemarin' in p.locator('.profile').inner_text() and 'Keluar dan laporkan' in p.locator('.profile').inner_text(), 'profil grup salah')
+        p.locator('.dock-inbox').click(); p.locator('.row', has=p.get_by_text('Selvi Kurir Kilau', exact=True)).click(); check('Blokir' in p.locator('.stranger').inner_text(), 'Selvi tidak bisa diblokir selama grupnya aktif'); p.locator('.stranger .btn').first.click(); check('6 hari lalu' in p.locator('.profile').inner_text(), 'profil Selvi tertukar dengan profil grup')
+        open_chat(g, 'Mitra Prioritas 07'); p.locator('.reply', has_text='Oke, aku ikut').click(); settle(g); check([a.get('id') for a in g.save()['current']['actions'] if a['t'] == 'choose'] == ['jadi', 'mau', 'udah', 'lagi', 'kok', 'grup', 'setor'], 'balasan di grup tidak tercatat tepat sekali')
+        open_chat(g, 'Selvi Kurir Kilau'); settle(g); p.locator('.attach').last.click(); p.locator('.peek-row .btn').first.click(); p.locator('.web').wait_for(); check('Rp420.000' in p.locator('.web h2').inner_text(), 'saldo dasbor tidak tampil')
+        p.locator('.dock-apps').click(); p.locator('.app-bank').click(); body = p.locator('.official').inner_text(); check('Rp970.000' in body and '420.000' not in body, 'app bank ikut menampilkan saldo dasbor')
+        p.locator('.on-hold').click(); p.locator('.page-tarik').click(); settle(g); open_chat(g, 'Selvi Kurir Kilau'); settle(g); p.locator('.reply', has_text='pajaknya aku bayar').click(); p.locator('.after').wait_for(); finish(g, 'id'); rec = g.save()['cases']['kerja']; check(rec['ending'] == 'rugi' and rec['lost'] == 480000, f'hasil: {rec}'); check(p.locator('.slip').count() == 2, 'titik terpancing salah'); check(not g.errors, g.errors); g.close()
+    # Keluar dari grup sama artinya dengan memblokir.
+    g = baru(b, 'kerja'); p = g.page; walk(g, [*awal, '#'], id='kerja'); p.locator('.after').wait_for(); check(p.locator('.after-balance').inner_text().endswith('Rp1.270.000'), 'saldo setelah keluar grup salah'); finish(g, 'id'); check(g.save()['cases']['kerja']['lost'] == 0, 'uang hilang minus'); g.close()
+    # Selama grupnya aktif, Selvi juga bisa langsung diblokir dari chatnya.
+    g = baru(b, 'kerja'); p = g.page; walk(g, awal, id='kerja'); open_chat(g, 'Selvi Kurir Kilau'); p.locator('.stranger .btn').last.click(); p.locator('.confirm .danger').click(); p.locator('.after').wait_for(); finish(g, 'id'); check(g.save()['cases']['kerja']['ending'] == 'blokir', 'memblokir Selvi tidak mengakhiri cerita'); check(not g.errors, g.errors); g.close()
 
 def waktu_chat(b):
     """Hitungan mundur di chat berhenti saat kasusnya ditinggal ke Setelan, dan habisnya tidak merugikan."""
@@ -232,7 +262,7 @@ def axe_baru(b):
             g.page.evaluate(src); r = g.page.evaluate("axe.run(document,{resultTypes:['violations']})")
             for v in r['violations']: errors.append(f"axe {size[0]} {where}: {v['id']} ({v['impact']}) {[n['target'][0] + ' ' + (n['any'][0]['message'][:110] if n['any'] else '') for n in v['nodes'][:3]]}")
 
-ALL = dict(email=email, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
+ALL = dict(email=email, pasang=pasang, kerja=kerja, ulang=ulang, waktu=waktu, lanjut=lanjut, ganda=ganda, tanpa_simpan=tanpa_simpan, keyboard=keyboard, dorongan=dorongan, setelan=setelan, jaringan=jaringan, axe=axe, huruf_besar=huruf_besar, rapor_dimuat_ulang=rapor_dimuat_ulang, mulai_ganda=mulai_ganda, urutan=urutan, halaman=halaman, waktu_chat=waktu_chat, keyboard_baru=keyboard_baru, axe_baru=axe_baru)
 def run(b):
     ok = True
     for name in sys.argv[1:] or ALL:
